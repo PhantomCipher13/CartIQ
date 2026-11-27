@@ -1,0 +1,38 @@
+# CartIQ .gitignore
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ── Virtual environment ──────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Django runtime ───────────────────────────────────────────
+db.sqlite3
+*.log
+media/
+staticfiles/
+
+# ── Secrets ──────────────────────────────────────────────────
+.env
+*.env
+local_settings.py
+secret_key.txt
+
+# ── OS / editor ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ── Misc ─────────────────────────────────────────────────────
+*.egg-info/
+dist/
+build/
