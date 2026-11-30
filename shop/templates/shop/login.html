@@ -1,0 +1,93 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Sign In — CartIQ{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12" style="max-width: 500px;">
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <span class="display-5" aria-hidden="true">🛒</span>
+            <h1 class="h3 fw-bold mt-2 mb-0">Sign In</h1>
+            <p class="text-muted small mt-1">Welcome back to CartIQ.</p>
+          </div>
+
+          <!-- Login Form -->
+          <form method="post" action="{% url 'login' %}" novalidate aria-label="Sign in form">
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="mb-3">
+              <label for="id_username" class="form-label fw-semibold">
+                Username <span class="text-danger" aria-hidden="true">*</span>
+              </label>
+              <input type="text"
+                     name="username"
+                     id="id_username"
+                     class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                     value="{{ form.username.value|default:'' }}"
+                     required
+                     autocomplete="username"
+                     aria-describedby="{% if form.username.errors %}error-username{% endif %}">
+              {% for error in form.username.errors %}
+                <div id="error-username" class="invalid-feedback" role="alert">
+                  <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="id_password" class="form-label fw-semibold">
+                Password <span class="text-danger" aria-hidden="true">*</span>
+              </label>
+              <input type="password"
+                     name="password"
+                     id="id_password"
+                     class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                     required
+                     autocomplete="current-password"
+                     aria-describedby="{% if form.password.errors %}error-password{% endif %}">
+              {% for error in form.password.errors %}
+                <div id="error-password" class="invalid-feedback" role="alert">
+                  <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- Non-field errors -->
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">
+                {% for error in form.non_field_errors %}
+                  <div><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Login
+              </button>
+            </div>
+          </form>
+
+          <hr class="my-4">
+
+          <p class="text-center mb-0 small">
+            No account?
+            <a href="{% url 'register' %}" class="fw-semibold">Register here</a>
+          </p>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

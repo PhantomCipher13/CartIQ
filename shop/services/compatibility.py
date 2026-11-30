@@ -1,0 +1,150 @@
+"""
+CartIQ Compatibility Engine (Module 1).
+
+Enforces explicit administrator-curated compatibility rules and
+specification-based compatibility verification.
+
+Non-negotiable architectural rule:
+    Default Deny: If a compatibility relationship cannot be verified
+    (explicitly permitted or verified via spec rules), it is UNKNOWN
+    and therefore INCOMPATIBLE. We never recommend untested combinations.
+
+Status constants:
+    STATUS_COMPATIBLE   — explicit positive record or verified match
+    STATUS_INCOMPATIBLE — explicit negative record or specification conflict
+    STATUS_UNKNOWN      — no relationship found (treated as incompatible)
+"""
+
+from typing import Tuple, Dict, Any, Optional
+from shop.models import Product, Compatibility
+
+STATUS_COMPATIBLE = 'compatible'
+STATUS_INCOMPATIBLE = 'incompatible'
+STATUS_UNKNOWN = 'unknown'
+
+
+def check_spec_compatibility(primary: Product, accessory: Product) -> Tuple[Optional[bool], str]:
+    """
+    Evaluate specification-based rules from product attributes JSON.
+    Returns (allowed_bool_or_None, reason).
+    If specs are insufficient to decide, returns (None, 'Insufficient specifications').
+    """
+    p_attrs: Dict[str, Any] = primary.attributes or {}
+    a_attrs: Dict[str, Any] = accessory.attributes or {}
+
+    # 1. Bag vs Laptop dimensions
+    # Bag attributes: {"fits_inch": "15.6", "type": "sleeve"|"backpack"}
+    # Laptop attributes: {"display_inch": "15.6"}
+    if primary.category.slug == 'laptops' and accessory.category.slug == 'bags-cases':
+        laptop_inch = float(p_attrs.get('display_inch', 0)) if p_attrs.get('display_inch') else None
+        bag_inch = float(a_attrs.get('fits_inch', 0)) if a_attrs.get('fits_inch') else None
+
+        if laptop_inch and bag_inch:
+            if bag_inch < laptop_inch:
+                return False, f"Bag size ({bag_inch}\") is too small for laptop ({laptop_inch}\")."
+            if bag_inch > laptop_inch + 1.5:
+                return False, f"Bag size ({bag_inch}\") is excessively loose for laptop ({laptop_inch}\")."
+            return True, f"Bag ({bag_inch}\") fits laptop display size ({laptop_inch}\")."
+
+    # 2. Port / Interface compatibility
+    # Laptop attributes: {"ports": ["USB-C", "USB-A"], "connectivity": "usb-c-only"}
+    # Accessory attributes: {"interface": "USB-C", "connection": "USB-A wired", "connector": "Lightning"}
+    laptop_ports = p_attrs.get('ports', [])
+    if isinstance(laptop_ports, str):
+        laptop_ports = [laptop_ports]
+
+    # Cable / connector check
+    connector = a_attrs.get('connector')
+    if connector == 'Lightning':
+        if 'Lightning' not in laptop_ports:
+            return False, "Laptop does not have a Lightning port; requires USB-C or USB-A."
+
+    # Direct connection check
+    connection = a_attrs.get('connection') or a_attrs.get('interface')
+    if connection:
+        conn_lower = str(connection).lower()
+        if 'usb-a' in conn_lower and 'USB-A' not in laptop_ports:
+            # Check if laptop is USB-C only
+            if p_attrs.get('connectivity') == 'usb-c-only' or ('USB-A' not in laptop_ports):
+                return False, "Accessory requires USB-A, but laptop has only USB-C/Thunderbolt ports."
+
+        if 'thunderbolt' in conn_lower and 'Thunderbolt 4' not in laptop_ports and 'Thunderbolt' not in laptop_ports:
+            # Not necessarily fatal if USB-C backward compatible, but optimal bandwidth requires Thunderbolt
+            pass
+
+    # 3. Charger power delivery check
+    # Laptop attributes: {"weight_kg": "...", ...}
+    # Charger attributes: {"power_w": 65, "interface": "USB-C"}
+    if accessory.category.slug == 'accessories' and 'power_w' in a_attrs:
+        charger_interface = a_attrs.get('interface')
+        if charger_interface == 'USB-C' and 'USB-C' not in laptop_ports:
+            return False, "Charger uses USB-C, but laptop lacks USB-C charging."
+
+    # 4. Printer and cartridge specification rule example
+    if primary.category.slug == 'printers' and accessory.category.slug == 'cartridges':
+        supported_cartridges = p_attrs.get('supported_cartridges', [])
+        cartridge_model = a_attrs.get('cartridge_model')
+        if cartridge_model:
+            if cartridge_model in supported_cartridges:
+                return True, f"Cartridge {cartridge_model} is supported by printer {primary.name}."
+            else:
+                return False, f"Cartridge {cartridge_model} is not supported by printer {primary.name}."
+
+    return None, "Specifications insufficient for definitive automated decision."
+
+
+def check_compatibility(primary: Product, accessory: Product) -> Tuple[bool, str, str]:
+    """
+    Determine compatibility between a primary product and an accessory.
+
+    Precedence:
+    1. Explicit curated database record in Compatibility table.
+    2. Specification check if no explicit record or to provide additional validation.
+    3. Default Deny: unknown relationship is rejected.
+
+    Returns:
+        (is_compatible: bool, status: str, explanation: str)
+    """
+    if primary.pk == accessory.pk:
+        return False, STATUS_INCOMPATIBLE, "A product cannot be an accessory to itself."
+
+    if primary.role != Product.ROLE_PRIMARY:
+        return False, STATUS_INCOMPATIBLE, f"{primary.name} is not a primary product."
+
+    if accessory.role != Product.ROLE_ACCESSORY:
+        return False, STATUS_INCOMPATIBLE, f"{accessory.name} is not an accessory."
+
+    # Step 1: Explicit DB record
+    compat_record = Compatibility.objects.filter(primary=primary, accessory=accessory).first()
+    if compat_record is not None:
+        if compat_record.allowed:
+            return True, STATUS_COMPATIBLE, compat_record.reason or "Explicitly marked compatible by administrator."
+        else:
+            return False, STATUS_INCOMPATIBLE, compat_record.reason or "Explicitly marked incompatible by administrator."
+
+    # Step 2: Spec-based check
+    spec_allowed, spec_reason = check_spec_compatibility(primary, accessory)
+    if spec_allowed is True:
+        return True, STATUS_COMPATIBLE, f"Verified compatible by specification: {spec_reason}"
+    elif spec_allowed is False:
+        return False, STATUS_INCOMPATIBLE, f"Incompatible by specification: {spec_reason}"
+
+    # Step 3: Default Deny
+    return False, STATUS_UNKNOWN, "No verified compatibility relationship on record (Default Deny)."
+
+
+def get_compatible_accessories_query(primary: Product):
+    """
+    Return a QuerySet of all active accessory products that have an explicit
+    allowed Compatibility record with the given primary product.
+    """
+    compatible_ids = Compatibility.objects.filter(
+        primary=primary,
+        allowed=True
+    ).values_list('accessory_id', flat=True)
+
+    return Product.objects.filter(
+        id__in=compatible_ids,
+        active=True,
+        role=Product.ROLE_ACCESSORY
+    )

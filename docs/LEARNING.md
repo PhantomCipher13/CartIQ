@@ -98,71 +98,151 @@ This matters because:
 
 ---
 
-### try / except — expected errors vs unexpected errors
-
-```python
-# Catch only the specific, expected error
-try:
-    qty = int(user_input)
-except ValueError:
-    print("Please enter a whole number.")
-
-# DO NOT catch everything — hides real bugs
-try:
-    result = compute_something()
-except Exception:   # ← too broad; don't do this
-    pass
-```
-
-In `phase00_filter.py`, we raise `ValueError` for:
-- Empty cart
-- Unknown SKU
-- Zero or negative quantity
-- Zero or negative budget
-
-We do NOT raise an exception for "no items accepted" — that is a valid result
-(e.g., remaining budget is zero).
-
----
-
-### Git basics (Phase 00 introduced)
-
-```
-git init             → create a new local repository
-git status           → see which files are staged/unstaged
-git add <file>       → stage a file for commit
-git diff             → see unstaged changes
-git commit -m "..."  → save a snapshot with a message
-git log --oneline    → see commit history (compact)
-```
-
-**Rules for this project:**
-- Never: `git reset --hard`, `git push --force`, commit `.venv/` or `db.sqlite3`
-- Always: small commits after reviewing changes; meaningful commit messages
-- Commit message format: `"Phase NN: brief description of change"`
-
----
-
 ## Phase 01 — Django and Relational Data
-*(to be filled after Phase 01 is approved and completed)*
+
+### Django MVT Architecture
+Django structures web applications using the Model-View-Template pattern:
+1. **Model (`shop/models.py`)**: Defines the data schema, relational constraints, and database ORM mappings.
+2. **Template (`shop/templates/`)**: Defines the presentation layer (HTML5, Bootstrap 5, semantic tags).
+3. **View (`shop/views.py`)**: Intercepts HTTP requests, coordinates with services, and renders responses (HTML or JsonResponse).
+
+### Relational Schema & Invariants
+- `User` 1:1 `Cart` (`OneToOneField`): Every authenticated customer owns exactly one active cart session.
+- `Cart` 1:N `CartItem` (`ForeignKey`): Cart items link a cart to a `Product`.
+- `unique_together = ('cart', 'product')`: Enforces database-level uniqueness, preventing duplicate lines for identical products.
+- `Compatibility`: Stores explicit pairs of `(primary, accessory, allowed)`.
+  * `primary` must have `role='primary'`.
+  * `accessory` must have `role='accessory'`.
+  * Enforces `default deny`: unrecorded pairs are treated as unknown/incompatible.
+- `OrderItem` Snapshot: Snapshots `product_name`, `product_sku`, and `unit_price` at checkout time.
+  * *Why?* If catalogue prices change later, past order history remains immutable and mathematically correct.
+
+---
 
 ## Phase 02 — Catalogue and Authentication
-*(to be filled after Phase 02 is approved and completed)*
 
-## Phase 03 — Cart and Budget
-*(to be filled after Phase 03 is approved and completed)*
+### Request Lifecycle
+`Browser GET /products/?q=NovaBook&category=laptops`
+1. **WSGI/ASGI Handler** receives the raw HTTP stream.
+2. **Middleware Pipeline**: Security, Session, Common, CSRF, Authentication, Messages.
+3. **URL Dispatcher (`cartiq/urls.py` -> `shop/urls.py`)**: Matches path to `product_list`.
+4. **View**: Parses GET query parameters, builds QuerySet using `select_related('category')` and `Q` objects:
+   ```python
+   Product.objects.filter(Q(name__icontains=q) | Q(brand__icontains=q))
+   ```
+5. **Template Rendering**: Merges QuerySet with context processor (`cart_item_count`).
+6. **HTTP Response**: Sent back with status 200 and auto-escaped HTML.
 
-## Phase 04 — Compatibility and Ranking
-*(to be filled after Phase 04 is approved and completed)*
+### Security and Authorization
+- **Authentication** (`who are you?`): Handled via Django's PBKDF2 password-hashed user system and session cookies.
+- **Authorization** (`what can you do?`): Scoped to `request.user`. Views query `CartItem.objects.filter(cart__user=request.user)`. Bob can never see or mutate Alice's cart lines.
 
-## Phase 05 — Optimization and Bundles
-*(to be filled after Phase 05 is approved and completed)*
+---
+
+## Phase 03 — Cart, Budget and Dynamic Fetch API
+
+### Dynamic JSON Communication
+Cart mutations (add, update, remove, lock, budget) are executed dynamically using vanilla JavaScript's `fetch()` API without full page reloads:
+```javascript
+const response = await fetch('/cart/add/', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRFToken': getCsrfToken(),
+  },
+  body: JSON.stringify({ product_id: id, quantity: 1 }),
+});
+```
+
+### Server-Side Validation Principle
+Client-side JavaScript validation is purely for user experience (preventing unnecessary network roundtrips).
+**Server-side validation is strictly mandatory**:
+- The server never trusts client-supplied totals or prices.
+- All monetary totals, remaining balances, and line costs are computed from the database.
+
+---
+
+## Phase 04 — Compatibility & Recommendation Engine
+
+### Hard Eligibility Gates vs. Soft Ranking Scores
+The recommendation engine separates **filtering** from **ranking**:
+
+1. **Hard Eligibility Gates** (Boolean constraints):
+   - Active product (`active=True`)
+   - Role accessory (`role='accessory'`)
+   - Not already in cart (`product_id not in cart_product_ids`)
+   - In stock (`stock >= 1`)
+   - Compatible with cart's primary laptop (`check_compatibility == True`)
+   - Individually affordable (`price_paise <= remaining_paise`)
+   - Any failure causes instant rejection with a documented reason.
+
+2. **Soft Ranking Score** (Applied only to survivors via Pandas):
+   ```python
+   # Formula
+   S = 0.40*C + 0.25*P + 0.20*B + 0.15*R
+   ```
+   - **$C = 100.0$**: Compatibility constant. All candidates passing the hard gate have proven compatibility.
+   - **$P \in [0, 100]$**: Curated administrator relevance from `RecommendationRule`.
+   - **$B = 100.0 \times \frac{\text{remaining} - \text{price}}{\text{remaining}}$**: Budget suitability. Favours lower price without sacrificing compatibility.
+   - **$R = 20.0 \times \text{rating}$**: Normalized customer rating (rating $0.0 - 5.0 \rightarrow 0 - 100$).
+
+### Pandas Filtering and Time Complexity
+```python
+mask = (df['stock'] > 0) & df['compatible'] & (df['price_paise'] <= remaining_paise)
+df_filtered = df[mask].copy()
+```
+- Vectorized array operations execute in $O(N)$ time.
+- Deterministic multi-key sort:
+  `df_filtered.sort_values(by=['score', 'price_paise', 'sku'], ascending=[False, True, True])`
+- Sort complexity: $O(K \log K)$ where $K$ is the number of eligible candidates.
+
+### What the Score is NOT
+- The score $S$ is **NOT a probability**. It does not represent the likelihood of purchase.
+- It is a **dimensionless ranking heuristic** designed to produce transparent, explainable recommendations.
+
+---
+
+## Phase 05 — Greedy Cart Optimization & Bundles
+
+### Greedy Heuristic Substitution Algorithm
+When a shopper's cart exceeds their budget, the optimization engine identifies substitutions for unlocked accessories:
+1. **Preserve Protected Entities**:
+   - Primary laptop is permanently protected.
+   - Any accessory marked `locked=True` by the customer is permanently protected.
+2. **Candidate Enumeration**:
+   - Find same-category alternatives compatible with the primary laptop.
+   - Must have `stock >= item.quantity` and `price < current_price`.
+   - Compute savings: $\text{Savings} = (\text{Price}_{\text{old}} - \text{Price}_{\text{new}}) \times \text{Quantity}$.
+3. **Dual Policy Implementation**:
+   - **Policy 1 (`min_changes`)**: Stop when feasible. Greedily selects the substitution with the highest savings. As soon as $\text{Cart Total} \le \text{Budget}$, the algorithm stops.
+   - **Policy 2 (`max_savings`)**: Continues greedily substituting all eligible unlocked accessories to maximize total monetary savings.
+4. **Time Complexity**:
+   - For $M$ cart items and $A$ alternative products per category:
+   - Candidate search: $O(M \times A)$.
+   - Sorting / selection: $O(M \log M)$.
+
+### Why Greedy is NOT Guaranteed Globally Optimal
+Greedy makes the locally optimal choice at each step (maximum immediate savings).
+Counter-example:
+- Target savings needed: ₹3,000.
+- Choice A saves ₹2,800. Choice B saves ₹1,600. Choice C saves ₹1,500.
+- Greedy picks A (₹2,800), leaving ₹200 shortfall.
+- Optimal combination might be B + C (₹1,600 + ₹1,500 = ₹3,100), reaching the goal with two smaller choices.
+- Therefore, we **never claim global optimality**; we label it accurately as a **greedy heuristic**.
+
+### Collective Bundle Affordability
+A bundle must be collectively affordable:
+$$\sum_{i \in \text{Bundle}} \text{Price}_i \le \text{Remaining Budget}$$
+Never assume that because each accessory is individually affordable, they can all be added together.
+The bundle generator evaluates cumulative cost at each addition step.
+
+---
 
 ## Phase 06 — Checkout and Analytics
-*(to be filled after Phase 06 is approved and completed)*
+*(to be filled after Phase 06)*
 
 ## Phase 07 — UI and Accessibility
-*(to be filled after Phase 07 is approved and completed)*
+*(to be filled after Phase 07)*
 
 ## Phase 08 — Testing and Release
-*(to be filled after Phase 08 is approved and completed)*
+*(to be filled after Phase 08)*

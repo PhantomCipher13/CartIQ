@@ -40,14 +40,61 @@ What is the bug? What would happen if this code shipped?
 What term describes a condition that must always be satisfied with no exceptions?
 
 ---
+
+## Phase 01–03 — Django, ORM & Cart Architecture
+
+**Q6.** Explain how Django's MVT architecture differs from traditional MVC. What role does `models.py`, `views.py`, and the templates folder play in CartIQ?
+
+**Q7.** Why do we store product prices and order totals as `DecimalField` in the database, while using `int` paise in Python services, and never `float`?
+
+**Q8.** Explain what `unique_together = ('cart', 'product')` does on the `CartItem` model. Why is a database constraint superior to relying solely on frontend or view validation?
+
+**Q9.** How does CartIQ prevent cross-user cart tampering? Trace how `request.user` is used to enforce data ownership.
+
+**Q10.** What is CSRF, why is `@require_POST` important for cart mutations, and how does the Fetch API pass the CSRF token to Django?
+
+---
+
+## Phase 04 — Compatibility & Pandas Ranking Engine
+
+**Q11.** What is the difference between a **hard eligibility gate** and a **soft ranking score**? Name the 5 hard gates applied in CartIQ before an accessory can be scored.
+
+**Q12.** In the formula $S = 0.40C + 0.25P + 0.20B + 0.15R$, why is $C$ fixed at 100.0 for all candidates? Does $C$ discriminate among eligible accessories?
+
+**Q13.** Walk through the exact calculation of score $S$ for:
+- Item: Mouse M2 (Price ₹3,000, Priority 90, Rating 4.5, Remaining Budget ₹10,000)
+- Item: Hub H1 (Price ₹1,500, Priority 80, Rating 4.6, Remaining Budget ₹10,000)
+Why does H1 rank higher than M2 despite M2 having higher priority?
+
+**Q14.** How does Pandas handle boolean filtering, and why is `copy()` necessary after filtering before assigning derived score columns?
+
+**Q15.** Can the score $S$ be described as the probability that a customer will buy the product? Why or why not?
+
+---
+
+## Phase 05 — Greedy Optimization & Bundle Intelligence
+
+**Q16.** Walk through the greedy substitution loop for a cart with Laptop (₹50k), Mouse (₹3k), and Bag (₹4k), with a budget of ₹55k. Compare the `min_changes` policy vs the `max_savings` policy.
+
+**Q17.** Why is the primary laptop permanently protected from substitution, and how does CartIQ protect items that the customer explicitly locks?
+
+**Q18.** Give a counterexample proving why a greedy algorithm does not guarantee a globally optimal minimum-cost solution.
+
+**Q19.** Why does the optimizer preview not mutate the database directly? What prevents a user from accepting a stale proposal if another user bought the remaining stock in the meantime?
+
+**Q20.** What is the concept of **collective bundle affordability**, and why can we not simply take the top 3 individually affordable accessories and call them a bundle?
+
+---
 ---
 ---
 
-## Phase 00 — Answers
+# Answers
 
 *(Read only after attempting the questions yourself.)*
 
 ---
+
+### Phase 00 Answers
 
 **A1.**
 - **Naive approach:** Loop through the cart list each time — O(N) per lookup.
@@ -78,20 +125,114 @@ What term describes a condition that must always be satisfied with no exceptions
 
 ---
 
-## Phase 01 — Django and Relational Data
-*(to be filled after Phase 01 is approved and completed)*
+### Phase 01–03 Answers
 
-## Phase 02 — Catalogue and Authentication
-*(to be filled after Phase 02 is approved and completed)*
+**A6.**
+- In Django's MTV, the "Controller" is handled by the framework itself (URL routing + middleware).
+- `models.py` = Model (data schema, relationships, ORM queries).
+- `templates/` = View in standard MVC (presentation layer, HTML).
+- `views.py` = Controller in standard MVC (business logic coordination, request processing, returning HttpResponse/JsonResponse).
 
-## Phase 03 — Cart and Budget
-*(to be filled after Phase 03 is approved and completed)*
+**A7.**
+- Floating-point representations in computers use base-2 binary scientific notation ($1.m \times 2^e$), which cannot represent base-10 decimals like `0.1` or `0.01` without precision loss.
+- `DecimalField` in PostgreSQL/SQLite uses fixed-point decimal arithmetic, storing exact digits.
+- In Python algorithmic code, integer paise ($1 \text{ INR} = 100 \text{ paise}$) gives fast, exact integer arithmetic ($+$ and $-$ without any rounding).
+- Floating point is used ONLY for the dimensionless ranking score $S$.
 
-## Phase 04 — Compatibility and Ranking
-*(to be filled after Phase 04 is approved and completed)*
+**A8.**
+- `unique_together = ('cart', 'product')` creates a composite UNIQUE constraint at the SQL table level.
+- Even if two concurrent browser requests arrive simultaneously (race condition) or a view validation bug exists, the database engine will reject duplicate inserts with an `IntegrityError`. Database constraints are the ultimate guarantees of data integrity.
 
-## Phase 05 — Optimization and Bundles
-*(to be filled after Phase 05 is approved and completed)*
+**A9.**
+- All cart and cart-item queries are scoped to `request.user`:
+  ```python
+  cart = Cart.objects.get_or_create(user=request.user)
+  item = get_object_or_404(CartItem, pk=item_id, cart__user=request.user)
+  ```
+- If an attacker (Bob) crafts an HTTP POST requesting to delete `item_id=5` belonging to Alice, the ORM lookup fails with 404 because `cart__user` does not match Bob.
 
-## Phase 06 — Checkout and Analytics
-*(to be filled after Phase 06 is approved and completed)*
+**A10.**
+- CSRF (Cross-Site Request Forgery) occurs when an unauthorized site forces a user's browser to execute an unwanted action on a trusted site where the user is authenticated.
+- `@require_POST` ensures state mutations cannot be triggered via simple GET links (e.g. `<img src="/cart/remove/?id=5">`).
+- For Fetch requests, JavaScript reads the CSRF token from the `<meta name="csrf-token">` header and sends it via the `X-CSRFToken` HTTP header on every POST request.
+
+---
+
+### Phase 04 Answers
+
+**A11.**
+- A **hard eligibility gate** is a binary pass/fail condition: if a candidate fails even one gate, it is rejected immediately and never scored.
+- A **soft ranking score** orders the surviving candidates that have already satisfied all gates.
+- The 5 hard gates:
+  1. Stock availability (`stock >= 1`)
+  2. Compatibility (`check_compatibility == True`, default deny)
+  3. Not already in cart (`product_id not in cart_product_ids`)
+  4. Individually affordable (`price_paise <= remaining_paise`)
+  5. Active product with valid recommendation rule.
+
+**A12.**
+- $C = 100.0$ represents that the candidate has passed the mandatory compatibility gate.
+- It is constant for all eligible items, meaning **it does not discriminate among eligible items**. It serves as an explainable baseline anchor (contributing 40 points to the total score) ensuring that compatibility is recognized as the foundational requirement.
+
+**A13.**
+- Remaining budget = ₹10,000 (1,000,000 paise).
+- Mouse M2 (Price ₹3,000):
+  * $B = 100 \times \frac{10000 - 3000}{10000} = 70.0$
+  * $R = 20 \times 4.5 = 90.0$
+  * $S = 0.40(100) + 0.25(90) + 0.20(70) + 0.15(90) = 40 + 22.5 + 14.0 + 13.5 = 90.0$
+- Hub H1 (Price ₹1,500):
+  * $B = 100 \times \frac{10000 - 1500}{10000} = 85.0$
+  * $R = 20 \times 4.6 = 92.0$
+  * $S = 0.40(100) + 0.25(80) + 0.20(85) + 0.15(92) = 40 + 20.0 + 17.0 + 13.8 = 90.8$
+- H1 ranks higher ($90.8 > 90.0$) because H1 is half the price of M2, yielding a much higher budget suitability score $B$ (85 vs 70), which outweighs M2's advantage in priority $P$ (90 vs 80).
+
+**A14.**
+- Boolean masks in Pandas evaluate element-wise boolean arrays using bitwise operators (`&`, `|`, `~`). Each condition must be enclosed in parentheses due to Python operator precedence:
+  `mask = (df['stock'] > 0) & df['compatible'] & (df['price_paise'] <= remaining)`
+- `.copy()` is required to avoid the `SettingWithCopyWarning`, ensuring that we are modifying a standalone DataFrame rather than a view into the original array.
+
+**A15.**
+- **No.** The score $S$ is strictly an engineering heuristic ranking value between 0 and 100.
+- It is not calibrated to probability (it does not sum to 1 across candidates and has no likelihood distribution). Calling it a probability or claiming it predicts shopper conversion would be misleading and factually false.
+
+---
+
+### Phase 05 Answers
+
+**A16.**
+- Cart: Laptop (₹50k) + Mouse M2 (₹3k) + Bag Luxury (₹4k) = ₹57,000. Budget = ₹55,000. Over budget by ₹2,000.
+- Available substitutions:
+  * Bag Luxury $\rightarrow$ Bag B1 (₹1,200): Savings = ₹2,800
+  * Mouse M2 $\rightarrow$ Mouse M1 (₹800): Savings = ₹2,200
+- **`min_changes` policy**: Evaluates largest savings first (Bag saves ₹2,800).
+  * New total = ₹57,000 - ₹2,800 = ₹54,200.
+  * Since ₹54,200 $\le$ ₹55,000, budget is satisfied! The loop stops immediately with 1 change.
+- **`max_savings` policy**: Does not stop at feasibility. Continues to substitute the Mouse as well (saves ₹2,200).
+  * New total = ₹52,000. Total savings = ₹5,000.
+
+**A17.**
+- The primary product (e.g. laptop) defines the root device around which compatibility is established. Changing the laptop would invalidate all accessories in the cart.
+- Therefore, the optimizer explicitly skips any item where `role == 'primary'`.
+- Customer-locked items (`locked=True`) are preserved because user intent overrides automated cost-cutting.
+
+**A18.**
+- Suppose shortfall is ₹3,000.
+  * Option A saves ₹2,800.
+  * Option B saves ₹1,600.
+  * Option C saves ₹1,500.
+- A greedy algorithm selects Option A (largest immediate savings of ₹2,800). But A alone leaves a ₹200 shortfall.
+- The optimal combination is B + C (₹1,600 + ₹1,500 = ₹3,100), which satisfies the budget.
+- This proves greedy is a heuristic, not an optimal exhaustive search.
+
+**A19.**
+- Preview is read-only so the customer remains in complete control and no cart items are modified without consent.
+- To prevent applying stale proposals, CartIQ generates a `cart_fingerprint` hash combining item IDs, quantities, prices, locks, and stock.
+- On acceptance, the server verifies this fingerprint and checks live stock inside an `atomic()` transaction. If another user bought the stock or the cart changed, the request is rejected with HTTP 409 Conflict.
+
+**A20.**
+- **Collective bundle affordability** means $\sum \text{Price}_i \le \text{Remaining Budget}$.
+- If accessory X costs ₹4,000 and accessory Y costs ₹4,000, and remaining budget is ₹5,000:
+  * X is individually affordable (₹4,000 $\le$ ₹5,000).
+  * Y is individually affordable (₹4,000 $\le$ ₹5,000).
+  * But collectively, X + Y = ₹8,000, which exceeds the budget by ₹3,000!
+- CartIQ's bundle generator deducts each chosen item's price from the remaining pool iteratively, ensuring every proposed bundle is collectively affordable.

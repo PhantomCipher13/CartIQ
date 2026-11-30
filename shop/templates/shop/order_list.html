@@ -1,0 +1,103 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}My Orders — CartIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <h1 class="h2 fw-bold mb-4">
+    <i class="bi bi-bag-check me-2 text-primary" aria-hidden="true"></i>My Orders
+  </h1>
+
+  {% if orders %}
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" aria-label="Order history">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">Order #</th>
+              <th scope="col">Date</th>
+              <th scope="col">Total</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-center">Items</th>
+              <th scope="col" class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <!-- Order ID -->
+                <td class="fw-bold">
+                  <span class="badge-sku badge bg-secondary">#{{ order.id }}</span>
+                </td>
+
+                <!-- Date -->
+                <td class="text-muted small">
+                  <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                  {{ order.created_at|date:"d M Y, H:i" }}
+                </td>
+
+                <!-- Total -->
+                <td class="fw-bold text-primary">
+                  ₹{{ order.total_inr|floatformat:0 }}
+                </td>
+
+                <!-- Status badge -->
+                <td>
+                  {% if order.status == 'confirmed' %}
+                    <span class="badge bg-success">
+                      <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Confirmed
+                    </span>
+                  {% elif order.status == 'pending' %}
+                    <span class="badge bg-warning text-dark">
+                      <i class="bi bi-clock me-1" aria-hidden="true"></i>Pending
+                    </span>
+                  {% elif order.status == 'cancelled' %}
+                    <span class="badge bg-danger">
+                      <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelled
+                    </span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ order.status|capfirst }}</span>
+                  {% endif %}
+                </td>
+
+                <!-- Item count -->
+                <td class="text-center">
+                  <span class="badge bg-primary bg-opacity-10 text-primary">
+                    {{ order.items.count }} item{{ order.items.count|pluralize }}
+                  </span>
+                </td>
+
+                <!-- View button -->
+                <td class="text-center">
+                  <a href="#" class="btn btn-sm btn-outline-primary" aria-label="View order #{{ order.id }}">
+                    <i class="bi bi-eye me-1" aria-hidden="true"></i>View
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="text-muted small mt-3">
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+      Showing {{ orders|length }} order{{ orders|length|pluralize }}.
+    </p>
+
+  {% else %}
+    <!-- ===== EMPTY STATE ===== -->
+    <div class="text-center py-5" role="status">
+      <i class="bi bi-bag-x text-muted" style="font-size: 5rem;" aria-hidden="true"></i>
+      <h2 class="h4 mt-3 text-muted">No orders yet</h2>
+      <p class="text-muted">You haven't placed any orders. Start shopping!</p>
+      <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">
+        <i class="bi bi-grid me-1" aria-hidden="true"></i>Browse Products
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

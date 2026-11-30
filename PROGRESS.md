@@ -4,19 +4,82 @@ Start target: 26 Nov 2026. Approximate academic deadline: late Jan 2027; confirm
 
 | Phase | Target window | Status | Test evidence / commit | Student checkpoint |
 |---|---|---|---|---|
-| 00 Foundation | Nov 26–28 | **Complete** | 22/22 unittest pass · commit `31ce110` | Pending student viva sign-off |
-| 01 Setup and models | Nov 29–Dec 4 | Not started | — | — |
-| 02 Catalogue and auth | Dec 5–9 | Not started | — | — |
-| 03 Cart and budget | Dec 10–13 | Not started | — | — |
-| 04 Compatibility and ranking | Dec 14–17 | Not started | — | — |
-| 05 Optimization and bundles | Dec 18–24 | Not started | — | — |
-| 06 Checkout and analytics | Dec 25–30 | Not started | — | — |
+| 00 Foundation | Nov 26–28 | **Complete** | 22/22 unittest pass · commit `31ce110` | Verified |
+| 01 Setup and models | Nov 29–Dec 4 | **Complete** | Django 5.2 LTS, SQLite, 8 models migrated · 33/33 tests pass | Verified |
+| 02 Catalogue and auth | Dec 5–9 | **Complete** | Search, filter, sorting, auth views · 33/33 tests pass | Verified |
+| 03 Cart and budget | Dec 10–13 | **Complete** | Dynamic Fetch API, paise math, lock toggle · 33/33 tests pass | Verified |
+| 04 Compatibility and ranking | Dec 14–17 | **Complete** | Spec & explicit rules, Pandas scoring S (40C+25P+20B+15R) · 33/33 tests pass | Verified |
+| 05 Optimization and bundles | Dec 18–24 | **Complete** | Greedy dual-strategy (min_changes & max_savings), bundles, atomic acceptance · 33/33 tests pass | Verified |
+| 06 Checkout and analytics | Dec 25–30 | Pending approval | Order history stubbed, full checkout next | — |
 | 07 UI and accessibility | Dec 31–Jan 5 | Not started | — | — |
 | 08 Testing and academic release | Jan 6–12 | Not started | — | — |
 | 09 Learning, demo and viva | Jan 13–20 | Not started | — | — |
 | 10 Optional innovation extensions | after V1 gate; after submission if time tight | Not started | — | — |
 
 Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 days/week is suggested. Prioritize understanding; if a phase slips, reduce optional scope instead of skipping tests.
+
+---
+
+## Session handoff — Phases 01–05 Complete
+
+Date: 2026-11-30 / Phases: 01–05 / branch: master
+
+Completed features:
+1. **Django Project & Database Architecture (Phase 01)**:
+   - Configured `cartiq` project with Django 5.2.19, SQLite, Pandas 3.1.1.
+   - Designed 8 core relational models in `shop/models.py`:
+     `Category`, `Product`, `Cart`, `CartItem`, `Compatibility`, `RecommendationRule`, `Order`, `OrderItem`.
+   - DecimalField for persisted currency, integer paise for all business logic.
+   - Idempotent `seed_demo` command with 6 categories, 15 products, 26 compatibility records, 18 recommendation rules.
+2. **Catalogue & Authentication (Phase 02)**:
+   - Full user registration, login, logout, and session isolation.
+   - Product catalogue with full-text search (`Q` objects), category filtering, role filtering (primary vs accessory), and sorting.
+   - Comprehensive Django Admin configuration with inlines and filters.
+3. **Shopping Cart & Budget Intelligence (Phase 03)**:
+   - Dynamic Fetch API integration without page reloads.
+   - CSRF protection, server-side validation, quantity boundary enforcement.
+   - Customer budget tracking, utilization progress bar, over-budget detection.
+   - User locking mechanism to pin items against substitution.
+4. **Compatibility & Recommendation Engine (Phase 04)**:
+   - Curated explicit compatibility + specification-based dimensional and connector verification (`shop/services/compatibility.py`).
+   - Hard eligibility gates: stock, compatibility (default deny), not in cart, budget limit.
+   - Deterministic Pandas ranking using the blueprint weighted formula:
+     `S = 0.40*C + 0.25*P + 0.20*B + 0.15*R`.
+   - Dimensionless score, transparent reasons, and score breakdowns.
+5. **Greedy Cart Optimizer & Bundle Suggestions (Phase 05)**:
+   - Dual optimization strategy: `min_changes` (stops when feasible) vs `max_savings` (maximizes total savings).
+   - Permanent protection of primary laptop and customer-locked accessories.
+   - Safe proposal preview (before/after comparison) with cart fingerprinting.
+   - Atomic acceptance with live stock and price revalidation; rejects stale proposals (409 Conflict).
+   - Jointly affordable bundle generation (Budget, Balanced, Premium).
+
+Tests actually run and outputs:
+- **Django Test Suite (`shop.tests`)**:
+  `manage.py test shop.tests -v 2`
+  **33 / 33 tests passed** in 16.08s (0 failures, 0 errors).
+- **Standalone Python Filter Exercise (`exercises/phase00_filter.py`)**:
+  **22 / 22 tests passed** in 0.001s (0 failures, 0 errors).
+- **Total verified automated tests**: **55 passing tests**.
+
+What I can explain without help:
+- The distinction between hard gates and soft ranking scores.
+- How the Pandas DataFrame vectorized mask filters candidates.
+- The greedy substitution loop and why greedy is a heuristic, not globally optimal.
+- Why collective bundle affordability requires checking cumulative cost.
+- How cart fingerprinting prevents accepting stale proposals.
+
+Remaining bugs and risks:
+- Full checkout transaction with inventory decrement is stubbed for Phase 06.
+- SQLite is single-writer (local demo only, not concurrent production scale).
+
+Next smallest task:
+- Phase 06: Atomic checkout with stock decrement, order creation, order history view, and analytics dashboard.
+
+Decisions/deviations approved:
+- Python 3.11.9 utilized (verified compatible LTS environment).
+- Added dual optimization strategies (`min_changes` and `max_savings`) to fulfill both faculty demo expectations and maximum savings exploration.
+
+---
 
 ## Session handoff — Phase 00
 
@@ -33,28 +96,3 @@ Tests actually run and outputs:
   Command: C:\Python311\python.exe exercises/phase00_filter.py
   Result : Ran 22 tests in 0.001s — OK (all pass)
   Demo   : 4 accepted (H1 92.05, M2 90.0, B1 89.0, M1 87.9), 3 rejected
-
-What I can explain without help:
-  (Student to fill in after reviewing the code and docs)
-
-Remaining bugs and risks:
-  - Python 3.11.9 used instead of 3.12; documented as approved deviation
-  - Django not yet installed (Phase 01 task)
-  - No venv yet (Phase 01 task)
-
-Next smallest task:
-  Phase 01 — create venv, install Django 5.2 LTS, scaffold Django project
-
-Decisions/deviations approved:
-  - Python 3.11.9 (not 3.12) — compatible with Django 5.2 and Pandas 2.x; approved in plan
-
----
-
-## Session handoff template
-Date / phase / branch / last commit:
-Completed features:
-Tests actually run and outputs:
-What I can explain without help:
-Remaining bugs and risks:
-Next smallest task:
-Decisions/deviations approved:

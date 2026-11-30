@@ -1,0 +1,170 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}CartIQ — Shop Smarter, Spend Better{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero-section" aria-labelledby="hero-heading">
+  <div class="container py-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 id="hero-heading" class="display-4 fw-bold mb-3">
+          Shop Smarter.<br>Spend Better.
+        </h1>
+        <p class="lead mb-4">
+          CartIQ's recommendation engine finds the perfect electronics bundle within your budget —
+          laptops, accessories, peripherals and more, optimised so every rupee counts.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'product_list' %}" class="btn btn-light btn-lg fw-semibold">
+            <i class="bi bi-grid me-2" aria-hidden="true"></i>Browse Products
+          </a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'cart' %}" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-cart3 me-2" aria-hidden="true"></i>My Cart
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-person me-2" aria-hidden="true"></i>Sign In
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="text-center opacity-75">
+          <i class="bi bi-laptop" style="font-size: 8rem;" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES STRIP ===== -->
+<section class="bg-white py-3 border-bottom" aria-label="Key features">
+  <div class="container">
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3">
+        <i class="bi bi-cpu text-primary fs-4" aria-hidden="true"></i>
+        <div class="small fw-semibold mt-1">Smart Recommendations</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-wallet2 text-primary fs-4" aria-hidden="true"></i>
+        <div class="small fw-semibold mt-1">Budget Tracking</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-shield-check text-primary fs-4" aria-hidden="true"></i>
+        <div class="small fw-semibold mt-1">Compatibility Checks</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-graph-up text-primary fs-4" aria-hidden="true"></i>
+        <div class="small fw-semibold mt-1">Cart Analytics</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURED PRODUCTS ===== -->
+<section class="py-5 bg-light" aria-labelledby="featured-heading">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 id="featured-heading" class="h3 fw-bold mb-0">
+        <i class="bi bi-star-fill text-warning me-2" aria-hidden="true"></i>Featured Products
+      </h2>
+      <a href="{% url 'product_list' %}" class="btn btn-outline-primary btn-sm">
+        View All <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    {% if featured %}
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        {% for product in featured %}
+          <div class="col">
+            <article class="card product-card h-100 border-0 shadow-sm">
+              <!-- Product image placeholder -->
+              <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary bg-opacity-10"
+                   style="height: 160px;" aria-hidden="true">
+                <i class="bi bi-laptop text-secondary" style="font-size: 3rem;"></i>
+              </div>
+
+              <div class="card-body d-flex flex-column">
+                <!-- Category badge -->
+                <div class="mb-2">
+                  <span class="badge bg-primary bg-opacity-10 text-primary">
+                    {{ product.category.name }}
+                  </span>
+                </div>
+
+                <h3 class="card-title h6 fw-bold">{{ product.name }}</h3>
+                <p class="card-text text-muted small mb-2">{{ product.brand }}</p>
+
+                <!-- Price -->
+                <p class="card-text fw-bold text-primary fs-5 mb-1">
+                  ₹{{ product.price|floatformat:0 }}
+                </p>
+
+                <!-- Rating -->
+                <p class="card-text small mb-2 rating-stars">
+                  ⭐ {{ product.rating }}
+                  <span class="text-muted">/&nbsp;5.0</span>
+                </p>
+
+                <!-- Stock -->
+                {% if product.stock > 0 %}
+                  <span class="badge bg-success-subtle text-success mb-3">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>In Stock
+                  </span>
+                {% else %}
+                  <span class="badge bg-danger-subtle text-danger mb-3">
+                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Out of Stock
+                  </span>
+                {% endif %}
+
+                <div class="mt-auto">
+                  <a href="{% url 'product_detail' product.slug %}"
+                     class="btn btn-primary btn-sm w-100">
+                    View Details <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-box-seam fs-1" aria-hidden="true"></i>
+        <p class="mt-3">No featured products yet. <a href="{% url 'product_list' %}">Browse all products</a>.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ===== SHOP BY CATEGORY ===== -->
+{% if categories %}
+<section class="py-5" aria-labelledby="categories-heading">
+  <div class="container">
+    <h2 id="categories-heading" class="h3 fw-bold mb-4">
+      <i class="bi bi-tags me-2 text-primary" aria-hidden="true"></i>Shop by Category
+    </h2>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3">
+      {% for cat in categories %}
+        <div class="col">
+          <a href="{% url 'product_list' %}?category={{ cat.slug }}"
+             class="card border-0 shadow-sm text-decoration-none text-center p-3 h-100 category-card"
+             aria-label="Browse {{ cat.name }}">
+            <div class="card-body p-2">
+              <i class="bi bi-cpu-fill text-primary fs-2 mb-2 d-block" aria-hidden="true"></i>
+              <div class="fw-semibold text-dark small">{{ cat.name }}</div>
+              <div class="text-primary small mt-1">Browse →</div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
