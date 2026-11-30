@@ -1,187 +1,193 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}Checkout Review — CartIQ{% endblock %}
+{% block title %}Checkout Review &amp; Order Confirmation — CartIQ{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
   <!-- Breadcrumb -->
   <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
+    <ol class="breadcrumb small">
       <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
       <li class="breadcrumb-item"><a href="{% url 'cart' %}">Cart</a></li>
-      <li class="breadcrumb-item active" aria-current="page">Checkout Review</li>
+      <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">Checkout Review</li>
     </ol>
   </nav>
 
-  <h1 class="h3 fw-bold mb-4"><i class="bi bi-shield-check text-success me-2"></i>Review & Confirm Order</h1>
+  <!-- Page Heading -->
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <h1 class="h3 fw-bold text-dark mb-0">Review &amp; Place Your Order</h1>
+  </div>
 
   {% if is_over_budget %}
-    <div class="alert alert-danger shadow-sm border-0 mb-4">
-      <div class="d-flex align-items-center">
-        <i class="bi bi-exclamation-triangle-fill fs-3 me-3 text-danger"></i>
+    <div class="cartiq-card p-4 bg-white border-danger mb-4">
+      <div class="d-flex align-items-start gap-3">
+        <div class="p-2 bg-danger bg-opacity-10 text-danger rounded-circle fs-4">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
         <div>
-          <h5 class="alert-heading fw-bold mb-1">Over-Budget Cart Cannot Be Checked Out</h5>
-          <p class="mb-0 small">
+          <h5 class="h6 fw-bold text-danger mb-1">Over-Budget Cart Cannot Be Checked Out</h5>
+          <p class="text-secondary small mb-3">
             Your cart total is <strong>₹{{ analytics.cart_total_inr }}</strong>, which exceeds your set budget limit of <strong>₹{{ analytics.budget_inr }}</strong> by <strong>₹{{ analytics.remaining_inr }}</strong>.
             Over-budget carts are permitted as drafts, but order confirmation requires an affordable cart.
           </p>
+          <a href="{% url 'cart' %}" class="btn btn-outline-danger btn-sm fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>Return to Cart &amp; Run Optimizer
+          </a>
         </div>
-      </div>
-      <div class="mt-3">
-        <a href="{% url 'cart' %}" class="btn btn-outline-danger btn-sm fw-semibold">
-          <i class="bi bi-arrow-left me-1"></i>Return to Cart & Optimize
-        </a>
       </div>
     </div>
   {% endif %}
 
   {% if stock_issues %}
-    <div class="alert alert-warning shadow-sm border-0 mb-4">
-      <h5 class="alert-heading fw-bold"><i class="bi bi-box-seam me-2"></i>Inventory Depletion Notice</h5>
-      <ul class="mb-0 small">
-        {% for issue in stock_issues %}
-          <li><strong>{{ issue.product.name }}</strong>: You requested {{ issue.requested }} units, but only {{ issue.available }} units remain available.</li>
-        {% endfor %}
-      </ul>
-      <div class="mt-2">
-        <a href="{% url 'cart' %}" class="btn btn-outline-warning text-dark btn-sm fw-semibold">Adjust Quantities in Cart</a>
+    <div class="cartiq-card p-4 bg-white border-warning mb-4">
+      <div class="d-flex align-items-start gap-3">
+        <div class="p-2 bg-warning bg-opacity-10 text-warning rounded-circle fs-4">
+          <i class="bi bi-box-seam"></i>
+        </div>
+        <div>
+          <h5 class="h6 fw-bold text-dark mb-1">Inventory Depletion Alert</h5>
+          <ul class="text-secondary small mb-3">
+            {% for issue in stock_issues %}
+              <li><strong>{{ issue.product.name }}</strong>: Requested {{ issue.requested }} units, but only {{ issue.available }} units remain available.</li>
+            {% endfor %}
+          </ul>
+          <a href="{% url 'cart' %}" class="btn btn-cartiq-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Adjust Quantities in Cart
+          </a>
+        </div>
       </div>
     </div>
   {% endif %}
 
-  <div class="row g-4">
+  <div class="row g-4 mb-5">
 
     <!-- Order Items Column -->
     <div class="col-lg-8">
-      <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-white py-3 fw-bold d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-bag-check me-2 text-primary"></i>Items in Order ({{ cart.item_count }})</span>
-          <a href="{% url 'cart' %}" class="btn btn-sm btn-outline-secondary">Edit Cart</a>
+      <div class="cartiq-card bg-white mb-4">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-bold text-dark mb-0">
+            <i class="bi bi-bag-check text-primary me-2"></i>Configured Order Items ({{ cart.item_count }})
+          </h2>
+          <a href="{% url 'cart' %}" class="btn btn-cartiq-secondary btn-sm py-1 px-2">Edit Items</a>
         </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table align-middle table-hover mb-0">
-              <thead class="table-light small">
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" aria-label="Items in this order">
+            <thead class="table-light small">
+              <tr>
+                <th class="ps-3">Product Item</th>
+                <th>Category</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-end pe-3">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
                 <tr>
-                  <th>Product</th>
-                  <th>Category</th>
-                  <th class="text-center">Qty</th>
-                  <th class="text-end">Unit Price</th>
-                  <th class="text-end">Line Subtotal</th>
+                  <td class="ps-3 py-3">
+                    <strong class="text-dark d-block">{{ item.product.name }}</strong>
+                    <span class="badge bg-light text-secondary border font-monospace small">{{ item.product.sku }}</span>
+                    {% if item.product.role == 'primary' %}
+                      <span class="badge-role-primary ms-1">Primary Device</span>
+                    {% endif %}
+                  </td>
+                  <td><span class="badge bg-light text-secondary border small">{{ item.product.category.name }}</span></td>
+                  <td class="text-center fw-bold text-dark">{{ item.quantity }}</td>
+                  <td class="text-end text-tabular text-secondary">₹{{ item.product.price|floatformat:2 }}</td>
+                  <td class="text-end text-tabular fw-bold text-dark pe-3">₹{{ item.subtotal|floatformat:2 }}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {% for item in items %}
-                  <tr>
-                    <td>
-                      <div class="d-flex align-items-center">
-                        <div class="product-avatar me-3">
-                          <i class="bi {% if item.product.role == 'primary' %}bi-laptop text-primary{% else %}bi-plugin text-secondary{% endif %} fs-4"></i>
-                        </div>
-                        <div>
-                          <strong class="d-block">{{ item.product.name }}</strong>
-                          <span class="badge bg-secondary badge-sku">{{ item.product.sku }}</span>
-                          {% if item.product.role == 'primary' %}
-                            <span class="badge bg-warning text-dark small ms-1">Primary Device</span>
-                          {% endif %}
-                        </div>
-                      </div>
-                    </td>
-                    <td><span class="badge bg-light text-dark border">{{ item.product.category.name }}</span></td>
-                    <td class="text-center fw-bold">{{ item.quantity }}</td>
-                    <td class="text-end">₹{{ item.product.price|floatformat:2 }}</td>
-                    <td class="text-end fw-bold text-primary">₹{{ item.subtotal|floatformat:2 }}</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <!-- Reliability Note -->
-      <div class="card bg-light border-0 p-3 small text-muted">
-        <div class="d-flex">
-          <i class="bi bi-info-circle fs-4 me-3 text-primary"></i>
-          <div>
-            <strong>Atomic Transaction & Inventory Guarantee:</strong>
-            When you click "Confirm & Place Order", CartIQ decrements stock conditionally using atomic database compare-and-swap expressions.
-            If inventory changes before placement, the entire order is rolled back automatically with zero partial commits.
-          </div>
+      <!-- Concurrency & CAS Integrity Notice -->
+      <div class="cartiq-card p-3 bg-white border-primary border-opacity-25 d-flex align-items-center gap-3">
+        <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-circle fs-4">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div class="small text-secondary">
+          <strong class="text-dark">Atomic Transaction &amp; Inventory Guarantee:</strong>
+          When you click "Confirm &amp; Place Order", CartIQ decrements stock conditionally using database Compare-and-Swap (CAS) expressions.
+          If inventory changes before placement, the entire order is rolled back automatically with zero partial commits.
         </div>
       </div>
     </div>
 
     <!-- Order Summary & Confirmation Column -->
     <div class="col-lg-4">
-      <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
-        <div class="card-header bg-dark text-white py-3 fw-bold">
-          <i class="bi bi-receipt me-2"></i>Order Summary
+      <div class="cartiq-card bg-white p-4 sticky-top" style="top: 80px;">
+        <h2 class="h6 fw-bold text-dark mb-3 pb-2 border-bottom">
+          <i class="bi bi-receipt text-primary me-2"></i>Invoice Summary
+        </h2>
+
+        <!-- Cost Breakdown List -->
+        <div class="d-flex justify-content-between small text-secondary mb-2">
+          <span>Subtotal ({{ cart.item_count }} items)</span>
+          <span class="text-dark fw-bold text-tabular">₹{{ cart.total|floatformat:2 }}</span>
         </div>
-        <div class="card-body">
 
-          <!-- Totals -->
-          <ul class="list-group list-group-flush mb-3 small">
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span class="text-muted">Subtotal ({{ cart.item_count }} items)</span>
-              <strong class="text-dark">₹{{ cart.total|floatformat:2 }}</strong>
-            </li>
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span class="text-muted">Customer Budget</span>
-              <strong>{% if cart.budget %}₹{{ cart.budget|floatformat:2 }}{% else %}Not Set{% endif %}</strong>
-            </li>
-            {% if cart.budget %}
-              <li class="list-group-item d-flex justify-content-between px-0">
-                <span class="text-muted">Remaining Margin</span>
-                <span class="{% if is_over_budget %}text-danger fw-bold{% else %}text-success fw-bold{% endif %}">
-                  {% if is_over_budget %}Exceeded by ₹{{ analytics.remaining_inr }}{% else %}₹{{ analytics.remaining_inr }}{% endif %}
-                </span>
-              </li>
-            {% endif %}
-            <li class="list-group-item d-flex justify-content-between px-0 border-top pt-2">
-              <span class="h6 fw-bold mb-0">Total Due</span>
-              <span class="h5 fw-bold text-primary mb-0">₹{{ cart.total|floatformat:2 }}</span>
-            </li>
-          </ul>
+        <div class="d-flex justify-content-between small text-secondary mb-2">
+          <span>Customer Budget Limit</span>
+          <span class="text-dark text-tabular">{% if cart.budget %}₹{{ cart.budget|floatformat:2 }}{% else %}Not Set{% endif %}</span>
+        </div>
 
-          <!-- Form Submission -->
-          <form method="post" action="{% url 'checkout_confirm' %}" id="checkout-form">
-            {% csrf_token %}
-            <input type="hidden" name="idempotency_token" value="{{ idempotency_token }}">
+        {% if cart.budget %}
+          <div class="d-flex justify-content-between small mb-3">
+            <span class="text-secondary">Budget Margin</span>
+            <span class="{% if is_over_budget %}text-danger fw-bold{% else %}text-success fw-bold{% endif %} text-tabular">
+              {% if is_over_budget %}Exceeded by ₹{{ analytics.remaining_inr }}{% else %}₹{{ analytics.remaining_inr }} available{% endif %}
+            </span>
+          </div>
+        {% endif %}
 
-            <!-- Payment Method Choice -->
-            <div class="mb-4">
-              <label class="form-label fw-bold small">Payment Method (Simulated / COD)</label>
-              {% for val, label in payment_choices %}
-                <div class="form-check mb-2">
-                  <input class="form-check-input" type="radio" name="payment_method" id="pay_{{ val }}" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
-                  <label class="form-check-label small" for="pay_{{ val }}">
-                    {{ label }}
-                  </label>
-                </div>
-              {% endfor %}
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between align-items-baseline mb-4">
+          <span class="fw-bold text-dark">Total Amount Due</span>
+          <span class="h4 fw-bold text-dark text-tabular mb-0">₹{{ cart.total|floatformat:2 }}</span>
+        </div>
+
+        <!-- Form Submission -->
+        <form method="post" action="{% url 'checkout_confirm' %}" id="checkout-form">
+          {% csrf_token %}
+          <input type="hidden" name="idempotency_token" value="{{ idempotency_token }}">
+
+          <!-- Payment Method Choice -->
+          <div class="mb-4">
+            <label class="form-label small fw-bold text-dark">Payment Method (Simulated / COD)</label>
+            {% for val, label in payment_choices %}
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="payment_method" id="pay_{{ val }}" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
+                <label class="form-check-label small text-secondary" for="pay_{{ val }}">
+                  {{ label }}
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-cartiq-success btn-lg w-100 fw-bold d-flex align-items-center justify-content-center gap-2" id="btn-place-order"
+                  {% if is_over_budget or stock_issues %}disabled{% endif %}>
+            <i class="bi bi-check2-circle"></i>
+            <span>Confirm &amp; Place Order</span>
+          </button>
+
+          {% if is_over_budget %}
+            <div class="form-text text-danger text-center small mt-2">
+              Order disabled: cart exceeds budget limit.
             </div>
+          {% elif stock_issues %}
+            <div class="form-text text-danger text-center small mt-2">
+              Order disabled: insufficient inventory.
+            </div>
+          {% endif %}
+        </form>
 
-            <!-- Submit Button -->
-            <button type="submit" class="btn btn-success w-100 fw-bold py-2 shadow-sm" id="btn-place-order"
-                    {% if is_over_budget or stock_issues %}disabled{% endif %}>
-              <i class="bi bi-check2-circle me-1"></i>Confirm & Place Order
-            </button>
-
-            {% if is_over_budget %}
-              <div class="form-text text-danger text-center small mt-2">
-                Order disabled until cart is within budget.
-              </div>
-            {% elif stock_issues %}
-              <div class="form-text text-danger text-center small mt-2">
-                Order disabled due to unavailable stock.
-              </div>
-            {% endif %}
-          </form>
-
-        </div>
       </div>
     </div>
 

@@ -325,3 +325,66 @@ class CheckoutAndAnalyticsTests(TestCase):
         self.assertContains(res, "Shopping & Budget Analytics")
         self.assertContains(res, "Active Cart Category Allocation")
         self.assertContains(res, "Historical Purchase Intelligence")
+
+    def test_malformed_or_missing_idempotency_token_rejected(self):
+        """Checkout must strictly reject missing or non-UUIDv4 idempotency tokens."""
+        self.client.login(username='buyer', password='password123')
+        cart = Cart.objects.create(user=self.user, budget=Decimal('60000.00'))
+        CartItem.objects.create(cart=cart, product=self.laptop, quantity=1)
+
+        # 1. Missing token
+        res_missing = self.client.post(reverse('checkout_confirm'), {'idempotency_token': ''})
+        self.assertEqual(res_missing.status_code, 302)
+        self.assertIn('/checkout/', res_missing.url)
+        self.assertEqual(Order.objects.count(), 0)
+
+        # 2. Malformed token (not a UUID)
+        res_malformed = self.client.post(reverse('checkout_confirm'), {'idempotency_token': 'malformed-bad-token-123'})
+        self.assertEqual(res_malformed.status_code, 302)
+        self.assertIn('/checkout/', res_malformed.url)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_inactive_product_in_cart_rolls_back_checkout(self):
+        """If a product in the cart was deactivated before checkout, the order must roll back."""
+        self.client.login(username='buyer', password='password123')
+        cart = Cart.objects.create(user=self.user, budget=Decimal('60000.00'))
+        CartItem.objects.create(cart=cart, product=self.laptop, quantity=1)
+
+        # Deactivate laptop in catalogue
+        self.laptop.active = False
+        self.laptop.save()
+
+        res_get = self.client.get(reverse('checkout'))
+        token = res_get.context['idempotency_token']
+
+        res_post = self.client.post(reverse('checkout_confirm'), {'idempotency_token': token})
+        self.assertEqual(res_post.status_code, 302)
+        self.assertEqual(Order.objects.count(), 0)
+        self.laptop.refresh_from_db()
+        self.assertEqual(self.laptop.stock, 5)  # Stock not decremented
+
+    def test_concurrent_collision_integrity_error_handled_gracefully(self):
+        """
+        When two concurrent requests submit the same idempotency token and race into insert,
+        the second request catching IntegrityError must gracefully redirect to checkout_success.
+        """
+        self.client.login(username='buyer', password='password123')
+        cart = Cart.objects.create(user=self.user, budget=Decimal('60000.00'))
+        CartItem.objects.create(cart=cart, product=self.laptop, quantity=1)
+
+        res_get = self.client.get(reverse('checkout'))
+        token = res_get.context['idempotency_token']
+
+        # Pre-create an order simulating the first concurrent thread winning the race
+        pre_existing_order = Order.objects.create(
+            user=self.user,
+            total=Decimal('50000.00'),
+            idempotency_key=token,
+            status=Order.STATUS_CONFIRMED,
+        )
+
+        # Second request attempts to submit the same token
+        res_post = self.client.post(reverse('checkout_confirm'), {'idempotency_token': token})
+        self.assertEqual(res_post.status_code, 302)
+        self.assertIn(f"/checkout/success/{pre_existing_order.id}/", res_post.url)
+        self.assertEqual(Order.objects.filter(idempotency_key=token).count(), 1)

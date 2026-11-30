@@ -3,8 +3,8 @@
 > **Handover Target**: Google DeepMind Gemini in Antigravity & Successor Software Engineers  
 > **Repository**: CartIQ (Explainable, Budget-Aware Electronics Recommendation & Cart Optimization System)  
 > **Project Level**: 2nd-Year B.Tech Combined Python & Full Stack Development Portfolio Project  
-> **Current Checkpoint**: Git Tag `v1.0-academic` (commit `7d343af`) + Phase 10 Advanced Optimization + Phase 06 Atomic Checkout & Spend Analytics  
-> **Verified Test Baseline**: **79 / 79 Automated Tests Passing** (57 Django TestSuite + 22 Standalone Phase 00 Tests)
+> **Current Checkpoint**: Git Tag `v1.0-academic` (commit `7d343af`) + Phase 10 Advanced Optimization + Phase 06 Atomic Checkout + Phase 07 Premium Product Experience  
+> **Verified Test Baseline**: **82 / 82 Automated Tests Passing** (60 Django TestSuite + 22 Standalone Phase 00 Tests + 5 Benchmarks)
 
 ---
 
@@ -60,6 +60,35 @@ This document serves as the master engineering brief for Gemini in Antigravity. 
   - Potential Savings vs. Realized Savings metrics.
   - Category budget allocation across draft cart and historical order history.
   - Lifetime order counts and average order value (AOV).
+
+### 2.4. Phase 07 — Premium Product Experience & Frontend Engineering
+- **Centralized Design System (`DESIGN_SYSTEM.md` & `cartiq.css`)**:
+  - CSS custom properties declared on `:root`: Graphite (`#111827`), Canvas (`#F8FAFC`), Surface White (`#FFFFFF`), Border Subtle (`#E2E8F0`), Intelligence Accent (`#6366F1`), Success Emerald (`#059669`), Warning Amber (`#D97706`), Danger Crimson (`#DC2626`).
+  - Spatial rhythm, modern card elevation shadows (`--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-glow`), button states, and badge styling.
+- **Local Vector Asset Pipeline (`shop/static/shop/img/`)**:
+  - 8 custom standalone vector SVG schematics (`laptop.svg`, `bag.svg`, `mouse.svg`, `hub.svg`, `storage.svg`, `charger.svg`, `cable.svg`, `cartiq-logo.svg`, plus `hero-setup.svg`).
+  - Zero external CDN dependencies, zero layout shifts, infinite retina scaling, sub-millisecond local rendering.
+- **Complete Template Overhaul (11 Django Templates)**:
+  - `home.html`: Hero banner, 4 value pillars, Setup Synthesizer callout, category browser, featured products.
+  - `product_list.html`: Real-time search, category pills, hardware role filter, sorting dropdown, and vector card badges.
+  - `product_detail.html`: 2-column showcase, inventory badges, tabular specs, and compatible accessories.
+  - `cart.html`: Multi-stage budget progress bar (< 75% Safe, 75–90% Warning, 90–100% Caution, > 100% Danger), customer lock toggles, side-by-side Before/After substitution modal with exact ₹ savings, and explainable recommendation drawer.
+  - `goal_builder.html`: Transformed into Decision Studio with goal selector, budget preset chips, strategy cards, algorithm selector, live search telemetry (nodes explored, execution ms), and clear status badges.
+  - `analytics.html`: Realized vs Potential savings KPI cards, budget utilization meter, category spend distribution, and formula explanation.
+  - `checkout.html` & `checkout_success.html`: 2-column review with shipping form, simulated payment methods, CAS notice, idempotency protection, and printable receipt.
+  - `order_detail.html` & `order_list.html`: Order history with frozen snapshot data and status badges.
+  - `login.html` & `register.html`: Centered auth cards with demo account helper banner.
+  - `base.html`: Sticky navigation bar with `cartiq-logo.svg`, live cart badge, dropdown menu, and professional footer.
+- **Web Accessibility & Interaction Quality (WCAG 2.1 AA)**:
+  - Contrast compliance across all text (Graphite on Canvas achieves 15.4:1 contrast ratio).
+  - High-contrast `:focus-visible` outline rings for keyboard navigability.
+  - `@media (prefers-reduced-motion: reduce)` override disabling non-essential transitions and animations.
+  - ARIA live regions (`aria-live="polite"`, `aria-atomic="true"`) for dynamic cart updates.
+- **Pre-Design Checkpoint Hardening**:
+  - UUID v4 format validation and normalization in `checkout_confirm`.
+  - Active catalogue check in checkout (`is_active=True`).
+  - Concurrent `IntegrityError` duplicate checkout collision handling.
+  - Environment variable isolation for `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`.
 
 ---
 

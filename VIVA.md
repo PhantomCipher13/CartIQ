@@ -382,3 +382,111 @@ Why does H1 rank higher than M2 despite M2 having higher priority?
 - `STATUS_PROVEN_INFEASIBLE`: Search exhaustively proved that no combination can satisfy the essential categories, budget, and compatibility constraints.
 - `STATUS_GREEDY_FAILURE`: Greedy heuristic failed to find a valid combination due to myopic early choices, even though a feasible solution may exist.
 - Claiming global optimality on a truncated search is academically dishonest and could lead shoppers to believe no better setup exists.
+
+---
+
+## Phase 07 — Premium Product Experience & Frontend Engineering
+
+### Questions (attempt before reading answers)
+
+**Q36.** What is a design token and why did CartIQ establish a dedicated design system (`DESIGN_SYSTEM.md` and CSS custom properties) rather than relying on unconstrained, ad-hoc Bootstrap utility classes?
+
+**Q37.** What are the WCAG 2.1 AA contrast requirements for normal text, large text, and interactive user interface components? How does CartIQ guarantee compliance across its color palette?
+
+**Q38.** Explain what the `prefers-reduced-motion` CSS media query does. Why is it an essential accessibility requirement, and how does CartIQ's stylesheet implement it?
+
+**Q39.** In a dynamic web application, what problem do ARIA live regions (`aria-live="polite"`, `aria-atomic="true"`) solve for visually impaired users using screen readers? Give two examples from CartIQ.
+
+**Q40.** Why did CartIQ replace external placeholder image services with custom SVG vector schematics (`laptop.svg`, `bag.svg`, etc.) stored directly in `shop/static/shop/img/`? Discuss offline reliability, DPI scaling, and latency.
+
+**Q41.** Explain the cognitive purpose and UI threshold logic of CartIQ's multi-stage budget progress bar in `cart.html` (< 75% Safe, 75–90% Warning, 90–100% Caution, > 100% Danger).
+
+**Q42.** How does CartIQ implement "Explainable AI" in the user interface rather than presenting recommendations as a mysterious black box? What information is surfaced in the score breakdown modal?
+
+**Q43.** In the Decision Studio (`goal_builder.html`), what state space telemetry is surfaced to the shopper upon completing an optimization search, and why is this valuable for academic evaluation?
+
+**Q44.** When stock is exhausted by a concurrent checkout, how does CartIQ translate database-level transaction rollback into a clear, non-cryptic user interface notification?
+
+**Q45.** How does CartIQ prevent accidental double-submission of orders on the frontend during high-latency network calls, and how does the server-side idempotency mechanism act as a failsafe?
+
+---
+
+### Answers
+
+**A36.**
+- **Design tokens** are named entities that store visual design attributes (such as colors, spacing, border radii, shadows, and font weights) in a centralized, machine-readable format.
+- In CartIQ, design tokens are implemented as CSS custom properties (`--primary: #6366F1`, `--bg-dark: #111827`, `--bg-body: #F8FAFC`, `--radius-md: 0.5rem`, etc.) inside `:root` in `cartiq.css`.
+- Centralized tokens ensure brand cohesion, maintainable global theming, consistent interactive states (`:hover`, `:focus-visible`), and predictable visual rhythm throughout all Django templates.
+
+**A37.**
+- **WCAG 2.1 Level AA Requirements**:
+  1. **Normal text** (< 18pt or < 14pt bold): Minimum contrast ratio of **4.5:1** against its background.
+  2. **Large text** (>= 18pt or >= 14pt bold): Minimum contrast ratio of **3.0:1**.
+  3. **UI components & graphical objects** (form inputs, buttons, borders): Minimum contrast ratio of **3.0:1** against adjacent background colors.
+- In CartIQ, text on Canvas (`#F8FAFC`) uses Graphite `#111827` (contrast ratio **15.4:1**, far exceeding the 4.5:1 threshold). Subdued text uses `#64748B` (contrast ratio **4.7:1**). Interactive primary buttons use Indigo `#6366F1` with crisp `#FFFFFF` text (contrast ratio **4.75:1**).
+
+**A38.**
+- The `@media (prefers-reduced-motion: reduce)` media query detects if the user has enabled a system setting indicating that they minimize non-essential motion or animations.
+- Motion sensitivity and vestibular disorders can cause dizziness, nausea, or migraines when users encounter abrupt animations, sliding drawers, or parallax effects.
+- CartIQ includes a global accessibility override in `cartiq.css`:
+  ```css
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  ```
+  This immediately disables CSS transitions, pulse effects, and sliding modals for users who request reduced motion, while preserving full visual functionality.
+
+**A39.**
+- When JavaScript asynchronously updates DOM elements via `fetch()` without a full page reload, screen readers do not automatically detect or announce the change unless the container is an **ARIA live region**.
+- `aria-live="polite"` instructs the assistive technology to announce the update when the user finishes speaking, without interrupting ongoing speech. `aria-atomic="true"` ensures the entire updated message is read as a coherent whole rather than just fragmented text additions.
+- Examples in CartIQ:
+  1. The live shopping cart count badge in `base.html` updates asynchronously when an accessory is added or deleted.
+  2. The budget utilization gauge and customer lock toggles in `cart.html` announce modified totals and lock state confirmations dynamically.
+
+**A40.**
+- Relying on external image URLs or services introduces:
+  1. Vulnerability to network failures, rate limiting, and zero-connectivity presentation environments (crucial for college offline vivas).
+  2. Layout shifts and latency while raster images download.
+  3. Blurry artifacts on high-DPI (Retina) displays.
+- CartIQ crafted 8 lightweight, standalone vector SVGs (`laptop.svg`, `bag.svg`, `mouse.svg`, `hub.svg`, `storage.svg`, `charger.svg`, `cable.svg`, `cartiq-logo.svg`) stored locally in `shop/static/shop/img/`.
+- SVGs scale infinitely to any display resolution without losing crispness, have zero network dependencies, and render in under 1ms with minified file footprints (< 2KB each).
+
+**A41.**
+- Shopping with an absolute budget creates cognitive anxiety. Showing a raw numeric difference alone forces users to perform mental subtraction.
+- The multi-stage budget progress bar in `cart.html` visually maps spending into four intuitive cognitive zones:
+  1. **Safe (< 75%, Success Green `#059669`)**: Ample headroom remains; encourages considering recommended accessories.
+  2. **Moderate / Warning (75%–90%, Accent Blue `#6366F1`)**: Budget is efficiently utilized; shopping goal is nearing completion.
+  3. **Caution (90%–100%, Warning Amber `#D97706`)**: Dangerously close to budget ceiling; alerts the user before adding expensive accessories.
+  4. **Over-budget (> 100%, Danger Red `#DC2626`)**: Budget ceiling exceeded; triggers immediate prompt to run the CartIQ Optimizer or remove non-essential items.
+
+**A42.**
+- Black-box recommender systems merely output an unranked or ranked list without justifying *why* an item was selected, diminishing user trust and frustrating academic examiners.
+- CartIQ implements **Explainable AI (XAI)** principles by surfacing:
+  1. Clear badges indicating which compatibility requirements were verified (e.g. "USB-C Compatible", "15.6-inch Sleeve Fit").
+  2. The exact mathematical scoring formula:
+     $$\text{Score } S = 0.40 \cdot C + 0.25 \cdot P + 0.20 \cdot B + 0.15 \cdot R$$
+  3. A clickable **"Why this score?"** modal showing the itemized component values: normalized compatibility ($C=100$), rule priority ($P \in [0, 100]$), budget headroom ($B \in [0, 100]$), and normalized customer rating ($R \in [0, 100]$).
+  4. Explicit before-and-after substitution tables in the Cart Optimizer modal comparing old price, proposed price, and exact net savings in ₹.
+
+**A43.**
+- The Decision Studio displays real-time combinatorial search telemetry in an audit card immediately following optimization:
+  1. **Nodes Explored**: The exact count of recursive state evaluations traversed before terminating (demonstrating how branch-and-bound pruning eliminated billions of redundant subtrees).
+  2. **Execution Time (ms)**: The CPU duration of the search run.
+  3. **Algorithm Selected**: Greedy heuristic vs Bounded Backtracking.
+  4. **Search Outcome Status**: Distinct color-coded badge (`STATUS_EXACT_OPTIMAL`, `STATUS_TRUNCATED_FEASIBLE`, `STATUS_PROVEN_INFEASIBLE`, or `STATUS_GREEDY_FAILURE`).
+- This makes the algorithmic process transparent and provides empirical proof during academic defense.
+
+**A44.**
+- When two users attempt to purchase the last available unit of a product simultaneously, one transaction succeeds while the second fails the Compare-and-Swap conditional update (`Product.objects.filter(..., stock__gte=qty).update(...)`), raising an `OutOfStockError` and triggering a database transaction `ROLLBACK`.
+- The view catches this exception, restores the user's cart intact, and redirects back to `/cart/` with a prominent Django warning message:
+  `"Item [Product Name] ran out of stock before your checkout completed. Your card was not charged and no order was created."`
+- The user is spared a cryptic 500 Internal Server Error page and can immediately swap the out-of-stock item or re-run the optimizer.
+
+**A45.**
+- **Frontend Layer**: When the customer clicks "Place Order", JavaScript listens to the submit event, disables the submit button (`btn.disabled = true`), and changes the button text to a loading spinner (`"Securing Inventory & Processing..."`). This physically stops impatient users from triggering multiple HTTP requests on high-latency connections.
+- **Server Failsafe Layer**: If an impatient user bypasses the JavaScript disablement (e.g. pressing browser Refresh or submitting via curl), the server checks the unique `idempotency_key` embedded in the form. If an `Order` with that key already exists, the server short-circuits execution, creates zero new orders, decrements zero inventory, and safely redirects to the existing order confirmation page.

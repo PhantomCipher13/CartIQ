@@ -13,7 +13,7 @@
 | **Critical** | 0 | 0 | 0 |
 | **High** | 2 | 2 (Resolved) | 0 |
 | **Medium** | 5 | 4 (Resolved) | 1 (PostgreSQL for Prod) |
-| **Low** | 3 | 1 (Resolved) | 2 (Phase 07 Polish) |
+| **Low** | 3 | 2 (Resolved) | 1 (Truncated Search Flag) |
 
 ---
 
@@ -49,6 +49,12 @@
 - **Resolution**: Refactored `_fmt(paise)` to extract sign and divide `abs(paise) // 100`.
 - **Status**: **RESOLVED**.
 
+### [LOW-02] Product Media Assets & Resolution Scaling
+- **Component**: `shop/templates/shop/` and `shop/static/shop/img/`
+- **Issue**: Products relied on external URLs or placeholder services that could fail or load slowly in offline presentation environments and render blurry on high-DPI displays.
+- **Resolution**: Phase 07 created 8 custom standalone vector SVG illustrations (`laptop.svg`, `bag.svg`, `mouse.svg`, `hub.svg`, `storage.svg`, `charger.svg`, `cable.svg`, `cartiq-logo.svg`) stored locally in `shop/static/shop/img/`. Completely eliminated broken image links, external CDN requests, and retina scaling distortion.
+- **Status**: **RESOLVED**.
+
 ### [MED-04] Full Checkout Transaction & Order Completion (Phase 06)
 - **Component**: `shop/views.py` (`checkout_view`, `checkout_confirm`, `checkout_success_view`, `order_detail_view`), `shop/models.py`
 - **Issue / Scope**: Shopping cart conversion required atomic checkout, stock decrement without race conditions, idempotency deduplication, immutable order line snapshots, and spend analytics.
@@ -69,11 +75,6 @@
 - **Component**: `db.sqlite3`
 - **Description**: SQLite uses file-level locking. Under high concurrent writes (e.g. multiple simultaneous checkouts or cart updates), transactions will wait or raise `OperationalError: database is locked`.
 - **Mitigation / Architecture Decision**: Acceptable for local academic evaluation and portfolio demonstration. The project uses `select_for_update()` and `transaction.atomic()` with CAS `F('stock') - qty`, which will translate cleanly to PostgreSQL in production without code modifications.
-
-### [LOW-02] Product Images Use Relative CharField Paths
-- **Component**: `shop/models.py` (`Product.image`)
-- **Description**: Product images are referenced by relative static paths (or SVG placeholder avatars) rather than a dynamic `ImageField` with Pillow.
-- **Next Step**: Phase 07 (UI & Accessibility) will introduce responsive media asset handling.
 
 ### [LOW-03] Truncated Combinatorial Search Flag
 - **Component**: `shop/services/advanced_optimization.py` (`_solve_backtracking`)

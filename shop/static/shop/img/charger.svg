@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none">
+  <rect width="200" height="150" rx="12" fill="#F1F5F9"/>
+  <!-- GaN Fast Charger Plug Pins -->
+  <rect x="52" y="60" width="16" height="6" rx="2" fill="#94A3B8"/>
+  <rect x="52" y="84" width="16" height="6" rx="2" fill="#94A3B8"/>
+  <!-- Charger Block -->
+  <rect x="68" y="34" width="80" height="82" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <rect x="74" y="40" width="68" height="70" rx="6" fill="#334155"/>
+  <!-- Fast Charge Bolt Icon -->
+  <path d="M106 48L96 66H106L102 84L114 62H104L106 48Z" fill="#F59E0B"/>
+  <!-- 65W GaN Label -->
+  <rect x="88" y="90" width="40" height="12" rx="3" fill="#6366F1"/>
+  <text x="108" y="99" font-family="system-ui, sans-serif" font-size="7" font-weight="700" fill="#FFFFFF" text-anchor="middle">65W GaN</text>
+  <!-- Port slot on back -->
+  <rect x="144" y="68" width="4" height="14" rx="2" fill="#64748B"/>
+</svg>

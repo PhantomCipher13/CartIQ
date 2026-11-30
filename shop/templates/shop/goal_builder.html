@@ -1,86 +1,99 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}Goal-Based Setup Optimizer (V2 Lab) — CartIQ{% endblock %}
+{% block title %}Setup Studio — Applied Combinatorial Decision Engine — CartIQ{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
   <!-- Header Banner -->
-  <div class="p-4 mb-4 bg-dark text-white rounded shadow-sm d-flex flex-wrap justify-content-between align-items-center">
-    <div>
-      <span class="badge bg-warning text-dark mb-2 fw-semibold">V2 Innovation Lab • Applied Optimization</span>
-      <h1 class="h3 fw-bold mb-1">Goal-Based Shopping Setup Builder</h1>
-      <p class="text-white-50 mb-0 small">
-        Multi-objective combinatorial search satisfying essential category constraints, compatibility, and budget ceilings.
+  <div class="cartiq-card p-4 p-md-5 bg-dark text-white border-0 mb-4 position-relative overflow-hidden">
+    <div class="position-relative" style="z-index: 2;">
+      <div class="d-inline-flex align-items-center gap-1 badge bg-warning text-dark fw-bold mb-3 px-3 py-1">
+        <i class="bi bi-cpu-fill"></i> Applied Optimization &bull; Constraint Satisfaction Problem (CSP)
+      </div>
+      <h1 class="h2 fw-bold mb-2">Hardware Setup Decision Studio</h1>
+      <p class="text-secondary small mb-0 max-w-700">
+        Synthesize multi-category electronics setups subject to mutual connector compatibility, essential category requirements,
+        and hard budget limits. Compare exact Branch-and-Bound Backtracking against the fast Greedy heuristic.
       </p>
-    </div>
-    <div class="text-end">
-      <span class="badge bg-secondary border">Branch-and-Bound Backtracking vs. Greedy Baseline</span>
     </div>
   </div>
 
-  <div class="row g-4">
+  <div class="row g-4 mb-5">
 
     <!-- Controls Column -->
     <div class="col-lg-4">
-      <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-primary text-white fw-bold">
-          <i class="bi bi-sliders me-2"></i>Setup Requirements
+      <div class="cartiq-card bg-white p-4">
+        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+          <i class="bi bi-sliders2 text-primary fs-5"></i>
+          <h2 class="h6 fw-bold text-dark mb-0">Optimization Parameters</h2>
         </div>
-        <div class="card-body">
 
-          <!-- Goal Selection -->
-          <div class="mb-3">
-            <label for="goal-select" class="form-label fw-semibold small">1. Shopping Goal</label>
-            <select id="goal-select" class="form-select form-select-sm" onchange="updateGoalDescription()">
-              {% for key, prof in profiles.items %}
-                <option value="{{ key }}" data-desc="{{ prof.description }}" data-ess="{{ prof.essential_categories|join:', ' }}" data-pref="{{ prof.preferred_categories|join:', ' }}">
-                  {{ prof.name }}
-                </option>
-              {% endfor %}
-            </select>
-            <div id="goal-desc-text" class="small text-muted mt-1 p-2 bg-light rounded border">
-              Optimized for high-productivity coding, dual-display workflows, and reliable peripherals.
-            </div>
+        <!-- 1. Goal Selection -->
+        <div class="mb-3">
+          <label for="goal-select" class="form-label small fw-bold text-dark">1. Target Workstation Profile</label>
+          <select id="goal-select" class="form-select form-select-sm" onchange="updateGoalDescription()" aria-label="Select shopping goal">
+            {% for key, prof in profiles.items %}
+              <option value="{{ key }}" data-desc="{{ prof.description }}" data-ess="{{ prof.essential_categories|join:', ' }}" data-pref="{{ prof.preferred_categories|join:', ' }}">
+                {{ prof.name }}
+              </option>
+            {% endfor %}
+          </select>
+          <div id="goal-desc-text" class="small text-secondary mt-2 p-2 bg-light rounded border">
+            Optimized for high-productivity coding, dual-display workflows, and reliable peripherals.
           </div>
-
-          <!-- Budget Input -->
-          <div class="mb-3">
-            <label for="builder-budget-input" class="form-label fw-semibold small">2. Budget Ceiling (₹)</label>
-            <div class="input-group input-group-sm">
-              <span class="input-group-text">₹</span>
-              <input type="number" id="builder-budget-input" class="form-control" value="65000" min="1000" step="1000">
-            </div>
-            <div class="form-text small">e.g. ₹55,000 for tight budget; ₹80,000 for generous.</div>
-          </div>
-
-          <!-- Optimization Strategy -->
-          <div class="mb-3">
-            <label for="strategy-select" class="form-label fw-semibold small">3. Optimization Strategy</label>
-            <select id="strategy-select" class="form-select form-select-sm">
-              {% for s in strategies %}
-                <option value="{{ s.key }}">{{ s.label }}</option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <!-- Search Algorithm -->
-          <div class="mb-4">
-            <label for="algorithm-select" class="form-label fw-semibold small">4. Search Algorithm</label>
-            <select id="algorithm-select" class="form-select form-select-sm">
-              {% for a in algorithms %}
-                <option value="{{ a.key }}">{{ a.label }}</option>
-              {% endfor %}
-            </select>
-            <div class="form-text small">Compare Backtracking against the fast Greedy heuristic.</div>
-          </div>
-
-          <button type="button" class="btn btn-warning w-100 fw-bold shadow-sm" onclick="runSetupOptimizer()">
-            <i class="bi bi-cpu me-1"></i>Synthesize Optimal Setup
-          </button>
-
         </div>
+
+        <!-- 2. Budget Input -->
+        <div class="mb-3">
+          <label for="builder-budget-input" class="form-label small fw-bold text-dark d-flex justify-content-between">
+            <span>2. Budget Ceiling (₹)</span>
+            <span class="text-secondary font-monospace small">Integer Paise</span>
+          </label>
+          <div class="input-group input-group-sm mb-2">
+            <span class="input-group-text bg-light text-secondary">₹</span>
+            <input type="number" id="builder-budget-input" class="form-control" value="65000" min="1000" step="1000" aria-label="Budget ceiling in rupees">
+          </div>
+          <!-- Quick Preset Chips -->
+          <div class="d-flex gap-1 flex-wrap">
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="document.getElementById('builder-budget-input').value=52500;">₹52.5k (Tight)</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="document.getElementById('builder-budget-input').value=65000;">₹65k (Standard)</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="document.getElementById('builder-budget-input').value=80000;">₹80k (Generous)</button>
+          </div>
+        </div>
+
+        <!-- 3. Optimization Strategy -->
+        <div class="mb-3">
+          <label for="strategy-select" class="form-label small fw-bold text-dark">3. Objective Strategy</label>
+          <select id="strategy-select" class="form-select form-select-sm" aria-label="Select optimization strategy">
+            {% for s in strategies %}
+              <option value="{{ s.key }}">{{ s.label }}</option>
+            {% endfor %}
+          </select>
+          <div class="small text-secondary mt-1" style="font-size: 0.75rem;">
+            * Balanced Value uses Pareto scalarization (60% utility, 40% savings).
+          </div>
+        </div>
+
+        <!-- 4. Search Algorithm -->
+        <div class="mb-4">
+          <label for="algorithm-select" class="form-label small fw-bold text-dark">4. Search Solver</label>
+          <select id="algorithm-select" class="form-select form-select-sm" aria-label="Select search algorithm">
+            {% for a in algorithms %}
+              <option value="{{ a.key }}">{{ a.label }}</option>
+            {% endfor %}
+          </select>
+          <div class="small text-secondary mt-1" style="font-size: 0.75rem;">
+            * Backtracking explores the combinatorial search space with cost bounding; Greedy is a fast local heuristic.
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-cartiq-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2" onclick="runSetupOptimizer()">
+          <i class="bi bi-cpu"></i>
+          <span>Synthesize Hardware Setup</span>
+        </button>
+
       </div>
     </div>
 
@@ -88,94 +101,133 @@
     <div class="col-lg-8">
 
       <!-- Loading State -->
-      <div id="builder-loading" class="card shadow-sm border-0 p-5 text-center d-none">
+      <div id="builder-loading" class="cartiq-card bg-white p-5 text-center d-none">
         <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
-        <h5 class="fw-bold mb-1">Synthesizing Combinations...</h5>
-        <p class="text-muted small mb-0">Exploring category combinations, checking mutual hardware compatibility, and bounding search...</p>
+        <h4 class="h5 fw-bold text-dark mb-1">Synthesizing Hardware Combinations...</h4>
+        <p class="text-secondary small mb-0">Evaluating candidate pools, checking pairwise pin compatibility, and bounding search tree...</p>
       </div>
 
       <!-- Initial Prompt -->
-      <div id="builder-initial" class="card shadow-sm border-0 p-5 text-center bg-white">
-        <i class="bi bi-lightbulb fs-1 text-warning mb-3"></i>
-        <h4 class="fw-bold">Ready to Optimize Your Setup</h4>
-        <p class="text-muted small max-w-500 mx-auto">
-          Select your goal profile (Coding, Gaming, Office, Photography), choose an optimization strategy (Max Savings, Balanced, Max Suitability), and click <strong>Synthesize Optimal Setup</strong>.
+      <div id="builder-initial" class="cartiq-card bg-white p-5 text-center">
+        <div class="p-3 bg-light rounded-circle d-inline-flex text-warning mb-3 fs-2">
+          <i class="bi bi-lightbulb"></i>
+        </div>
+        <h4 class="h5 fw-bold text-dark">Ready to Synthesize Your Setup</h4>
+        <p class="text-secondary small max-w-500 mx-auto mb-0">
+          Configure your shopping profile on the left and click <strong>Synthesize Hardware Setup</strong>.
+          The optimizer will find a mutually compatible configuration within your budget ceiling.
         </p>
       </div>
 
-      <!-- Infeasible State -->
-      <div id="builder-infeasible" class="card shadow-sm border-danger p-4 text-center d-none bg-white">
-        <i class="bi bi-exclamation-triangle-fill fs-1 text-danger mb-2"></i>
-        <h5 class="fw-bold text-danger">Constraint Infeasibility Detected</h5>
-        <p class="text-muted small mb-0" id="infeasible-reason"></p>
+      <!-- Infeasible / Limit State -->
+      <div id="builder-infeasible" class="cartiq-card p-4 d-none bg-white border-warning">
+        <div class="d-flex align-items-start gap-3">
+          <div class="p-3 bg-warning-subtle text-warning-emphasis rounded-3 fs-3">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h5 class="h6 fw-bold mb-0 text-dark">Optimization Constraint Alert</h5>
+              <span id="infeasible-status-badge" class="badge bg-warning text-dark small">Constraint Unsatisfied</span>
+            </div>
+            <p id="infeasible-reason" class="text-secondary small mb-3">
+              Could not satisfy all essential category constraints within this budget.
+            </p>
+            <div class="p-3 bg-light rounded-3 border small text-secondary">
+              <strong>Evaluation Note:</strong> Try switching from Greedy to <em>Bounded Backtracking</em>, or increase the budget ceiling.
+              In Scenario 2, Greedy fails due to myopic early choices, while Backtracking discovers the feasible setup.
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Solution Output -->
-      <div id="builder-solution" class="card shadow-sm border-0 d-none bg-white">
-        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-          <div>
-            <h5 class="mb-0 fw-bold" id="solution-goal-title">Synthesized Setup</h5>
-            <span class="small text-white-50" id="solution-algorithm-badge">Bounded Backtracking</span>
-          </div>
-          <span class="badge bg-success fs-6" id="solution-cost-badge">₹0</span>
-        </div>
+      <div id="builder-solution" class="d-none">
 
-        <div class="card-body p-4">
-
-          <!-- Metrics Row -->
-          <div class="row g-3 text-center mb-4 p-3 bg-light rounded border">
-            <div class="col-3">
-              <span class="text-muted small">Total Cost</span>
-              <div class="fw-bold fs-5 text-primary">₹<span id="sol-cost">0</span></div>
+        <!-- Solution Header Card -->
+        <div class="cartiq-card bg-white p-4 mb-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 pb-3 border-bottom">
+            <div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">
+                <i class="bi bi-check-circle-fill me-1"></i>Feasible Solution Discovered
+              </span>
+              <h3 class="h5 fw-bold text-dark mb-0" id="solution-goal-title">Coding Setup (BALANCED VALUE)</h3>
             </div>
-            <div class="col-3">
-              <span class="text-muted small">Budget Savings</span>
-              <div class="fw-bold fs-5 text-success">₹<span id="sol-savings">0</span></div>
-            </div>
-            <div class="col-3">
-              <span class="text-muted small">Nodes Explored</span>
-              <div class="fw-bold fs-5 text-dark"><span id="sol-nodes">0</span></div>
-            </div>
-            <div class="col-3">
-              <span class="text-muted small">Compute Time</span>
-              <div class="fw-bold fs-5 text-secondary"><span id="sol-time">0</span> ms</div>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-light text-dark border font-monospace" id="solution-algorithm-badge">BACKTRACKING</span>
+              <span class="badge bg-primary text-white" id="solution-cost-badge">Total: ₹58,600</span>
             </div>
           </div>
 
-          <!-- Explanation Box -->
-          <div class="alert alert-info py-2 small mb-4" id="sol-explanation"></div>
+          <!-- Telemetry KPI Strip -->
+          <div class="row g-2 text-center mb-3">
+            <div class="col-3">
+              <div class="p-2 bg-light rounded border">
+                <div class="text-secondary small">Total Cost</div>
+                <div class="fw-bold text-dark text-tabular">₹<span id="sol-cost">0</span></div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="p-2 bg-light rounded border">
+                <div class="text-secondary small">Cash Savings</div>
+                <div class="fw-bold text-success text-tabular">₹<span id="sol-savings">0</span></div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="p-2 bg-light rounded border">
+                <div class="text-secondary small">Nodes Explored</div>
+                <div class="fw-bold text-primary font-monospace"><span id="sol-nodes">0</span></div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="p-2 bg-light rounded border">
+                <div class="text-secondary small">Execution Time</div>
+                <div class="fw-bold text-primary font-monospace"><span id="sol-time">0</span> ms</div>
+              </div>
+            </div>
+          </div>
 
-          <!-- Product Table -->
-          <h6 class="fw-bold mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Selected Equipment</h6>
-          <div class="table-responsive mb-4">
-            <table class="table table-hover table-bordered align-middle mb-0">
-              <thead class="table-light">
+          <!-- Explainability Justification Narrative -->
+          <div class="alert alert-info py-2 px-3 small border-0 mb-3" id="sol-explanation">
+            <strong>Optimization Justification:</strong> Solution rationale will appear here.
+          </div>
+
+          <!-- Solution Items Table -->
+          <div class="table-responsive border rounded mb-3">
+            <table class="table table-hover align-middle mb-0" aria-label="Synthesized setup items">
+              <thead class="table-light small">
                 <tr>
                   <th>Category</th>
-                  <th>Product</th>
+                  <th>Hardware Item</th>
                   <th>SKU</th>
                   <th>Rating</th>
-                  <th class="text-end">Price</th>
+                  <th class="text-end pe-3">Price</th>
                 </tr>
               </thead>
-              <tbody id="solution-items-tbody"></tbody>
+              <tbody id="solution-items-tbody">
+                <!-- Populated dynamically via JS -->
+              </tbody>
             </table>
           </div>
 
-          <!-- Add All to Cart Controls -->
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+          <!-- Cart Import Form -->
+          <div class="p-3 bg-light rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
             <div class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" id="builder-replace-cart" checked>
-              <label class="form-check-label small fw-semibold" for="builder-replace-cart">
-                Replace existing cart items with this setup
+              <input class="form-check-input" type="checkbox" role="switch" id="builder-replace-cart" checked>
+              <label class="form-check-label small fw-semibold text-dark" for="builder-replace-cart">
+                Replace existing cart items
               </label>
+              <div class="text-secondary" style="font-size: 0.72rem;">Toggle off to merge with current cart items.</div>
             </div>
-            <button type="button" class="btn btn-success fw-bold" id="btn-add-setup-to-cart" onclick="addSetupToCart()">
-              <i class="bi bi-cart-plus me-1"></i>Add Synthesized Setup to Cart
+
+            <button type="button" class="btn btn-cartiq-success fw-bold d-flex align-items-center gap-2" onclick="addSetupToCart()">
+              <i class="bi bi-cart-plus-fill"></i>
+              <span>Add Synthesized Setup to Cart</span>
             </button>
           </div>
 
         </div>
+
       </div>
 
     </div>
@@ -183,21 +235,18 @@
   </div>
 
 </div>
-{% endblock %}
 
-{% block extra_js %}
 <script>
+// Dynamic Goal Selector Logic
 function updateGoalDescription() {
   const sel = document.getElementById('goal-select');
   const opt = sel.options[sel.selectedIndex];
-  const desc = opt.dataset.desc;
-  const ess = opt.dataset.ess;
-  const pref = opt.dataset.pref;
-  document.getElementById('goal-desc-text').innerHTML = `
-    <strong>Description:</strong> ${desc}<br>
-    <strong>Essential:</strong> <span class="badge bg-primary text-white">${ess}</span><br>
-    <strong>Preferred:</strong> <span class="badge bg-secondary text-white">${pref}</span>
-  `;
+  const descEl = document.getElementById('goal-desc-text');
+  if (opt && descEl) {
+    const ess = opt.dataset.ess ? `<br><strong>Essential Categories:</strong> ${escapeHtml(opt.dataset.ess)}` : '';
+    const pref = opt.dataset.pref ? `<br><strong>Preferred:</strong> ${escapeHtml(opt.dataset.pref)}` : '';
+    descEl.innerHTML = `${escapeHtml(opt.dataset.desc || '')}${ess}${pref}`;
+  }
 }
 
 async function runSetupOptimizer() {
@@ -216,10 +265,12 @@ async function runSetupOptimizer() {
   solution.classList.add('d-none');
   loading.classList.remove('d-none');
 
+  const budgetPaise = parseInt(budgetInr, 10) * 100;
+
   try {
-    const data = await postJSON('/setup/builder/optimize/', {
+    const data = await postJSON('/setup/optimize/', {
       goal: goal,
-      budget_inr: parseInt(budgetInr, 10),
+      budget_paise: budgetPaise,
       strategy: strategy,
       algorithm: algorithm,
     });
@@ -227,14 +278,29 @@ async function runSetupOptimizer() {
     loading.classList.add('d-none');
 
     if (!data.feasible) {
-      document.getElementById('infeasible-reason').textContent = data.reason || 'Could not satisfy all essential category constraints within this budget.';
+      const reasonEl = document.getElementById('infeasible-reason');
+      const badgeEl = document.getElementById('infeasible-status-badge');
+
+      if (data.status === 'truncated_infeasible') {
+        badgeEl.textContent = 'Search Limit Reached (Feasibility Unknown)';
+        badgeEl.className = 'badge bg-warning text-dark';
+        reasonEl.textContent = data.reason || 'Search reached safety bounds before proving feasibility.';
+      } else if (data.status === 'greedy_failure') {
+        badgeEl.textContent = 'Greedy Heuristic Infeasible';
+        badgeEl.className = 'badge bg-info text-dark';
+        reasonEl.textContent = data.reason || 'Greedy baseline failed to find a valid combination. Try Bounded Backtracking!';
+      } else {
+        badgeEl.textContent = 'Proven Infeasible';
+        badgeEl.className = 'badge bg-danger text-white';
+        reasonEl.textContent = data.reason || 'Could not satisfy all essential category constraints within this budget.';
+      }
       infeasible.classList.remove('d-none');
       return;
     }
 
     // Render Solution
     document.getElementById('solution-goal-title').textContent = `${data.goal} (${data.strategy.replace('_', ' ').toUpperCase()})`;
-    document.getElementById('solution-algorithm-badge').textContent = `${data.algorithm.toUpperCase()} • Explored ${data.nodes_explored} states in ${data.execution_time_ms} ms`;
+    document.getElementById('solution-algorithm-badge').textContent = `${data.algorithm.toUpperCase()} • ${data.nodes_explored} states in ${data.execution_time_ms} ms`;
     document.getElementById('solution-cost-badge').textContent = `Total: ₹${formatInr(data.total_cost_inr)}`;
 
     document.getElementById('sol-cost').textContent = formatInr(data.total_cost_inr);
@@ -249,23 +315,23 @@ async function runSetupOptimizer() {
     data.products.forEach(p => {
       const isPrimary = p.role === 'primary';
       tbody.insertAdjacentHTML('beforeend', `
-        <tr class="${isPrimary ? 'table-warning' : ''}">
-          <td><span class="badge bg-light text-dark border">${escapeHtml(p.category)}</span></td>
+        <tr class="${isPrimary ? 'table-warning table-opacity-25' : ''}">
+          <td><span class="badge bg-light text-secondary border small">${escapeHtml(p.category)}</span></td>
           <td>
-            <strong>${escapeHtml(p.name)}</strong>
-            ${isPrimary ? '<span class="badge bg-warning text-dark small ms-1">Primary Device</span>' : ''}
+            <strong class="text-dark">${escapeHtml(p.name)}</strong>
+            ${isPrimary ? '<span class="badge-role-primary ms-1">Primary Device</span>' : ''}
           </td>
-          <td><span class="badge-sku badge bg-secondary">${p.sku}</span></td>
+          <td><span class="badge bg-light text-secondary border font-monospace small">${p.sku}</span></td>
           <td>⭐ ${p.rating.toFixed(1)}</td>
-          <td class="text-end fw-bold">₹${formatInr(p.price_inr)}</td>
+          <td class="text-end fw-bold text-dark text-tabular pe-3">₹${formatInr(p.price_inr)}</td>
         </tr>
       `);
     });
 
-    // Store products in global memory for one-click add
+    // Store products for one-click cart transfer
     window.currentSetupProducts = data.products.map(p => ({ product_id: p.product_id, quantity: 1 }));
-
     solution.classList.remove('d-none');
+
   } catch (err) {
     loading.classList.add('d-none');
     document.getElementById('infeasible-reason').textContent = err.message || 'Server error running optimization.';
@@ -282,7 +348,6 @@ async function addSetupToCart() {
   if (!window.currentSetupProducts || window.currentSetupProducts.length === 0) return;
   const budgetInr = document.getElementById('builder-budget-input').value;
   const budgetPaise = parseInt(budgetInr, 10) * 100;
-
   const replaceCart = document.getElementById('builder-replace-cart')?.checked || false;
 
   try {
@@ -291,7 +356,7 @@ async function addSetupToCart() {
       budget_paise: budgetPaise,
       replace_cart: replaceCart,
     });
-    showToast('Setup added to cart!');
+    showToast('Setup imported to cart!');
     window.location.href = '/cart/';
   } catch (err) {
     showToast(err.message, true);

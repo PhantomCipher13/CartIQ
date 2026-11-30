@@ -12,19 +12,31 @@ Architecture note:
     - View    → shop/views.py      (request handling, business logic)
 """
 
+import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ── Security ──────────────────────────────────────────────────────────────────
-# NEVER expose the real key in version control.
-# Generate a fresh key with: python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-SECRET_KEY = 'cartiq-dev-key-NOT-for-production-change-before-deploy'
+# Default development key. In production, set DJANGO_SECRET_KEY via environment variable.
+_DEV_SECRET_KEY = 'cartiq-dev-key-NOT-for-production-change-before-deploy'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', _DEV_SECRET_KEY)
 
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+_allowed_hosts_env = os.environ.get('DJANGO_ALLOWED_HOSTS')
+if _allowed_hosts_env:
+    ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()]
+else:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+# Production safety check: prevent accidental production deployment with dev key
+if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY environment variable must be set to a secure key when DEBUG is False."
+    )
 
 # ── Application definition ────────────────────────────────────────────────────
 INSTALLED_APPS = [

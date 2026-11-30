@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" fill="none">
+  <!-- Intelligence Cart Spark Badge -->
+  <rect x="4" y="6" width="48" height="48" rx="14" fill="#6366F1"/>
+  <!-- Cart Shape -->
+  <path d="M16 20H20L23.5 35H37L40 25H23" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="41" r="2.5" fill="#FFFFFF"/>
+  <circle cx="36" cy="41" r="2.5" fill="#FFFFFF"/>
+  <!-- Intelligence Spark -->
+  <path d="M37 12L39 17L44 19L39 21L37 26L35 21L30 19L35 17L37 12Z" fill="#38BDF8"/>
+  <!-- Brand Name Typography -->
+  <text x="64" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" fill="#0F172A" letter-spacing="-0.03em">Cart<tspan fill="#6366F1">IQ</tspan></text>
+</svg>

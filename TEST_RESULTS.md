@@ -2,7 +2,7 @@
 
 **Execution Date**: 2026-11-30  
 **Environment**: Windows 11, Python 3.11.9, Django 5.2.19 LTS, Pandas 3.1.1  
-**Total Automated Tests Passed**: **79 / 79 tests (100% Pass Rate)**
+**Total Automated Tests Passed**: **82 / 82 tests (100% Pass Rate)**
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Test Suite | File / Scope | Total Tests | Passed | Failed | Errors | Duration |
 |---|---|---|---|---|---|---|
-| **Django Integration & Unit Tests** | `shop/tests/` (all modules) | 57 | 57 | 0 | 0 | 30.48s |
+| **Django Integration & Unit Tests** | `shop/tests/` (all modules) | 60 | 60 | 0 | 0 | 41.43s |
 | **Phase 00 Algorithmic Unit Tests** | `exercises/phase00_filter.py` | 22 | 22 | 0 | 0 | 0.001s |
 | **Advanced Optimization Benchmarks** | `manage.py run_benchmark` | 5 scenarios | 5 | 0 | 0 | 0.35s |
 | **Django System Checks** | `manage.py check` | Full project | 0 issues | 0 | 0 | 0.85s |
@@ -23,7 +23,7 @@
 Command: `.venv\Scripts\python.exe manage.py test shop.tests -v 2`
 
 ```text
-Found 57 test(s).
+Found 60 test(s).
 Creating test database for alias 'default'...
 System check identified no issues (0 silenced).
 
@@ -48,6 +48,9 @@ test_order_views_unauthorized_access_prevented (shop.tests.test_checkout_and_ana
 test_order_snapshot_immutability_on_catalogue_change (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
 test_analytics_dashboard_metrics_and_savings (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
 test_analytics_empty_cart_and_no_orders (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_malformed_or_missing_idempotency_token_rejected (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_inactive_product_in_cart_rolls_back_checkout (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_concurrent_collision_integrity_error_handled_gracefully (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
 test_accessory_to_accessory_rejected (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
 test_default_deny_when_no_record_or_spec (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
 test_explicit_incompatible_record (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok

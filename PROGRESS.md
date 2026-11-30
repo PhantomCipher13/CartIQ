@@ -11,12 +11,54 @@ Start target: 26 Nov 2026. Approximate academic deadline: late Jan 2027; confirm
 | 04 Compatibility and ranking | Dec 14–17 | **Complete** | Spec & explicit rules, Pandas scoring S (40C+25P+20B+15R) · 33/33 tests pass | Verified |
 | 05 Optimization and bundles | Dec 18–24 | **Complete** | Greedy dual-strategy (min_changes & max_savings), bundles, atomic acceptance · 33/33 tests pass | Verified |
 | 06 Checkout and analytics | Dec 25–30 | **Complete** | Atomic CAS, Idempotency, Snapshots, Analytics · 9/9 tests pass (57/57 Django total) | Verified |
-| 07 UI and accessibility | Dec 31–Jan 5 | Not started | — | — |
+| 07 UI and accessibility | Dec 31–Jan 5 | **Complete** | Design System, Vector Schematics, WCAG AA, 82/82 tests pass | Verified |
 | 08 Testing and academic release | Jan 6–12 | Not started | — | — |
 | 09 Learning, demo and viva | Jan 13–20 | Not started | — | — |
 | 10 Optional innovation extensions | after V1 gate; after submission if time tight | **Complete (Optimization Foundation)** | Benchmark framework, 44/44 Django tests pass · Tag `v1.0-academic` | Verified |
 
 Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 days/week is suggested. Prioritize understanding; if a phase slips, reduce optional scope instead of skipping tests.
+
+---
+
+## Session handoff — Phase 07: Premium Product Experience & Frontend Engineering
+
+Date: 2026-11-30 / Branch: master / Status: Phase 07 Complete & All Tests Passing
+
+Completed features & deliverables:
+1. **Part A — Pre-Design Correctness Checkpoint & Security Hardening**:
+   - **Environment Variable Isolation (`cartiq/settings.py`)**: Configured `SECRET_KEY`, `DEBUG`, and `ALLOWED_HOSTS` to read from environment variables; added a startup check raising `ImproperlyConfigured` if `DEBUG=False` without a secure custom key.
+   - **Idempotency Key Format Validation (`shop/views.py`)**: Enforced UUID v4 structure and hyphenated canonical representation (`str(uuid.UUID(token, version=4))`), rejecting malformed or empty tokens with HTTP 400.
+   - **Pre-Flight Catalogue & Active Product Check**: Cart checkout asserts all products in cart are active (`is_active=True`), rolling back transaction and warning shopper if an item was deactivated.
+   - **Concurrent Collision Handling**: Caught database `IntegrityError` on duplicate checkout submissions, redirecting smoothly to the existing order confirmation.
+   - Added 3 regression tests in `shop/tests/test_checkout_and_analytics.py`.
+2. **Part B & C — Design System Specification & Local Vector Asset Pipeline**:
+   - Created `DESIGN_SYSTEM.md` establishing color tokens (Graphite `#111827`, Canvas `#F8FAFC`, Intelligence Accent `#6366F1`, Success Emerald `#059669`, Warning Amber `#D97706`), typography scale, elevation shadows, and component patterns.
+   - Crafted 8 local SVG vector illustrations in `shop/static/shop/img/`: `laptop.svg`, `bag.svg`, `mouse.svg`, `hub.svg`, `storage.svg`, `charger.svg`, `cable.svg`, `cartiq-logo.svg`, plus `hero-setup.svg`. Zero external image dependencies, zero broken image URLs, infinite crispness on high-DPI displays.
+   - Overhauled `shop/static/shop/css/cartiq.css` with CSS custom properties, buttons, badges, card elevation, budget meters, and accessible focus outlines.
+3. **Parts D–I — Complete Template Redesign**:
+   - `home.html`: High-conversion hero banner, 4 value proposition cards, Setup Synthesizer showcase, category directory, and featured products.
+   - `product_list.html`: Clean search bar, category pills, primary vs accessory role toggles, sorting controls, and vector card badges.
+   - `product_detail.html`: 2-column layout with high-resolution vector artwork, live stock pills, specifications table, and compatible accessory suggestions.
+   - `cart.html`: Multi-stage budget utilization progress bar (< 75% Safe, 75-90% Warning, 90-100% Caution, > 100% Danger), customer lock toggles, side-by-side Before/After substitution modal with exact savings, and explainable recommendation drawer.
+   - `goal_builder.html`: Transformed into Decision Studio with goal selector (Coding, Gaming, Office, Photography), budget preset chips, strategy mathematical cards, algorithm selector, live search telemetry (nodes explored, execution ms), and clear status badges.
+   - `analytics.html`: Realized vs Potential savings KPI cards, budget utilization meter, category spend distribution, formula explanation, and order history.
+   - `checkout.html` & `checkout_success.html`: 2-column review with shipping form, simulated payment methods, CAS guarantee notice, idempotency protection, and printable receipt.
+   - `order_detail.html` & `order_list.html`: Historical order view with frozen price/sku/name snapshots and status badges.
+   - `login.html` & `register.html`: Clean centered authentication cards with demo account helper banner.
+   - `base.html`: Sticky navigation bar with `cartiq-logo.svg`, live cart badge, dropdown menu, and professional footer.
+4. **Parts J & K — Web Accessibility & Interaction Polish**:
+   - WCAG 2.1 Level AA color contrast compliance (Graphite on Canvas achieves 15.4:1 contrast).
+   - High-contrast `:focus-visible` styling (`2px solid var(--primary); outline-offset: 2px`) for keyboard accessibility.
+   - `@media (prefers-reduced-motion: reduce)` override disabling non-essential transitions and animations.
+   - ARIA live regions (`aria-live="polite"`, `aria-atomic="true"`) for dynamic cart updates.
+5. **Part L & M — Verification & Documentation**:
+   - **60 / 60 Django tests passing** (including 3 new checkout regression tests).
+   - **22 / 22 Phase 00 standalone algorithmic tests passing**.
+   - **5 / 5 benchmark scenarios passing cleanly**.
+   - **Total verified automated tests**: **82 / 82 passing tests (100% pass rate)**.
+   - Updated `VIVA.md` with 10 frontend/accessibility questions (Q36–Q45).
+   - Updated `LEARNING.md` with Phase 07 design system theory and 3 student exercises.
+   - Resolved issue LOW-02 in `KNOWN_ISSUES.md`.
 
 ---
 

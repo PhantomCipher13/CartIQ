@@ -1,326 +1,563 @@
-/* ==========================================================
-   CartIQ Custom Styles — complements Bootstrap 5.3
-   ========================================================== */
+/* ==========================================================================
+   CartIQ — Modern Design System & Component Stylesheet
+   Brand Positioning: "Buy smarter. Not just more."
+   Palette: Graphite #111827 / Canvas #F8FAFC / Indigo #6366F1 / Emerald #059669
+   ========================================================================== */
 
-/* ===== CSS CUSTOM PROPERTIES ===== */
+/* ── 1. DESIGN TOKENS & CSS VARIABLES ────────────────────────────────────── */
 :root {
-  --cartiq-primary:   #0d6efd;
-  --cartiq-bg:        #f8f9fa;
-  --cartiq-text:      #212529;
-  --cartiq-accent:    #0a58ca;
-  --cartiq-success:   #198754;
-  --cartiq-danger:    #dc3545;
-  --cartiq-warning:   #ffc107;
-  --cartiq-shadow:    0 2px 8px rgba(0, 0, 0, 0.08);
-  --cartiq-shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.12);
-  --cartiq-radius:    0.5rem;
-  --cartiq-transition: 0.2s ease;
+  /* Brand & Semantic Colors */
+  --color-graphite-950: #090D16;
+  --color-graphite-900: #0F172A;
+  --color-graphite-800: #1E293B;
+  --color-graphite-700: #334155;
+  --color-graphite-600: #475569;
+  --color-graphite-500: #64748B;
+  --color-graphite-400: #94A3B8;
+  --color-graphite-300: #CBD5E1;
+  --color-graphite-200: #E2E8F0;
+  --color-graphite-100: #F1F5F9;
+
+  --color-canvas:       #F8FAFC;
+  --color-surface:      #FFFFFF;
+  --color-surface-subtle: #F8FAFC;
+  --color-border:       #E2E8F0;
+  --color-border-subtle: #EDF2F7;
+
+  /* Intelligence Indigo Accent */
+  --color-accent:       #6366F1;
+  --color-accent-hover: #4F46E5;
+  --color-accent-light: #818CF8;
+  --color-accent-soft:  #EEF2FF;
+  --color-accent-border:#C7D2FE;
+
+  /* Status Colors */
+  --color-success:      #059669;
+  --color-success-hover:#047857;
+  --color-success-soft: #ECFDF5;
+  --color-success-border:#A7F3D0;
+
+  --color-warning:      #D97706;
+  --color-warning-soft: #FFFBEB;
+  --color-warning-border:#FDE68A;
+
+  --color-danger:       #DC2626;
+  --color-danger-soft:  #FEF2F2;
+  --color-danger-border:#FECACA;
+
+  /* Multi-layered Soft Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+
+  /* Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ===== GLOBAL BASE ===== */
+/* ── 2. GLOBAL RESET & BASE TYPOGRAPHY ───────────────────────────────────── */
 body {
-  background-color: var(--cartiq-bg);
-  color: var(--cartiq-text);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-graphite-900);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Skip link for keyboard accessibility */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  color: var(--color-graphite-900);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.text-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+/* Accessibility: Visible Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--color-accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Skip link for keyboard navigation */
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 0;
-  background: var(--cartiq-primary);
-  color: #fff;
+  top: -60px;
+  left: 12px;
+  background: var(--color-accent);
+  color: #FFFFFF !important;
+  font-weight: 600;
   padding: 8px 16px;
-  z-index: 10000;
-  transition: top var(--cartiq-transition);
+  border-radius: var(--radius-sm);
+  z-index: 99999;
+  transition: top var(--transition-fast);
+  box-shadow: var(--shadow-md);
 }
 .skip-link:focus {
-  top: 0;
+  top: 12px;
 }
 
-/* ===== NAVBAR BRAND ===== */
-.cartiq-brand {
-  font-weight: 700;
-  font-size: 1.3rem;
-  letter-spacing: 0.03em;
-  color: #fff !important;
-  text-decoration: none;
-}
-.cartiq-brand:hover {
-  color: #cbd3e3 !important;
+/* ── 3. NAVBAR & BRANDING ─────────────────────────────────────────────────── */
+.navbar-cartiq {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.85rem 0;
+  transition: box-shadow var(--transition-fast);
 }
 
-/* ===== HERO SECTION ===== */
-.hero-section {
-  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 50%, #084298 100%);
-  color: #fff;
-  padding: 4rem 0;
-  position: relative;
+.cartiq-logo-img {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+
+.nav-link-cartiq {
+  color: var(--color-graphite-700);
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+.nav-link-cartiq:hover {
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+}
+.nav-link-cartiq.active {
+  color: var(--color-accent) !important;
+  font-weight: 600;
+  background-color: var(--color-accent-soft);
+}
+
+.cart-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-border);
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all var(--transition-fast);
+}
+.cart-pill-badge:hover {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+  border-color: var(--color-accent);
+}
+.cart-count-bubble {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+.cart-pill-badge:hover .cart-count-bubble {
+  background-color: #FFFFFF;
+  color: var(--color-accent);
+}
+
+/* ── 4. BUTTONS & CONTROLS ───────────────────────────────────────────────── */
+.btn-cartiq-primary {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+  border: 1px solid var(--color-accent);
+  font-weight: 600;
+  padding: 0.6rem 1.35rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+.btn-cartiq-primary:hover, .btn-cartiq-primary:focus {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-cartiq-success {
+  background-color: var(--color-success);
+  color: #FFFFFF;
+  border: 1px solid var(--color-success);
+  font-weight: 600;
+  padding: 0.6rem 1.35rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+.btn-cartiq-success:hover, .btn-cartiq-success:focus {
+  background-color: var(--color-success-hover);
+  border-color: var(--color-success-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-cartiq-secondary {
+  background-color: #FFFFFF;
+  color: var(--color-graphite-700);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+  padding: 0.6rem 1.35rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.btn-cartiq-secondary:hover {
+  background-color: var(--color-graphite-100);
+  color: var(--color-graphite-900);
+  border-color: var(--color-graphite-300);
+}
+
+.btn-cartiq-ghost {
+  background-color: transparent;
+  color: var(--color-graphite-600);
+  border: 1px solid transparent;
+  font-weight: 500;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.btn-cartiq-ghost:hover {
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+}
+
+/* ── 5. CARDS & SURFACES ─────────────────────────────────────────────────── */
+.cartiq-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
   overflow: hidden;
 }
-.hero-section::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.hero-section h1,
-.hero-section .lead {
-  position: relative;
-  z-index: 1;
-}
-.hero-section .btn {
-  position: relative;
-  z-index: 1;
+.cartiq-card:hover {
+  box-shadow: var(--shadow-md);
 }
 
-/* ===== PRODUCT CARDS ===== */
 .product-card {
-  border-radius: var(--cartiq-radius);
-  box-shadow: var(--cartiq-shadow);
-  transition: transform var(--cartiq-transition), box-shadow var(--cartiq-transition);
-  background: #fff;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
   overflow: hidden;
 }
 .product-card:hover {
   transform: translateY(-3px);
-  box-shadow: var(--cartiq-shadow-lg);
-}
-.product-card .card-img-top {
-  border-radius: 0;
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-accent-border);
 }
 
-/* Category cards on home page */
-.category-card {
-  border-radius: var(--cartiq-radius);
-  box-shadow: var(--cartiq-shadow);
-  transition: transform var(--cartiq-transition), box-shadow var(--cartiq-transition);
-  background: #fff;
+.product-card-img-wrap {
+  background: var(--color-graphite-100);
+  padding: 1.5rem;
+  text-align: center;
+  position: relative;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
-.category-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--cartiq-shadow-lg);
-  background: #f0f4ff;
+.product-card-img {
+  max-height: 140px;
+  width: auto;
+  margin: 0 auto;
+  transition: transform var(--transition-normal);
 }
-
-/* ===== SKU BADGE ===== */
-.badge-sku {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  background-color: #6c757d !important;
-  color: #fff !important;
+.product-card:hover .product-card-img {
+  transform: scale(1.04);
 }
 
-/* ===== RATING STARS ===== */
-.rating-stars {
-  color: #fd7e14;
+/* ── 6. BADGES & STATUS PILLS ────────────────────────────────────────────── */
+.badge-role-primary {
+  background-color: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-full);
 }
-
-/* ===== BUDGET METER PANEL ===== */
-.budget-meter-wrapper {
-  border-radius: var(--cartiq-radius);
-  position: sticky;
-  top: 70px;
-}
-.budget-meter-wrapper .card-header {
-  border-radius: var(--cartiq-radius) var(--cartiq-radius) 0 0;
-}
-.budget-meter-wrapper .progress {
-  border-radius: 999px;
-}
-
-/* ===== LOCKED CART ITEM ===== */
-.cart-item-locked {
-  border-left: 3px solid var(--cartiq-primary);
-  background-color: #f0f4ff !important;
-}
-.cart-item-locked td:first-child {
-  padding-left: calc(0.75rem - 3px);
-}
-
-/* ===== CART TABLE ===== */
-.table th {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-/* ===== FORM CARDS (login/register) ===== */
-.card {
-  border-radius: var(--cartiq-radius);
-}
-
-/* ===== PROGRESS BAR ===== */
-.progress-bar {
-  transition: width 0.4s ease, background-color 0.3s ease;
-}
-
-/* ===== ALERTS ===== */
-.alert {
-  border-radius: var(--cartiq-radius);
-  border-left: 4px solid;
-}
-.alert-success  { border-left-color: var(--cartiq-success); }
-.alert-danger   { border-left-color: var(--cartiq-danger); }
-.alert-warning  { border-left-color: var(--cartiq-warning); }
-.alert-info     { border-left-color: var(--cartiq-primary); }
-
-/* ===== TOAST ===== */
-#cart-toast {
-  min-width: 260px;
-  border-radius: var(--cartiq-radius);
-}
-#cart-toast.text-bg-success { background-color: var(--cartiq-success) !important; }
-#cart-toast.text-bg-danger  { background-color: var(--cartiq-danger) !important; }
-
-/* ===== BUTTONS ===== */
-.btn {
-  border-radius: 0.375rem;
+.badge-role-accessory {
+  background-color: var(--color-graphite-100);
+  color: var(--color-graphite-600);
+  border: 1px solid var(--color-graphite-200);
   font-weight: 500;
-  transition: transform var(--cartiq-transition), box-shadow var(--cartiq-transition);
-}
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-.btn:active {
-  transform: translateY(0);
+  font-size: 0.72rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-full);
 }
 
-/* ===== BREADCRUMB ===== */
-.breadcrumb {
-  font-size: 0.875rem;
+.badge-stock-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-success);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.badge-stock-in::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-success);
 }
 
-/* ===== SPECS TABLE ===== */
-.table th.w-40 {
-  width: 40%;
+.badge-stock-low {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-warning);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.badge-stock-low::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-warning);
 }
 
-/* ===== FOOTER ===== */
-footer {
-  margin-top: auto;
+.badge-stock-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.badge-stock-out::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-danger);
 }
 
-/* ===== RESPONSIVE OVERRIDES ===== */
-@media (max-width: 575.98px) {
-  .hero-section {
-    padding: 2.5rem 0;
-  }
-  .hero-section h1 {
-    font-size: 1.75rem;
-  }
-  .budget-meter-wrapper {
-    position: static;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .table-responsive {
-    font-size: 0.875rem;
-  }
-}
-
-/* ===== REDUCED MOTION ===== */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .product-card:hover,
-  .category-card:hover,
-  .btn:hover {
-    transform: none;
-    box-shadow: var(--cartiq-shadow);
-  }
-  .progress-bar {
-    transition: none;
-  }
-}
-
-/* ===== FOCUS STATES (accessibility) ===== */
-:focus-visible {
-  outline: 3px solid var(--cartiq-primary);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-.btn:focus-visible {
-  outline: 3px solid var(--cartiq-accent);
-  outline-offset: 2px;
-}
-
-/* ===== MODULE 2 & 4: RECOMMENDATIONS & BUNDLE CARDS ===== */
-.rec-card {
-  border-radius: var(--cartiq-radius);
-  border: 1px solid #e2e8f0;
-  box-shadow: var(--cartiq-shadow);
-  transition: transform var(--cartiq-transition), box-shadow var(--cartiq-transition);
-  background: #ffffff;
-}
-.rec-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--cartiq-shadow-lg);
-  border-color: #cbd5e1;
-}
-
-.score-badge {
-  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
-  color: #fff;
+.badge-savings {
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+  border: 1px solid var(--color-success-border);
   font-weight: 700;
-  border-radius: 999px;
   padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
   font-size: 0.85rem;
 }
 
-.score-breakdown-pill {
-  font-size: 0.75rem;
-  background-color: #f1f5f9;
-  border-radius: 4px;
-  padding: 0.2rem 0.4rem;
-  color: #475569;
+.spec-chip {
+  background-color: var(--color-graphite-100);
+  color: var(--color-graphite-700);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-xs);
+  display: inline-block;
 }
 
-.bundle-card {
-  border-radius: var(--cartiq-radius);
-  border: 2px solid #e2e8f0;
-  background: #ffffff;
-  transition: all var(--cartiq-transition);
-}
-.bundle-card.bundle-budget {
-  border-color: #198754;
-}
-.bundle-card.bundle-balanced {
-  border-color: #0d6efd;
-}
-.bundle-card.bundle-premium {
-  border-color: #6f42c1;
-}
-.bundle-card:hover {
-  box-shadow: var(--cartiq-shadow-lg);
-  transform: translateY(-3px);
+/* ── 7. BUDGET GAUGE & PROGRESS BAR ──────────────────────────────────────── */
+.budget-gauge-container {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
 }
 
-/* ===== MODULE 3: OPTIMIZATION PREVIEW ===== */
-.optimization-card {
-  border-left: 5px solid #ffc107;
-  background-color: #fffdf5;
+.budget-progress-track {
+  height: 12px;
+  background-color: var(--color-graphite-200);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+  margin: 0.8rem 0;
 }
-.optimization-card.feasible {
-  border-left-color: #198754;
-  background-color: #f6fcf8;
+
+.budget-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--transition-smooth), background-color var(--transition-fast);
 }
-.savings-highlight {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #198754;
+
+.progress-safe {
+  background: linear-gradient(90deg, #10B981, #059669);
 }
-.before-after-table td, .before-after-table th {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+.progress-caution {
+  background: linear-gradient(90deg, #F59E0B, #D97706);
+}
+.progress-danger {
+  background: linear-gradient(90deg, #EF4444, #DC2626);
+}
+
+/* ── 8. HERO & VALUE PROPOSITION ─────────────────────────────────────────── */
+.hero-premium {
+  background: radial-gradient(100% 120% at 50% 0%, #1E293B 0%, #0F172A 100%);
+  color: #FFFFFF;
+  padding: 5rem 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-tagline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #A5B4FC;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.hero-title {
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #FFFFFF;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.25rem;
+}
+.hero-title-highlight {
+  background: linear-gradient(135deg, #A5B4FC 0%, #6366F1 50%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-lead {
+  font-size: 1.18rem;
+  color: #94A3B8;
+  max-width: 580px;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+/* ── 9. DECISION STUDIO (GOAL BUILDER) ───────────────────────────────────── */
+.goal-card-option {
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  cursor: pointer;
+  background: var(--color-surface);
+  transition: all var(--transition-fast);
+  height: 100%;
+}
+.goal-card-option:hover {
+  border-color: var(--color-accent-border);
+  background-color: var(--color-accent-soft);
+}
+.goal-card-option.active {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.strategy-pill-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.strategy-pill-card:hover {
+  border-color: var(--color-accent-border);
+}
+.strategy-pill-card.active {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+}
+
+/* ── 10. OPTIMIZATION COMPARISON MATRIX ──────────────────────────────────── */
+.comparison-container {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+@media (max-width: 768px) {
+  .comparison-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-box {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.comparison-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── 11. TOASTS & ARIA LIVE ALERTS ───────────────────────────────────────── */
+.toast-cartiq {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: var(--color-graphite-900);
+  color: #FFFFFF;
+  padding: 0.85rem 1.35rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  font-weight: 500;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  z-index: 99999;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.toast-cartiq.toast-error {
+  background-color: var(--color-danger);
+}
+
+/* ── 12. PREFERS REDUCED MOTION ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

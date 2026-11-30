@@ -6,73 +6,73 @@
 {% block content %}
 <div class="container py-5">
   <div class="row justify-content-center">
-    <div class="col-12" style="max-width: 500px;">
+    <div class="col-12" style="max-width: 480px;">
 
-      <div class="card border-0 shadow-sm">
-        <div class="card-body p-4 p-md-5">
-
-          <!-- Header -->
-          <div class="text-center mb-4">
-            <span class="display-5" aria-hidden="true">🛒</span>
-            <h1 class="h3 fw-bold mt-2 mb-0">Create Account</h1>
-            <p class="text-muted small mt-1">Join CartIQ to start shopping smarter.</p>
+      <div class="cartiq-card bg-white p-4 p-md-5 mb-4 shadow-md">
+        <!-- Brand Header -->
+        <div class="text-center mb-4">
+          <div class="bg-primary text-white p-2 rounded-3 d-inline-flex mb-3">
+            <i class="bi bi-person-plus fs-4"></i>
           </div>
-
-          <!-- Register Form -->
-          <form method="post" action="{% url 'register' %}" novalidate aria-label="Registration form">
-            {% csrf_token %}
-
-            {% for field in form %}
-              <div class="mb-3">
-                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
-                  {{ field.label }}
-                  {% if field.field.required %}<span class="text-danger" aria-hidden="true">*</span>{% endif %}
-                </label>
-                <input type="{{ field.field.widget.input_type }}"
-                       name="{{ field.html_name }}"
-                       id="{{ field.id_for_label }}"
-                       class="form-control {% if field.errors %}is-invalid{% endif %}"
-                       {% if field.value %}value="{{ field.value }}"{% endif %}
-                       {% if field.field.required %}required{% endif %}
-                       autocomplete="{{ field.html_name }}"
-                       aria-describedby="{% if field.help_text %}help-{{ field.html_name }}{% endif %} {% if field.errors %}error-{{ field.html_name }}{% endif %}">
-
-                {% if field.help_text %}
-                  <div id="help-{{ field.html_name }}" class="form-text text-muted">{{ field.help_text }}</div>
-                {% endif %}
-
-                {% for error in field.errors %}
-                  <div id="error-{{ field.html_name }}" class="invalid-feedback" role="alert">
-                    <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}
-                  </div>
-                {% endfor %}
-              </div>
-            {% endfor %}
-
-            <!-- Non-field errors -->
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger" role="alert">
-                {% for error in form.non_field_errors %}
-                  <div><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ error }}</div>
-                {% endfor %}
-              </div>
-            {% endif %}
-
-            <div class="d-grid mt-4">
-              <button type="submit" class="btn btn-primary btn-lg fw-semibold">
-                <i class="bi bi-person-check me-1" aria-hidden="true"></i>Register
-              </button>
-            </div>
-          </form>
-
-          <hr class="my-4">
-
-          <p class="text-center mb-0 small">
-            Already have an account?
-            <a href="{% url 'login' %}" class="fw-semibold">Sign In</a>
-          </p>
-
+          <h1 class="h3 fw-bold text-dark mb-1">Create Account</h1>
+          <p class="text-secondary small mb-0">Join CartIQ to experience budget-aware hardware shopping.</p>
         </div>
+
+        <!-- Register Form -->
+        <form method="post" action="{% url 'register' %}" novalidate aria-label="Registration form">
+          {% csrf_token %}
+
+          {% for field in form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label small fw-bold text-dark">
+                {{ field.label }}
+                {% if field.field.required %}<span class="text-danger" aria-hidden="true">*</span>{% endif %}
+              </label>
+              <input type="{{ field.field.widget.input_type }}"
+                     name="{{ field.html_name }}"
+                     id="{{ field.id_for_label }}"
+                     class="form-control {% if field.errors %}is-invalid{% endif %}"
+                     {% if field.value %}value="{{ field.value }}"{% endif %}
+                     {% if field.field.required %}required{% endif %}
+                     autocomplete="{{ field.html_name }}"
+                     aria-describedby="{% if field.help_text %}help-{{ field.html_name }}{% endif %} {% if field.errors %}error-{{ field.html_name }}{% endif %}">
+
+              {% if field.help_text %}
+                <div id="help-{{ field.html_name }}" class="form-text small text-secondary">{{ field.help_text }}</div>
+              {% endif %}
+
+              {% for error in field.errors %}
+                <div id="error-{{ field.html_name }}" class="invalid-feedback small" role="alert">
+                  <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <!-- Non-field errors -->
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 px-3 small border-0 mb-3" role="alert">
+              {% for error in form.non_field_errors %}
+                <div><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-cartiq-primary btn-lg fw-bold d-flex align-items-center justify-content-center gap-2">
+              <i class="bi bi-check2-circle"></i>
+              <span>Complete Registration</span>
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-4">
+
+        <p class="text-center mb-0 small text-secondary">
+          Already registered?
+          <a href="{% url 'login' %}" class="fw-semibold text-primary">Sign in here</a>
+        </p>
+
       </div>
 
     </div>

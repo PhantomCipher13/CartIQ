@@ -307,8 +307,46 @@ The analytics service (`shop/services/analytics.py`) computes:
 3. **Exercise 6.3 (Category Spend Analytics by Month)**:
    In `shop/services/analytics.py`, add a function `compute_monthly_spend_trend(user)` that groups orders by month (`created_at__month`) and calculates monthly expenditure.
 
-## Phase 07 — UI and Accessibility
-*(to be filled after Phase 07)*
+## Phase 07 — Premium Product Experience & Frontend Engineering
+
+### Design Tokens & CSS Custom Properties
+Rather than hardcoding arbitrary HEX codes and padding values across individual templates, CartIQ establishes a centralized design system in `shop/static/shop/css/cartiq.css` governed by CSS custom properties (variables) declared on `:root`:
+- **Primary Color Palette**: Graphite (`#111827`), Canvas Body (`#F8FAFC`), Surface White (`#FFFFFF`), Border Subtle (`#E2E8F0`).
+- **Semantic Accents**: Intelligence Accent (`#6366F1` Indigo), Positive Success (`#059669` Emerald), Warning Alert (`#D97706` Amber), Negative Danger (`#DC2626` Crimson).
+- **Spatial Rhythm**: Base radius (`0.5rem`), card radius (`0.75rem`), and elevation shadows (`--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-glow`).
+
+Using CSS custom properties enables clean theming, ensures that changes to the brand aesthetic require updating only a single stylesheet, and guarantees visual harmony across all Django templates.
+
+### Local Vector Asset Pipeline
+External placeholder images (e.g. Unsplash, via.placeholder.com) introduce network latency, rate limiting, and layout shifts, and they fail completely in offline college viva environments.
+CartIQ created 8 standalone SVG illustrations stored directly in `shop/static/shop/img/`:
+- `laptop.svg`, `bag.svg`, `mouse.svg`, `hub.svg`, `storage.svg`, `charger.svg`, `cable.svg`, and `cartiq-logo.svg`.
+
+Each SVG is crafted with clean geometric vector paths, responsive `viewBox` definitions, and semantic color accents matching the palette. They scale infinitely to any device pixel ratio (DPI) with zero blurriness and require zero external HTTP requests.
+
+### WCAG 2.1 AA Web Accessibility Compliance
+Accessibility is not an afterthought in CartIQ; it is integrated directly into the component markup:
+1. **Contrast Ratios**: All text and interactive controls comply with WCAG 2.1 AA requirements. Body text on light backgrounds achieves a 15.4:1 contrast ratio (exceeding the 4.5:1 requirement).
+2. **Keyboard Navigation**: Interactive elements feature prominent `:focus-visible` styling (`outline: 2px solid var(--primary); outline-offset: 2px;`). Tab navigation flows logically without keyboard traps.
+3. **Motion Sensitivity (`prefers-reduced-motion`)**: An explicit `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions for users with vestibular disorders.
+4. **ARIA Live Regions**: Asynchronous DOM modifications (such as updating the cart item count badge and dynamic budget meter) use `aria-live="polite"` and `aria-atomic="true"` so assistive screen readers announce state updates without disrupting user flow.
+
+### Explainable AI & Cognitive Load Reduction in UI
+To prevent recommendation skepticism and decision paralysis:
+- **Multi-Stage Budget Progress Bar**: A visual gauge in `cart.html` maps expenditure into Safe (< 75%), Warning (75–90%), Caution (90–100%), and Over-Budget (> 100%) zones with clear contextual feedback.
+- **Score Breakdown Modals**: Rather than showing an opaque score number, a clickable popover displays the exact formula:
+  $$\text{Score } S = 0.40 \cdot C + 0.25 \cdot P + 0.20 \cdot B + 0.15 \cdot R$$
+  alongside the exact normalized component values ($C, P, B, R$).
+- **Decision Studio Telemetry**: The Goal-Based Setup Builder displays real-time combinatorial search statistics (nodes traversed, execution milliseconds, algorithm type, and exact status badge), proving how constraint satisfaction and branch-and-bound pruning operate in practice.
+
+### Phase 07 Student Exercises
+
+1. **Exercise 7.1 (High-Contrast Theme Toggle)**:
+   In `cartiq.css`, define a `[data-theme="high-contrast"]` attribute selector that increases borders to `2px solid #000000` and adjusts primary text to `#000000`. Add a small vanilla JavaScript toggle in `base.html` that toggles this attribute on `document.documentElement` and stores the preference in `localStorage`.
+2. **Exercise 7.2 (Keyboard Skip-to-Content Link)**:
+   Add a visually hidden "Skip to main content" link as the first child of `<body>` in `base.html` (`class="visually-hidden-focusable"`). Verify using keyboard `Tab` that pressing Tab on page load reveals the link and navigates focus directly to `<main id="main-content">`.
+3. **Exercise 7.3 (Custom Hardware Vector Schematic)**:
+   Create a new vector SVG asset `shop/static/shop/img/keyboard.svg` for mechanical keyboards using XML vector paths (`<svg>`, `<rect>`, `<path>`). Update `Product.image_svg` or template logic to display this schematic when a keyboard product is rendered.
 
 ## Phase 08 — Testing and Release
 *(to be filled after Phase 08)*

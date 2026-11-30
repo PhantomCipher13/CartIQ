@@ -1,216 +1,236 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}My Cart & Optimizer — CartIQ{% endblock %}
+{% block title %}Smart Shopping Cart &amp; Optimizer — CartIQ{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
-  <!-- ===== PAGE HEADING ===== -->
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div class="d-flex align-items-center gap-3">
-      <h1 class="h2 fw-bold mb-0">
-        <i class="bi bi-cart3 me-2 text-primary" aria-hidden="true"></i>My Cart
-      </h1>
-      {% if analytics.item_count > 0 %}
-        <span class="badge bg-primary fs-6" id="cart-item-count-text" aria-label="{{ analytics.item_count }} items in cart">
-          {{ analytics.item_count }} item{{ analytics.item_count|pluralize }}
-        </span>
-      {% endif %}
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="h2 fw-bold text-dark mb-0">Smart Cart &amp; Optimizer</h1>
+        {% if analytics.item_count > 0 %}
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill font-monospace" id="cart-item-count-text">
+            {{ analytics.item_count }} line{{ analytics.item_count|pluralize }}
+          </span>
+        {% endif %}
+      </div>
+      <p class="text-secondary small mb-0">Real-time budget defense, hardware lock protection, and greedy substitution proposals.</p>
     </div>
 
-    <!-- Quick action links -->
-    <div>
-      <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add More Products
+    <div class="d-flex gap-2">
+      <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-secondary btn-sm">
+        <i class="bi bi-cpu me-1 text-primary"></i>Decision Studio
+      </a>
+      <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add Hardware
       </a>
     </div>
   </div>
 
   {% if not items %}
     <!-- ===== EMPTY CART STATE ===== -->
-    <div class="text-center py-5" id="empty-cart-message" role="status">
-      <i class="bi bi-cart-x text-muted" style="font-size: 5rem;" aria-hidden="true"></i>
-      <h2 class="h4 mt-3 text-muted">Your cart is empty</h2>
-      <p class="text-muted">Explore our curated laptops and accessories to start shopping.</p>
-      <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">
-        <i class="bi bi-grid me-1" aria-hidden="true"></i>Browse Catalogue
-      </a>
+    <div class="cartiq-card text-center py-5 px-3 bg-white" id="empty-cart-message" role="status">
+      <div class="p-4 bg-light rounded-circle d-inline-flex text-secondary mb-3 fs-1">
+        <i class="bi bi-cart-x"></i>
+      </div>
+      <h2 class="h4 fw-bold text-dark">Your shopping cart is empty</h2>
+      <p class="text-secondary small mb-4">Select a primary laptop or launch the Setup Studio to synthesize a complete hardware bundle.</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-primary">
+          <i class="bi bi-cpu me-1"></i>Launch Setup Studio
+        </a>
+        <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary">
+          <i class="bi bi-grid-3x3-gap me-1"></i>Browse Catalogue
+        </a>
+      </div>
     </div>
 
   {% else %}
-    <!-- ===== CART CONTENT ===== -->
+    <!-- ===== CART ACTIVE WORKSPACE ===== -->
     <div class="row g-4 mb-5">
 
-      <!-- ===== LEFT: Cart Items ===== -->
+      <!-- LEFT COLUMN: Cart Items Table & Optimizer Preview -->
       <div class="col-lg-8">
 
-        <!-- Cart table -->
-        <div class="table-responsive shadow-sm rounded bg-white border">
-          <table class="table table-hover align-middle mb-0" aria-label="Cart items">
-            <thead class="table-dark">
-              <tr>
-                <th scope="col">Product</th>
-                <th scope="col" class="d-none d-md-table-cell">SKU</th>
-                <th scope="col">Unit Price</th>
-                <th scope="col">Qty</th>
-                <th scope="col">Subtotal</th>
-                <th scope="col" class="text-center" title="Locked items will not be substituted during optimization">Lock</th>
-                <th scope="col" class="text-center">Remove</th>
-              </tr>
-            </thead>
-            <tbody id="cart-items-tbody">
-              {% for item in items %}
-                <tr id="cart-row-{{ item.id }}"
-                    class="{% if item.product.role == 'primary' %}table-warning{% endif %} {% if item.locked %}cart-item-locked{% endif %}">
+        <!-- Line Items Table Card -->
+        <div class="cartiq-card bg-white mb-4">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="h6 fw-bold mb-0 text-dark">
+              <i class="bi bi-list-check me-2 text-primary"></i>Configured Hardware Items
+            </h5>
+            <span class="text-secondary small">Locked items are protected from substitution</span>
+          </div>
 
-                  <!-- Product name + role badge -->
-                  <td>
-                    <div class="d-flex align-items-start gap-2">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" aria-label="Shopping cart items">
+              <thead class="table-light small text-secondary">
+                <tr>
+                  <th scope="col" class="ps-3">Item Details</th>
+                  <th scope="col" class="d-none d-md-table-cell">SKU</th>
+                  <th scope="col">Unit Price</th>
+                  <th scope="col" style="width: 80px;">Qty</th>
+                  <th scope="col">Line Total</th>
+                  <th scope="col" class="text-center" style="width: 70px;" title="Protect item from optimizer substitutions">Lock</th>
+                  <th scope="col" class="text-center pe-3" style="width: 60px;">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="cart-items-tbody">
+                {% for item in items %}
+                  <tr id="cart-row-{{ item.id }}" class="{% if item.product.role == 'primary' %}table-warning table-opacity-25{% endif %} {% if item.locked %}table-info table-opacity-25{% endif %}">
+
+                    <!-- Product Details -->
+                    <td class="ps-3 py-3">
                       <div>
-                        <a href="{% url 'product_detail' item.product.slug %}"
-                           class="fw-semibold text-decoration-none text-dark">
+                        <a href="{% url 'product_detail' item.product.slug %}" class="fw-bold text-dark text-decoration-none hover-primary">
                           {{ item.product.name }}
                         </a>
-                        <div class="mt-1">
-                          <span class="badge bg-primary bg-opacity-10 text-primary small">{{ item.product.category.name }}</span>
+                        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                          <span class="badge bg-light text-secondary border small">{{ item.product.category.name }}</span>
                           {% if item.product.role == 'primary' %}
-                            <span class="badge bg-warning text-dark small ms-1" title="Primary Device — Protected from Optimizer substitutions">
-                              <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Primary Device
+                            <span class="badge-role-primary">
+                              <i class="bi bi-shield-lock-fill me-1"></i>Primary Device
                             </span>
                           {% endif %}
                           {% if item.locked %}
-                            <span class="badge bg-info text-dark small ms-1" id="locked-badge-{{ item.id }}">
-                              <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Locked
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle small" id="locked-badge-{{ item.id }}">
+                              <i class="bi bi-lock-fill me-1"></i>Customer Locked
                             </span>
                           {% endif %}
                         </div>
                       </div>
-                    </div>
-                  </td>
+                    </td>
 
-                  <!-- SKU -->
-                  <td class="d-none d-md-table-cell">
-                    <span class="badge-sku badge bg-secondary">{{ item.product.sku }}</span>
-                  </td>
+                    <!-- SKU -->
+                    <td class="d-none d-md-table-cell font-monospace small text-secondary">
+                      {{ item.product.sku }}
+                    </td>
 
-                  <!-- Unit Price -->
-                  <td class="text-nowrap">₹{{ item.product.price|floatformat:0 }}</td>
+                    <!-- Unit Price -->
+                    <td class="text-nowrap text-tabular text-dark fw-medium">
+                      ₹{{ item.product.price|floatformat:0 }}
+                    </td>
 
-                  <!-- Quantity -->
-                  <td>
-                    <input type="number"
-                           id="qty-{{ item.id }}"
-                           class="form-control form-control-sm"
-                           value="{{ item.quantity }}"
-                           min="1"
-                           max="{{ item.product.stock }}"
-                           style="width: 70px;"
-                           {% if item.locked %}readonly aria-readonly="true"{% endif %}
-                           onchange="updateCartItem({{ item.id }}, parseInt(this.value, 10))"
-                           aria-label="Quantity for {{ item.product.name }}">
-                  </td>
+                    <!-- Quantity Input -->
+                    <td>
+                      <input type="number"
+                             id="qty-{{ item.id }}"
+                             class="form-control form-control-sm text-center"
+                             value="{{ item.quantity }}"
+                             min="1"
+                             max="{{ item.product.stock }}"
+                             {% if item.locked %}readonly aria-readonly="true" title="Unlock item to change quantity"{% endif %}
+                             onchange="updateCartItem({{ item.id }}, parseInt(this.value, 10))"
+                             aria-label="Quantity for {{ item.product.name }}">
+                    </td>
 
-                  <!-- Subtotal -->
-                  <td class="fw-bold text-primary text-nowrap">
-                    ₹<span id="subtotal-{{ item.id }}">{{ item.subtotal|floatformat:0 }}</span>
-                  </td>
+                    <!-- Subtotal -->
+                    <td class="text-nowrap text-tabular fw-bold text-dark">
+                      ₹<span id="subtotal-{{ item.id }}">{{ item.subtotal|floatformat:0 }}</span>
+                    </td>
 
-                  <!-- Lock toggle -->
-                  <td class="text-center">
-                    {% if item.product.role == 'primary' %}
-                      <span class="text-muted" title="Primary device is permanently locked to preserve compatibility">
-                        <i class="bi bi-shield-lock-fill fs-5 text-warning" aria-hidden="true"></i>
-                      </span>
-                    {% else %}
+                    <!-- Lock Toggle -->
+                    <td class="text-center">
+                      {% if item.product.role == 'primary' %}
+                        <span class="text-warning" title="Primary devices are permanently protected">
+                          <i class="bi bi-shield-fill-check fs-5"></i>
+                        </span>
+                      {% else %}
+                        <button type="button"
+                                class="btn btn-sm {% if item.locked %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                                onclick="toggleLock({{ item.id }})"
+                                id="lock-btn-{{ item.id }}"
+                                aria-label="{% if item.locked %}Unlock{% else %}Lock{% endif %} {{ item.product.name }}"
+                                title="{% if item.locked %}Locked: optimizer will not replace this{% else %}Unlocked: optimizer may suggest cheaper alternative{% endif %}"
+                                aria-pressed="{{ item.locked|yesno:'true,false' }}">
+                          {% if item.locked %}
+                            <i class="bi bi-lock-fill"></i>
+                          {% else %}
+                            <i class="bi bi-unlock"></i>
+                          {% endif %}
+                        </button>
+                      {% endif %}
+                    </td>
+
+                    <!-- Remove Button -->
+                    <td class="text-center pe-3">
                       <button type="button"
-                              class="btn btn-sm {% if item.locked %}btn-primary{% else %}btn-outline-secondary{% endif %}"
-                              onclick="toggleLock({{ item.id }})"
-                              id="lock-btn-{{ item.id }}"
-                              aria-label="{% if item.locked %}Unlock{% else %}Lock{% endif %} {{ item.product.name }}"
-                              title="{% if item.locked %}Locked: optimizer will not replace this{% else %}Unlocked: optimizer may suggest cheaper alternative{% endif %}"
-                              aria-pressed="{{ item.locked|yesno:'true,false' }}">
-                        {% if item.locked %}
-                          <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                        {% else %}
-                          <i class="bi bi-unlock" aria-hidden="true"></i>
-                        {% endif %}
+                              class="btn btn-sm btn-outline-danger border-0"
+                              onclick="removeCartItem({{ item.id }})"
+                              aria-label="Remove {{ item.product.name }} from cart"
+                              title="Remove item">
+                        <i class="bi bi-trash3"></i>
                       </button>
-                    {% endif %}
-                  </td>
+                    </td>
 
-                  <!-- Remove -->
-                  <td class="text-center">
-                    <button type="button"
-                            class="btn btn-sm btn-outline-danger"
-                            onclick="removeCartItem({{ item.id }})"
-                            aria-label="Remove {{ item.product.name }} from cart">
-                      <i class="bi bi-trash3" aria-hidden="true"></i>
-                    </button>
-                  </td>
-
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- ===================================================================
-             MODULE 3: OPTIMIZER PREVIEW PANEL (Before vs After)
+             OPTIMIZER PREVIEW PANEL (Before vs After Comparison)
              =================================================================== -->
-        <div id="optimizer-preview-card" class="card shadow-sm mt-4 border-0 optimization-card d-none">
-          <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold mb-0 text-dark">
-              <i class="bi bi-magic me-2 text-warning" aria-hidden="true"></i>Optimization Proposal Preview
-            </h5>
-            <span id="proposal-strategy-badge" class="badge bg-secondary text-uppercase">Min Changes</span>
+        <div id="optimizer-preview-card" class="cartiq-card border-primary mb-4 d-none shadow-md">
+          <div class="p-3 bg-primary-subtle border-bottom border-primary-subtle d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-magic fs-5 text-primary"></i>
+              <h5 class="h6 fw-bold mb-0 text-dark">Cart Optimization Proposal Preview</h5>
+            </div>
+            <span id="proposal-strategy-badge" class="badge bg-primary text-uppercase">Min Changes</span>
           </div>
-          <div class="card-body">
-            <div id="proposal-summary-alert" class="alert alert-info py-2 small mb-3">
-              Proposal generated. Review substitutions below.
+
+          <div class="p-4">
+            <div id="proposal-summary-alert" class="alert alert-info py-2 small mb-3 border-0 d-flex align-items-center gap-2">
+              <i class="bi bi-info-circle-fill"></i>
+              <span>Review proposed substitutions below. Your primary laptop and locked items remain untouched.</span>
             </div>
 
-            <!-- Before/After Table -->
-            <div class="table-responsive mb-3">
-              <table class="table table-bordered table-sm before-after-table mb-0 bg-white">
-                <thead class="table-light">
+            <!-- Before / After Table -->
+            <div class="table-responsive mb-3 border rounded">
+              <table class="table table-sm align-middle mb-0 bg-white">
+                <thead class="table-light small">
                   <tr>
                     <th>Item</th>
-                    <th>Current (Before)</th>
+                    <th>Current Item (Before)</th>
                     <th>Proposed Substitute (After)</th>
                     <th>Action</th>
                     <th class="text-end">Savings</th>
                   </tr>
                 </thead>
                 <tbody id="proposal-lines-tbody">
-                  <!-- Populated dynamically via JS -->
+                  <!-- Populated dynamically via cart.js -->
                 </tbody>
               </table>
             </div>
 
-            <!-- Financial Comparison -->
-            <div class="row g-2 p-3 bg-light rounded border mb-3 text-center">
+            <!-- Financial Comparison Row -->
+            <div class="row g-2 p-3 bg-light rounded-3 border mb-3 text-center">
               <div class="col-4">
-                <div class="text-muted small">Original Total</div>
-                <div class="fw-bold fs-6">₹<span id="prop-orig-total">0</span></div>
+                <div class="text-secondary small">Current Cart Total</div>
+                <div class="fw-bold fs-6 text-dark text-tabular">₹<span id="prop-orig-total">0</span></div>
               </div>
               <div class="col-4">
-                <div class="text-muted small">Total Savings</div>
-                <div class="savings-highlight">₹<span id="prop-total-savings">0</span></div>
+                <div class="text-secondary small">Total Cash Savings</div>
+                <div class="text-success fw-bold fs-6 text-tabular">₹<span id="prop-total-savings">0</span></div>
               </div>
               <div class="col-4">
-                <div class="text-muted small">Proposed Total</div>
-                <div class="fw-bold fs-6 text-primary">₹<span id="prop-new-total">0</span></div>
+                <div class="text-secondary small">New Cart Total</div>
+                <div class="text-primary fw-bold fs-6 text-tabular">₹<span id="prop-new-total">0</span></div>
               </div>
             </div>
 
-            <!-- Actions -->
+            <!-- Action Buttons -->
             <div class="d-flex justify-content-end gap-2">
-              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="dismissOptimizationPreview()">
-                Discard Preview
+              <button type="button" class="btn btn-cartiq-secondary btn-sm" onclick="dismissOptimizationPreview()">
+                Discard Proposal
               </button>
-              <button type="button" class="btn btn-success fw-bold" id="btn-accept-proposal" onclick="acceptActiveProposal()">
-                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Accept & Apply Changes
+              <button type="button" class="btn btn-cartiq-success fw-bold btn-sm" id="btn-accept-proposal" onclick="acceptActiveProposal()">
+                <i class="bi bi-check2-circle me-1"></i>Accept &amp; Apply Changes
               </button>
             </div>
           </div>
@@ -218,243 +238,232 @@
 
       </div><!-- /col left -->
 
-      <!-- ===== RIGHT: Budget & Optimization Controls ===== -->
+      <!-- RIGHT COLUMN: Budget Defense & Optimizer Sidebar -->
       <div class="col-lg-4">
 
-        <!-- Budget Card -->
-        <div class="card border-0 shadow-sm budget-meter-wrapper bg-white">
-          <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-wallet2 me-2" aria-hidden="true"></i>Budget & Summary</span>
-            <span class="badge bg-secondary small">Paise Exact</span>
+        <!-- Budget & Utilization Card -->
+        <div class="cartiq-card p-4 bg-white mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="h6 fw-bold mb-0 text-dark">
+              <i class="bi bi-wallet2 text-primary me-2"></i>Budget Management
+            </h5>
+            <span class="badge bg-light text-secondary border font-monospace small">Integer Paise</span>
           </div>
-          <div class="card-body">
 
-            <!-- Set Budget form -->
-            <div class="mb-3">
-              <label for="budget-input" class="form-label fw-semibold small">Set Cart Budget (₹)</label>
-              <div class="input-group">
-                <span class="input-group-text">₹</span>
-                <input type="number"
-                       id="budget-input"
-                       class="form-control"
-                       placeholder="{{ analytics.budget_inr|default:'Enter amount' }}"
-                       min="1"
-                       step="100"
-                       aria-label="Set cart budget in rupees">
-                <button type="button" class="btn btn-primary" onclick="setBudget()" aria-label="Set budget">
-                  Set
-                </button>
-              </div>
-            </div>
-
-            <!-- Budget progress meter -->
-            <div class="mb-3">
-              <div class="d-flex justify-content-between small mb-1">
-                <span class="text-muted">Utilization</span>
-                <span class="fw-semibold">
-                  ₹<span id="display-total">{{ analytics.cart_total_inr }}</span>
-                  of ₹<span id="display-budget">{{ analytics.budget_inr|default:"Not set" }}</span>
-                </span>
-              </div>
-              <div class="progress" style="height: 12px;" role="progressbar"
-                   aria-valuenow="{{ analytics.utilization_pct|default:0 }}"
-                   aria-valuemin="0" aria-valuemax="100"
-                   aria-label="Budget utilization">
-                <div id="budget-meter"
-                     class="progress-bar {% if analytics.is_over_budget %}bg-danger{% elif analytics.utilization_pct >= 80 %}bg-warning{% else %}bg-success{% endif %} progress-bar-striped"
-                     style="width: {% if analytics.utilization_pct > 100 %}100{% else %}{{ analytics.utilization_pct|default:0 }}{% endif %}%">
-                </div>
-              </div>
-              <div class="d-flex justify-content-between mt-1 small">
-                <span>Remaining:</span>
-                <span class="fw-bold {% if analytics.is_over_budget %}text-danger{% else %}text-success{% endif %}" id="display-remaining">
-                  {% if analytics.is_over_budget %}
-                    −₹{{ analytics.remaining_inr }} (Over Budget)
-                  {% elif analytics.remaining_inr %}
-                    ₹{{ analytics.remaining_inr }}
-                  {% else %}
-                    No budget set
-                  {% endif %}
-                </span>
-              </div>
-            </div>
-
-            <hr>
-
-            <!-- Optimizer Control Section -->
-            <div class="mb-3">
-              <label class="form-label fw-bold small text-dark d-flex align-items-center justify-content-between">
-                <span><i class="bi bi-cpu me-1 text-primary"></i>Optimization Engine</span>
-                <span class="badge bg-light text-dark border">Greedy Heuristic</span>
-              </label>
-
-              <div class="btn-group w-100 mb-2" role="group" aria-label="Optimization Strategy">
-                <button type="button" class="btn btn-sm btn-outline-primary active" id="strat-btn-min" onclick="setOptimizationStrategy('min_changes')">
-                  Min Changes
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-primary" id="strat-btn-max" onclick="setOptimizationStrategy('max_savings')">
-                  Max Savings
-                </button>
-              </div>
-
-              <button type="button" class="btn btn-warning w-100 fw-semibold" id="btn-run-optimizer" onclick="triggerOptimizationPreview()">
-                <i class="bi bi-magic me-1"></i>Optimize My Cart
+          <!-- Budget Input Form -->
+          <div class="mb-4">
+            <label for="budget-input" class="form-label small text-secondary fw-semibold">Target Spending Limit (₹)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-secondary">₹</span>
+              <input type="number"
+                     id="budget-input"
+                     class="form-control"
+                     placeholder="{{ analytics.budget_inr|default:'Enter budget (e.g. 60000)' }}"
+                     min="1"
+                     step="100"
+                     aria-label="Set cart budget in rupees">
+              <button type="button" class="btn btn-cartiq-primary" onclick="setBudget()">
+                Save
               </button>
+            </div>
+          </div>
 
-              <div class="text-muted small mt-1" style="font-size: 0.75rem;">
-                * Protects primary laptop and customer-locked items. Explores cheaper compatible alternatives.
+          <!-- Progress Meter -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-secondary">Utilization Progress</span>
+              <span class="fw-bold text-dark text-tabular">
+                ₹<span id="display-total">{{ analytics.cart_total_inr }}</span> of ₹<span id="display-budget">{{ analytics.budget_inr|default:"Not set" }}</span>
+              </span>
+            </div>
+
+            <div class="budget-progress-track">
+              <div id="budget-meter"
+                   class="budget-progress-fill {% if analytics.is_over_budget %}progress-danger{% elif analytics.utilization_pct >= 80 %}progress-caution{% else %}progress-safe{% endif %}"
+                   style="width: {% if analytics.utilization_pct > 100 %}100{% else %}{{ analytics.utilization_pct|default:0 }}{% endif %}%;"
+                   role="progressbar"
+                   aria-valuenow="{{ analytics.utilization_pct|default:0 }}"
+                   aria-valuemin="0"
+                   aria-valuemax="100">
               </div>
             </div>
 
-            <hr>
+            <div class="d-flex justify-content-between align-items-center mt-2 small">
+              <span class="text-secondary">Budget Margin:</span>
+              <span class="fw-bold {% if analytics.is_over_budget %}text-danger{% else %}text-success{% endif %}" id="display-remaining">
+                {% if analytics.is_over_budget %}
+                  −₹{{ analytics.remaining_inr }} (Over Budget)
+                {% elif analytics.remaining_inr %}
+                  ₹{{ analytics.remaining_inr }} Available
+                {% else %}
+                  No budget limit set
+                {% endif %}
+              </span>
+            </div>
+          </div>
 
-            <!-- Checkout Button -->
-            <div class="d-grid gap-2">
-              <a href="{% url 'checkout' %}" class="btn btn-success fw-bold {% if analytics.is_over_budget or not items %}disabled aria-disabled="true"{% endif %}"
-                 id="checkout-btn">
-                <i class="bi bi-bag-check me-1" aria-hidden="true"></i>
-                {% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}
-              </a>
+          {% if analytics.is_over_budget %}
+            <div class="alert alert-danger p-2 small mb-3 border-0 d-flex align-items-center gap-2">
+              <i class="bi bi-exclamation-octagon-fill fs-5 text-danger"></i>
+              <span>Cart exceeds budget! Run Optimizer to restore affordability.</span>
+            </div>
+          {% endif %}
+
+          <hr class="my-4">
+
+          <!-- Optimizer Trigger Section -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-dark d-flex align-items-center justify-content-between mb-2">
+              <span><i class="bi bi-cpu text-primary me-1"></i>Greedy Cart Optimizer</span>
+              <span class="badge bg-light text-secondary border small">Deterministic</span>
+            </label>
+
+            <!-- Strategy Picker -->
+            <div class="btn-group w-100 mb-2" role="group" aria-label="Optimization Strategy">
+              <button type="button" class="btn btn-sm btn-outline-primary active" id="strat-btn-min" onclick="setOptimizationStrategy('min_changes')">
+                Min Changes
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="strat-btn-max" onclick="setOptimizationStrategy('max_savings')">
+                Max Savings
+              </button>
             </div>
 
-          </div><!-- /card-body -->
-        </div><!-- /card -->
+            <button type="button" class="btn btn-warning w-100 fw-bold d-flex align-items-center justify-content-center gap-2" id="btn-run-optimizer" onclick="triggerOptimizationPreview()">
+              <i class="bi bi-magic"></i>
+              <span>Optimize My Cart</span>
+            </button>
+            <div class="text-secondary small mt-2" style="font-size: 0.75rem;">
+              * Replaces unlocked accessories with cheaper compatible alternatives. Primary laptop is never altered.
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Checkout Action -->
+          <div class="d-grid">
+            <a href="{% url 'checkout' %}" class="btn btn-cartiq-success btn-lg fw-bold d-flex align-items-center justify-content-center gap-2 {% if analytics.is_over_budget or not items %}disabled aria-disabled="true"{% endif %}" id="checkout-btn">
+              <i class="bi bi-lock-fill"></i>
+              <span>{% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}</span>
+            </a>
+          </div>
+        </div>
 
       </div><!-- /col right -->
 
     </div><!-- /row -->
 
-
     <!-- ===================================================================
-         MODULE 2: TAILORED ACCESSORY RECOMMENDATIONS
+         TAILORED ACCESSORY RECOMMENDATIONS CAROUSEL/GRID
          =================================================================== -->
-    <div class="card shadow-sm border-0 mb-5 bg-white">
-      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-        <h5 class="mb-0 fw-bold">
-          <i class="bi bi-stars text-warning me-2" aria-hidden="true"></i>Tailored Accessory Recommendations
-        </h5>
-        <span class="badge bg-primary" id="rec-status-badge">Pandas Weighted Ranking</span>
+    <div class="cartiq-card bg-white p-4 mb-5">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 pb-3 border-bottom">
+        <div>
+          <h2 class="h5 fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-stars text-warning"></i>
+            <span>Tailored Accessory Recommendations</span>
+          </h2>
+          <p class="text-secondary small mb-0">Ranked using deterministic Pandas formula: S = 0.40C + 0.25P + 0.20B + 0.15R</p>
+        </div>
+        <div id="rejected-stats-pill" class="badge bg-light text-secondary border">
+          0 excluded
+        </div>
       </div>
-      <div class="card-body p-4">
-        <div id="recommendations-loading" class="text-center py-4">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading recommendations...</span>
-          </div>
-          <p class="text-muted mt-2 small">Analyzing compatibility, stock, priority, and remaining budget...</p>
-        </div>
 
-        <div id="recommendations-content" class="d-none">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <p class="text-muted mb-0 small" id="recommendations-intro-text">
-              Ranked accessories compatible with your primary laptop within remaining budget.
-            </p>
-            <div id="rejected-stats-pill" class="badge bg-light text-dark border">
-              0 excluded
-            </div>
-          </div>
-
-          <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3" id="recommendations-grid">
-            <!-- Populated dynamically via cart.js -->
-          </div>
+      <div id="recommendations-loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading recommendations...</span>
         </div>
+        <p class="text-secondary small mt-2">Evaluating compatibility gates and remaining budget...</p>
+      </div>
 
-        <div id="recommendations-empty" class="text-center py-4 d-none">
-          <i class="bi bi-info-circle text-muted fs-2"></i>
-          <p class="text-muted mt-2 mb-0" id="recommendations-empty-msg">No recommendations available.</p>
+      <div id="recommendations-content" class="d-none">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="recommendations-grid">
+          <!-- Populated dynamically via cart.js -->
         </div>
+      </div>
+
+      <div id="recommendations-empty" class="text-center py-5 d-none">
+        <i class="bi bi-info-circle text-secondary fs-3"></i>
+        <p class="text-secondary small mt-2 mb-0" id="recommendations-empty-msg">No eligible recommendations found within available budget.</p>
       </div>
     </div>
 
-
     <!-- ===================================================================
-         MODULE 4: CURATED ACCESSORY BUNDLE SUGGESTIONS
+         CURATED ACCESSORY BUNDLES
          =================================================================== -->
-    <div class="card shadow-sm border-0 mb-5 bg-white" id="bundles-container">
-      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-        <h5 class="mb-0 fw-bold">
-          <i class="bi bi-collection-play text-info me-2" aria-hidden="true"></i>Curated Accessory Bundles
-        </h5>
-        <span class="badge bg-success">Collective Affordability Verified</span>
+    <div class="cartiq-card bg-white p-4 mb-5" id="bundles-container">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+          <h2 class="h5 fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-collection-play text-primary"></i>
+            <span>Curated Accessory Bundles</span>
+          </h2>
+          <p class="text-secondary small mb-0">Jointly affordable multi-item accessory kits.</p>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle">Collective Affordability Verified</span>
       </div>
-      <div class="card-body p-4">
-        <p class="text-muted small mb-4">
-          Curated bundles designed to satisfy your accessory needs collectively without exceeding your remaining budget.
-        </p>
 
-        <div class="row row-cols-1 row-cols-md-3 g-4" id="bundles-grid">
-          <!-- Populated dynamically via cart.js -->
-        </div>
+      <div class="row row-cols-1 row-cols-md-3 g-4" id="bundles-grid">
+        <!-- Populated dynamically via cart.js -->
+      </div>
 
-        <div id="bundles-empty" class="text-center py-4 d-none">
-          <p class="text-muted mb-0">No bundles currently feasible within remaining budget.</p>
-        </div>
+      <div id="bundles-empty" class="text-center py-4 d-none">
+        <p class="text-secondary small mb-0">No bundles currently feasible within remaining budget margin.</p>
       </div>
     </div>
 
   {% endif %}
 
-</div><!-- /container -->
-
-<!-- ===== BOOTSTRAP TOAST ===== -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;" aria-live="polite" aria-atomic="true">
-  <div id="cart-toast" class="toast align-items-center border-0" role="alert">
-    <div class="d-flex">
-      <div class="toast-body fw-semibold" id="cart-toast-body">
-        Notification
-      </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-  </div>
 </div>
 
 <!-- Score Breakdown Modal -->
 <div class="modal fade" id="scoreModal" tabindex="-1" aria-labelledby="scoreModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="scoreModalLabel">Explainable Score Breakdown</h5>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-xl">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="scoreModalLabel">Explainable Ranking Breakdown</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
-        <p class="small text-muted mb-3">
-          CartIQ uses a transparent weighted ranking formula (0–100 scale) to order eligible candidates.
+      <div class="modal-body p-4">
+        <p class="small text-secondary mb-3">
+          CartIQ uses an explicit, deterministic weighted ranking formula to score eligible candidates.
         </p>
-        <div class="p-3 bg-light rounded border mb-3">
-          <div class="fw-bold mb-1 text-primary">Formula:</div>
-          <code>Score S = 0.40×C + 0.25×P + 0.20×B + 0.15×R</code>
+        <div class="p-3 bg-light rounded-3 border mb-3">
+          <div class="small fw-bold text-primary mb-1">Ranking Formula:</div>
+          <code class="small text-dark fw-bold">Score S = 0.40×C + 0.25×P + 0.20×B + 0.15×R</code>
         </div>
-        <table class="table table-sm">
+        <table class="table table-sm align-middle mb-0">
           <tbody>
             <tr>
               <td><strong>C (Compatibility)</strong></td>
-              <td id="modal-c-val" class="text-end">100.0</td>
-              <td class="text-muted small">Hard eligibility gate passed</td>
+              <td id="modal-c-val" class="text-end fw-bold">100.0</td>
+              <td class="text-secondary small">Hard eligibility gate passed</td>
             </tr>
             <tr>
               <td><strong>P (Curated Priority)</strong></td>
-              <td id="modal-p-val" class="text-end">0.0</td>
-              <td class="text-muted small">Administrator relevance (0–100)</td>
+              <td id="modal-p-val" class="text-end fw-bold">0.0</td>
+              <td class="text-secondary small">Relevance priority (0–100)</td>
             </tr>
             <tr>
               <td><strong>B (Budget Suitability)</strong></td>
-              <td id="modal-b-val" class="text-end">0.0</td>
-              <td class="text-muted small">Favours lower price vs remaining</td>
+              <td id="modal-b-val" class="text-end fw-bold">0.0</td>
+              <td class="text-secondary small">Favours lower price vs remaining</td>
             </tr>
             <tr>
               <td><strong>R (Rating Score)</strong></td>
-              <td id="modal-r-val" class="text-end">0.0</td>
-              <td class="text-muted small">20 × Customer rating (0–100)</td>
+              <td id="modal-r-val" class="text-end fw-bold">0.0</td>
+              <td class="text-secondary small">20 × Customer rating (0–100)</td>
             </tr>
             <tr class="table-primary fw-bold">
-              <td>Total Weighted Score S</td>
-              <td id="modal-total-score" class="text-end">0.0</td>
-              <td>Rank Position Indicator</td>
+              <td>Total Score S</td>
+              <td id="modal-total-score" class="text-end text-primary fs-6">0.0</td>
+              <td class="small">Rank Order Key</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      <div class="modal-footer border-top">
+        <button type="button" class="btn btn-cartiq-secondary btn-sm" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>

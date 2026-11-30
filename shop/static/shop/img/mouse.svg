@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none">
+  <rect width="200" height="150" rx="12" fill="#F1F5F9"/>
+  <!-- Wireless Mouse Body -->
+  <path d="M72 48C72 32.536 84.536 20 100 20C115.464 20 128 32.536 128 48V102C128 117.464 115.464 130 100 130C84.536 130 72 117.464 72 102V48Z" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <!-- Button Split Line -->
+  <line x1="100" y1="20" x2="100" y2="60" stroke="#334155" stroke-width="1.5"/>
+  <!-- Scroll Wheel -->
+  <rect x="96" y="32" width="8" height="18" rx="4" fill="#6366F1"/>
+  <!-- Ergonomic Thumb Flare & Accent -->
+  <path d="M72 70C65 78 65 92 72 100" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="100" cy="98" r="6" fill="#334155" fill-opacity="0.6"/>
+</svg>

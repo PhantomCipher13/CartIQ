@@ -1,78 +1,74 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}My Orders — CartIQ{% endblock %}
+{% block title %}My Order Invoices — CartIQ{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
-  <h1 class="h2 fw-bold mb-4">
-    <i class="bi bi-bag-check me-2 text-primary" aria-hidden="true"></i>My Orders
-  </h1>
+  <!-- Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold text-dark mb-1">
+        <i class="bi bi-receipt me-2 text-primary"></i>My Order History
+      </h1>
+      <p class="text-secondary small mb-0">Review past transactions, frozen price snapshots, and realized savings.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'analytics_dashboard' %}" class="btn btn-cartiq-secondary btn-sm">
+        <i class="bi bi-graph-up-arrow me-1 text-success"></i>Spend Analytics
+      </a>
+      <a href="{% url 'product_list' %}" class="btn btn-cartiq-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>New Order
+      </a>
+    </div>
+  </div>
 
   {% if orders %}
-    <div class="card border-0 shadow-sm">
+    <div class="cartiq-card bg-white mb-4">
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" aria-label="Order history">
-          <thead class="table-dark">
+        <table class="table table-hover align-middle mb-0" aria-label="Customer order history">
+          <thead class="table-light small">
             <tr>
-              <th scope="col">Order #</th>
-              <th scope="col">Date</th>
-              <th scope="col">Total</th>
+              <th scope="col" class="ps-3">Order ID</th>
+              <th scope="col">Date &amp; Time</th>
+              <th scope="col">Total Paid</th>
               <th scope="col">Status</th>
               <th scope="col" class="text-center">Items</th>
-              <th scope="col" class="text-center">Actions</th>
+              <th scope="col" class="text-end pe-3">Action</th>
             </tr>
           </thead>
           <tbody>
             {% for order in orders %}
               <tr>
-                <!-- Order ID -->
-                <td class="fw-bold">
-                  <span class="badge-sku badge bg-secondary">#{{ order.id }}</span>
+                <td class="ps-3 fw-bold text-dark font-monospace">#{{ order.id }}</td>
+                <td class="text-secondary small">
+                  {{ order.created_at|date:"M j, Y, g:i a" }}
                 </td>
-
-                <!-- Date -->
-                <td class="text-muted small">
-                  <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
-                  {{ order.created_at|date:"d M Y, H:i" }}
-                </td>
-
-                <!-- Total -->
-                <td class="fw-bold text-primary">
+                <td class="fw-bold text-dark text-tabular">
                   ₹{{ order.total|floatformat:2 }}
                 </td>
-
-                <!-- Status badge -->
                 <td>
                   {% if order.status == 'confirmed' %}
-                    <span class="badge bg-success">
-                      <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Confirmed
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                      <i class="bi bi-check-circle me-1"></i>Confirmed
                     </span>
                   {% elif order.status == 'pending' %}
-                    <span class="badge bg-warning text-dark">
-                      <i class="bi bi-clock me-1" aria-hidden="true"></i>Pending
-                    </span>
-                  {% elif order.status == 'cancelled' %}
-                    <span class="badge bg-danger">
-                      <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelled
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                      <i class="bi bi-clock me-1"></i>Pending
                     </span>
                   {% else %}
                     <span class="badge bg-secondary">{{ order.status|capfirst }}</span>
                   {% endif %}
                 </td>
-
-                <!-- Item count -->
                 <td class="text-center">
-                  <span class="badge bg-primary bg-opacity-10 text-primary">
+                  <span class="badge bg-light text-secondary border small">
                     {{ order.items.count }} item{{ order.items.count|pluralize }}
                   </span>
                 </td>
-
-                <!-- View button -->
-                <td class="text-center">
-                  <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-primary" aria-label="View order #{{ order.id }}">
-                    <i class="bi bi-eye me-1" aria-hidden="true"></i>View Receipt
+                <td class="text-end pe-3">
+                  <a href="{% url 'order_detail' order.id %}" class="btn btn-cartiq-secondary btn-sm py-1 px-3">
+                    View Invoice
                   </a>
                 </td>
               </tr>
@@ -82,20 +78,22 @@
       </div>
     </div>
 
-    <p class="text-muted small mt-3">
-      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-      Showing {{ orders|length }} order{{ orders|length|pluralize }}.
-    </p>
-
   {% else %}
-    <!-- ===== EMPTY STATE ===== -->
-    <div class="text-center py-5" role="status">
-      <i class="bi bi-bag-x text-muted" style="font-size: 5rem;" aria-hidden="true"></i>
-      <h2 class="h4 mt-3 text-muted">No orders yet</h2>
-      <p class="text-muted">You haven't placed any orders. Start shopping!</p>
-      <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">
-        <i class="bi bi-grid me-1" aria-hidden="true"></i>Browse Products
-      </a>
+    <!-- EMPTY STATE -->
+    <div class="cartiq-card text-center py-5 px-3 bg-white" role="status">
+      <div class="p-4 bg-light rounded-circle d-inline-flex text-secondary mb-3 fs-1">
+        <i class="bi bi-bag-x"></i>
+      </div>
+      <h2 class="h4 fw-bold text-dark">No orders placed yet</h2>
+      <p class="text-secondary small mb-4">You have not completed any checkouts yet. Build a workstation setup in our Decision Studio!</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-primary">
+          <i class="bi bi-cpu me-1"></i>Setup Decision Studio
+        </a>
+        <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary">
+          <i class="bi bi-grid-3x3-gap me-1"></i>Browse Catalogue
+        </a>
+      </div>
     </div>
   {% endif %}
 

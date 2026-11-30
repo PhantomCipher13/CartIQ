@@ -1,176 +1,220 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}{{ product.name }} — CartIQ{% endblock %}
+{% block title %}{{ product.name }} — CartIQ Certified Hardware{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
   <!-- ===== BREADCRUMB ===== -->
   <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
+    <ol class="breadcrumb small">
       <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-      <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Products</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Catalogue</a></li>
       <li class="breadcrumb-item">
         <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
       </li>
-      <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+      <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">{{ product.name }}</li>
     </ol>
   </nav>
 
-  <!-- ===== MAIN PRODUCT SECTION ===== -->
-  <div class="row g-4">
+  <!-- ===== MAIN PRODUCT OVERVIEW ===== -->
+  <div class="cartiq-card p-4 p-md-5 bg-white mb-5">
+    <div class="row g-5 align-items-center">
 
-    <!-- LEFT: Image placeholder -->
-    <div class="col-md-5">
-      <div class="card border-0 shadow-sm">
-        <div class="card-body d-flex flex-column align-items-center justify-content-center bg-secondary bg-opacity-10 rounded"
-             style="min-height: 320px;" aria-label="Product image placeholder">
-          <i class="bi bi-laptop text-secondary" style="font-size: 6rem;" aria-hidden="true"></i>
-          <span class="badge-sku badge bg-secondary mt-3">SKU: {{ product.sku }}</span>
+      <!-- LEFT: Vector Product Graphic -->
+      <div class="col-lg-5">
+        <div class="product-card-img-wrap rounded-4 p-4 text-center position-relative">
+          {% if product.category.slug == 'laptops' %}
+            <img src="{% static 'shop/img/laptop.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% elif product.category.slug == 'mice' %}
+            <img src="{% static 'shop/img/mouse.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% elif product.category.slug == 'bags-cases' %}
+            <img src="{% static 'shop/img/bag.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% elif product.category.slug == 'hubs-adapters' %}
+            <img src="{% static 'shop/img/hub.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% elif product.category.slug == 'storage' %}
+            <img src="{% static 'shop/img/storage.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% elif 'charger' in product.slug %}
+            <img src="{% static 'shop/img/charger.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% else %}
+            <img src="{% static 'shop/img/cable.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          {% endif %}
+
+          <div class="position-absolute top-0 start-0 m-3">
+            {% if product.role == 'primary' %}
+              <span class="badge-role-primary"><i class="bi bi-laptop me-1"></i>Primary Device</span>
+            {% else %}
+              <span class="badge-role-accessory"><i class="bi bi-plug me-1"></i>Accessory</span>
+            {% endif %}
+          </div>
+
+          <div class="position-absolute bottom-0 end-0 m-3">
+            <span class="badge bg-white text-secondary border font-monospace shadow-xs">SKU: {{ product.sku }}</span>
+          </div>
         </div>
+      </div>
+
+      <!-- RIGHT: Product Details & Add to Cart -->
+      <div class="col-lg-7">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="text-secondary small fw-semibold text-uppercase tracking-wider">{{ product.category.name }}</span>
+          <span class="text-secondary">&bull;</span>
+          <span class="text-secondary small fw-medium">{{ product.brand }}</span>
+        </div>
+
+        <h1 class="h2 fw-bold text-dark mb-2">{{ product.name }}</h1>
+
+        <!-- Rating & Stock Strip -->
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+          <div class="d-flex align-items-center gap-1 text-warning">
+            <span>★</span>
+            <span class="text-dark fw-bold">{{ product.rating }}</span>
+            <span class="text-secondary small">/ 5.0 (Certified)</span>
+          </div>
+          <span class="text-secondary">&bull;</span>
+          <div>
+            {% if product.stock > 0 %}
+              {% if product.stock <= 4 %}
+                <span class="badge-stock-low">Low Stock — Only {{ product.stock }} units remain</span>
+              {% else %}
+                <span class="badge-stock-in">{{ product.stock }} units available in local warehouse</span>
+              {% endif %}
+            {% else %}
+              <span class="badge-stock-out">Currently Out of Stock</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Price Callout -->
+        <div class="p-3 bg-light rounded-3 mb-4 d-flex align-items-baseline gap-2">
+          <span class="display-6 fw-bold text-dark text-tabular">₹{{ product.price|floatformat:0 }}</span>
+          <span class="text-secondary small">INR (Inclusive of all simulated taxes)</span>
+        </div>
+
+        <!-- Description -->
+        {% if product.description %}
+          <p class="text-secondary mb-4 leading-relaxed">{{ product.description }}</p>
+        {% endif %}
+
+        <!-- Add to Cart Interactive Box -->
+        <div class="p-4 rounded-3 border bg-white shadow-xs">
+          {% if user.is_authenticated %}
+            {% if in_cart %}
+              <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div class="d-flex align-items-center gap-2 text-success fw-semibold">
+                  <i class="bi bi-check-circle-fill fs-5"></i>
+                  <span>This product is currently in your shopping cart.</span>
+                </div>
+                <a href="{% url 'cart' %}" class="btn btn-cartiq-success">
+                  <i class="bi bi-bag-check me-1"></i>View Cart
+                </a>
+              </div>
+            {% elif product.stock > 0 %}
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                  <label for="qty-input" class="form-label mb-0 fw-semibold text-secondary small">Quantity:</label>
+                  <input id="qty-input"
+                         type="number"
+                         class="form-control form-control-sm text-center"
+                         value="1"
+                         min="1"
+                         max="{{ product.stock }}"
+                         style="width: 70px;"
+                         aria-label="Quantity">
+                </div>
+                <button type="button"
+                        class="btn btn-cartiq-primary flex-fill d-flex align-items-center justify-content-center gap-2"
+                        onclick="addToCart({{ product.id }}, parseInt(document.getElementById('qty-input').value) || 1)">
+                  <i class="bi bi-cart-plus"></i>
+                  <span>Add to Smart Cart</span>
+                </button>
+              </div>
+            {% else %}
+              <div class="text-danger fw-semibold small d-flex align-items-center gap-2">
+                <i class="bi bi-x-circle-fill"></i>
+                <span>This item is out of stock. Check back later or explore compatible alternatives in Setup Studio.</span>
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+              <span class="text-secondary small">Sign in to manage budget and add to cart.</span>
+              <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-cartiq-primary btn-sm">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In to Purchase
+              </a>
+            </div>
+          {% endif %}
+        </div>
+
       </div>
     </div>
+  </div>
 
-    <!-- RIGHT: Product details -->
-    <div class="col-md-7">
-
-      <!-- Badges row -->
-      <div class="d-flex flex-wrap gap-2 mb-2">
-        <span class="badge bg-primary bg-opacity-10 text-primary">{{ product.category.name }}</span>
-        {% if product.role == 'primary' %}
-          <span class="badge bg-warning text-dark">Primary</span>
-        {% else %}
-          <span class="badge bg-info text-dark">Accessory</span>
-        {% endif %}
-        <span class="badge-sku badge bg-secondary">{{ product.sku }}</span>
+  <!-- ===== TECHNICAL SPECIFICATIONS ===== -->
+  {% if product.attributes %}
+    <div class="cartiq-card p-4 p-md-5 bg-white mb-5">
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-sliders2-vertical text-primary fs-4"></i>
+        <h2 class="h4 fw-bold mb-0">Hardware Specifications</h2>
       </div>
-
-      <h1 class="h2 fw-bold mb-1">{{ product.name }}</h1>
-      <p class="text-muted mb-3">by <strong>{{ product.brand }}</strong></p>
-
-      <!-- Price -->
-      <div class="mb-3">
-        <span class="display-6 fw-bold text-primary">₹{{ product.price|floatformat:0 }}</span>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" aria-label="Detailed technical specifications">
+          <tbody>
+            {% for key, val in product.attributes.items %}
+              <tr>
+                <th scope="row" class="fw-semibold text-secondary py-3 w-35 bg-light">{{ key }}</th>
+                <td class="py-3 text-dark fw-medium">{{ val }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-
-      <!-- Stock badge -->
-      <div class="mb-3">
-        {% if product.stock > 0 %}
-          <span class="badge bg-success-subtle text-success fs-6 px-3 py-2">
-            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>In Stock ({{ product.stock }} units available)
-          </span>
-        {% else %}
-          <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-2">
-            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Out of Stock
-          </span>
-        {% endif %}
-      </div>
-
-      <!-- Rating -->
-      <p class="mb-3 rating-stars fs-5">
-        ⭐ {{ product.rating }}
-        <span class="text-muted fs-6">/ 5.0</span>
-      </p>
-
-      <!-- Description -->
-      {% if product.description %}
-        <p class="mb-4 text-secondary">{{ product.description }}</p>
-      {% endif %}
-
-      <!-- Attributes table -->
-      {% if product.attributes %}
-        <div class="mb-4">
-          <h2 class="h6 fw-bold text-uppercase text-muted mb-2 ls-1">Specifications</h2>
-          <table class="table table-sm table-bordered table-hover" aria-label="Product specifications">
-            <tbody>
-              {% for key, val in product.attributes.items %}
-                <tr>
-                  <th scope="row" class="fw-semibold text-muted w-40 bg-light">{{ key }}</th>
-                  <td>{{ val }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% endif %}
-
-      <!-- ===== ADD TO CART SECTION ===== -->
-      <div class="card border-0 bg-light p-3">
-        {% if user.is_authenticated %}
-          {% if in_cart %}
-            <!-- Already in cart -->
-            <div class="d-flex align-items-center gap-3">
-              <span class="text-success fw-semibold">
-                <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Already in your cart
-              </span>
-              <a href="{% url 'cart' %}" class="btn btn-success">
-                <i class="bi bi-cart-check me-1" aria-hidden="true"></i>View Cart
-              </a>
-            </div>
-          {% elif product.stock > 0 %}
-            <!-- In stock — add to cart -->
-            <div class="d-flex flex-wrap align-items-center gap-3">
-              <div class="d-flex align-items-center gap-2">
-                <label for="qty-input" class="form-label mb-0 fw-semibold">Qty:</label>
-                <input id="qty-input"
-                       type="number"
-                       class="form-control"
-                       value="1"
-                       min="1"
-                       max="{{ product.stock }}"
-                       style="width: 80px;"
-                       aria-label="Quantity">
-              </div>
-              <button type="button"
-                      class="btn btn-primary"
-                      onclick="addToCart({{ product.id }}, parseInt(document.getElementById('qty-input').value) || 1)"
-                      aria-label="Add {{ product.name }} to cart">
-                <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Add to Cart
-              </button>
-            </div>
-          {% else %}
-            <!-- Out of stock -->
-            <button type="button" class="btn btn-secondary" disabled aria-disabled="true">
-              <i class="bi bi-cart-x me-1" aria-hidden="true"></i>Out of Stock
-            </button>
-          {% endif %}
-        {% else %}
-          <!-- Not logged in -->
-          <div class="d-flex align-items-center gap-3">
-            <i class="bi bi-lock text-muted fs-4" aria-hidden="true"></i>
-            <div>
-              <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary">
-                <i class="bi bi-person me-1" aria-hidden="true"></i>Login to Add to Cart
-              </a>
-            </div>
-          </div>
-        {% endif %}
-      </div>
-
-    </div><!-- /col right -->
-  </div><!-- /row -->
+    </div>
+  {% endif %}
 
   <!-- ===== RELATED PRODUCTS ===== -->
   {% if related %}
-    <section class="mt-5" aria-labelledby="related-heading">
-      <h2 id="related-heading" class="h4 fw-bold mb-4">
-        <i class="bi bi-grid me-2 text-primary" aria-hidden="true"></i>Related Products
-      </h2>
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
+    <section class="mb-5" aria-labelledby="related-heading">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 id="related-heading" class="h4 fw-bold mb-0">More in {{ product.category.name }}</h2>
+        <a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="btn btn-cartiq-secondary btn-sm">
+          View Category
+        </a>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
         {% for rel in related|slice:":4" %}
           <div class="col">
-            <article class="card product-card h-100 border-0 shadow-sm">
-              <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary bg-opacity-10"
-                   style="height: 120px;" aria-hidden="true">
-                <i class="bi bi-laptop text-secondary" style="font-size: 2rem;"></i>
+            <article class="product-card">
+              <div class="product-card-img-wrap p-3">
+                {% if rel.category.slug == 'laptops' %}
+                  <img src="{% static 'shop/img/laptop.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
+                {% elif rel.category.slug == 'mice' %}
+                  <img src="{% static 'shop/img/mouse.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
+                {% elif rel.category.slug == 'bags-cases' %}
+                  <img src="{% static 'shop/img/bag.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
+                {% elif rel.category.slug == 'hubs-adapters' %}
+                  <img src="{% static 'shop/img/hub.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
+                {% elif rel.category.slug == 'storage' %}
+                  <img src="{% static 'shop/img/storage.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
+                {% else %}
+                  <img src="{% static 'shop/img/cable.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
+                {% endif %}
               </div>
-              <div class="card-body">
-                <h3 class="card-title h6 fw-bold mb-1">{{ rel.name }}</h3>
-                <p class="card-text small text-muted mb-1">{{ rel.brand }}</p>
-                <p class="card-text fw-bold text-primary mb-2">₹{{ rel.price|floatformat:0 }}</p>
-                <a href="{% url 'product_detail' rel.slug %}"
-                   class="btn btn-outline-primary btn-sm w-100">View Details</a>
+              <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+                <div>
+                  <h3 class="h6 fw-bold text-dark mb-1">
+                    <a href="{% url 'product_detail' rel.slug %}" class="text-dark text-decoration-none hover-primary">
+                      {{ rel.name }}
+                    </a>
+                  </h3>
+                  <div class="small text-secondary mb-2">{{ rel.brand }}</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                  <span class="fw-bold text-dark text-tabular">₹{{ rel.price|floatformat:0 }}</span>
+                  <a href="{% url 'product_detail' rel.slug %}" class="btn btn-cartiq-secondary btn-sm py-1 px-2">
+                    Details
+                  </a>
+                </div>
               </div>
             </article>
           </div>
@@ -179,16 +223,5 @@
     </section>
   {% endif %}
 
-</div><!-- /container -->
-
-<!-- ===== TOAST (defined here for product detail page) ===== -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
-  <div id="cart-toast" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="d-flex">
-      <div class="toast-body" id="cart-toast-body">Message here.</div>
-      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-  </div>
 </div>
-
 {% endblock %}

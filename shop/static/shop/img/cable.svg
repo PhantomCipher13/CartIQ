@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none">
+  <rect width="200" height="150" rx="12" fill="#F1F5F9"/>
+  <!-- Coiled Braided Cable -->
+  <path d="M40 75C40 50 70 42 100 42C130 42 160 55 160 78C160 102 125 110 95 108C65 106 48 90 48 78C48 66 75 58 100 58C125 58 150 70 150 85" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+  <!-- Connector 1 -->
+  <rect x="28" y="70" width="16" height="10" rx="3" fill="#1E293B"/>
+  <rect x="22" y="72" width="6" height="6" rx="1" fill="#CBD5E1"/>
+  <!-- Connector 2 -->
+  <rect x="146" y="80" width="16" height="10" rx="3" fill="#1E293B"/>
+  <rect x="162" y="82" width="6" height="6" rx="1" fill="#CBD5E1"/>
+  <!-- Quality Tag -->
+  <rect x="85" y="72" width="30" height="12" rx="3" fill="#6366F1"/>
+  <text x="100" y="81" font-family="system-ui, sans-serif" font-size="7" font-weight="700" fill="#FFFFFF" text-anchor="middle">Braided</text>
+</svg>

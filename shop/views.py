@@ -31,7 +31,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.db.models import Q, F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -620,7 +620,7 @@ def checkout_view(request):
             })
 
     # Generate a fresh idempotency token and store in session
-    idempotency_token = uuid.uuid4().hex
+    idempotency_token = str(uuid.uuid4())
     request.session['checkout_token'] = idempotency_token
 
     return render(request, 'shop/checkout.html', {
@@ -651,14 +651,27 @@ def checkout_confirm(request):
     """
     idempotency_token = request.POST.get('idempotency_token', '').strip()
 
+    # Reject missing or malformed idempotency token
+    if not idempotency_token:
+        messages.error(request, "Missing checkout idempotency token. Please review your order.")
+        return redirect('checkout')
+
+    try:
+        token_uuid = uuid.UUID(idempotency_token, version=4)
+        if str(token_uuid) != idempotency_token.lower():
+            raise ValueError()
+    except (ValueError, AttributeError):
+        messages.error(request, "Invalid or malformed checkout idempotency token. Please review your order.")
+        return redirect('checkout')
+
     # Protection against duplicate order submission
-    if idempotency_token and Order.objects.filter(idempotency_key=idempotency_token).exists():
+    if Order.objects.filter(idempotency_key=idempotency_token).exists():
         existing_order = Order.objects.get(idempotency_key=idempotency_token)
         messages.info(request, f"Order #{existing_order.id} was already placed.")
         return redirect('checkout_success', order_id=existing_order.id)
 
     expected_token = request.session.get('checkout_token')
-    if not idempotency_token or idempotency_token != expected_token:
+    if idempotency_token != expected_token:
         messages.error(request, "Invalid or expired checkout session. Please review and place your order again.")
         return redirect('checkout')
 
@@ -682,9 +695,14 @@ def checkout_confirm(request):
 
     try:
         with transaction.atomic():
-            # Step 1: Atomic conditional inventory deduction
+            # Step 1: Pre-flight catalog verification & atomic conditional inventory deduction
             for it in cart_items:
                 prod = it.product
+                if not prod.active:
+                    raise ValidationError(
+                        f"Product '{prod.name}' is no longer active in the catalogue. Please remove it from your cart."
+                    )
+
                 # Conditional CAS update:
                 # In SQL: UPDATE shop_product SET stock = stock - qty WHERE id = ? AND stock >= qty;
                 rows_updated = Product.objects.filter(
@@ -732,6 +750,14 @@ def checkout_confirm(request):
             # Invalidate session checkout token
             request.session.pop('checkout_token', None)
 
+    except IntegrityError:
+        # Handles concurrent duplicate checkout collision where two requests pass the pre-check
+        existing_order = Order.objects.filter(idempotency_key=idempotency_token).first()
+        if existing_order:
+            messages.info(request, f"Order #{existing_order.id} was already placed.")
+            return redirect('checkout_success', order_id=existing_order.id)
+        messages.error(request, "A database conflict occurred during order processing. Please check your order history.")
+        return redirect('order_list')
     except ValidationError as err:
         messages.error(request, str(err.message if hasattr(err, 'message') else err))
         return redirect('checkout')
