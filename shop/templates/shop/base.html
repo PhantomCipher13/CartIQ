@@ -172,70 +172,90 @@
   </div>
 </div>
 
-<!-- ===== PREMIUM FOOTER ===== -->
-<footer class="bg-dark text-white pt-5 pb-4 mt-5 border-top border-secondary border-opacity-25">
+<!-- ===== SECTION 07: EDITORIAL BRAND FOOTER ===== -->
+<footer class="footer-cartiq" role="contentinfo">
   <div class="container">
-    <div class="row g-4 justify-content-between mb-4">
+    <div class="row g-5 justify-content-between">
+      <!-- Col 1: Brand & Philosophy -->
       <div class="col-lg-4 col-md-6">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <div class="bg-primary text-white p-2 rounded-3 d-inline-flex">
-            <i class="bi bi-cpu fs-4"></i>
+        <div class="footer-brand-title">
+          <div class="cartiq-brand-symbol" aria-hidden="true" style="width: 26px; height: 26px;">
+            <i class="bi bi-cpu-fill" style="font-size: 13px;"></i>
           </div>
-          <span class="fs-4 fw-bold tracking-tight">Cart<span class="text-primary">IQ</span></span>
+          <span>CartIQ</span>
         </div>
-        <p class="text-secondary small mb-3 leading-relaxed">
-          An explainable, budget-aware electronics recommendation and cart optimization platform.
-          Engineered with mathematical constraints, hard compatibility gates, and zero black-box obscurity.
+        <p class="footer-lead">
+          Intelligent, budget-aware electronics curation and cart optimization. Engineered with verified port compatibility, exact monetary math, and zero black-box guesswork.
         </p>
-        <div class="d-flex gap-2">
-          <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25">Python 3.11</span>
-          <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25">Django 5.2 LTS</span>
-          <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25">Pandas 3.1</span>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <div class="footer-status-pill">
+            <span class="live-pulse-dot" style="width: 6px; height: 6px;"></span>
+            <span>82 Automated Verifications Active</span>
+          </div>
         </div>
       </div>
 
+      <!-- Col 2: Curated Catalogue -->
       <div class="col-lg-2 col-md-3 col-6">
-        <h6 class="text-uppercase fw-bold text-light small mb-3 tracking-wider">Platform</h6>
-        <ul class="list-unstyled small space-y-2">
-          <li class="mb-2"><a href="{% url 'product_list' %}" class="text-secondary text-decoration-none hover-white">Catalogue</a></li>
-          <li class="mb-2"><a href="{% url 'goal_builder' %}" class="text-secondary text-decoration-none hover-white">Setup Studio</a></li>
-          <li class="mb-2"><a href="{% url 'cart' %}" class="text-secondary text-decoration-none hover-white">Smart Cart</a></li>
-          <li class="mb-2"><a href="{% url 'analytics_dashboard' %}" class="text-secondary text-decoration-none hover-white">Spend Analytics</a></li>
+        <div class="footer-nav-heading">Catalogue</div>
+        <ul class="footer-nav-list">
+          <li><a href="{% url 'product_list' %}">All Products</a></li>
+          <li><a href="{% url 'product_list' %}?category=laptops">Laptops &amp; Ultrabooks</a></li>
+          <li><a href="{% url 'product_list' %}?category=hubs-adapters">Hubs &amp; Adapters</a></li>
+          <li><a href="{% url 'product_list' %}?category=mice">Precision Mice</a></li>
+          <li><a href="{% url 'product_list' %}?category=storage">SSD &amp; Storage</a></li>
+          <li><a href="{% url 'product_list' %}?category=bags-cases">Bags &amp; Sleeves</a></li>
         </ul>
       </div>
 
-      <div class="col-lg-2 col-md-3 col-6">
-        <h6 class="text-uppercase fw-bold text-light small mb-3 tracking-wider">Engineering</h6>
-        <ul class="list-unstyled small space-y-2">
-          <li class="mb-2"><span class="text-secondary">Default-Deny Compatibility</span></li>
-          <li class="mb-2"><span class="text-secondary">Pandas Scoring Formula</span></li>
-          <li class="mb-2"><span class="text-secondary">Branch & Bound Pruning</span></li>
-          <li class="mb-2"><span class="text-secondary">Atomic CAS Checkouts</span></li>
+      <!-- Col 3: Hardware Intelligence -->
+      <div class="col-lg-3 col-md-3 col-6">
+        <div class="footer-nav-heading">Intelligence</div>
+        <ul class="footer-nav-list">
+          <li><a href="{% url 'goal_builder' %}">Setup Decision Studio</a></li>
+          <li><a href="{% url 'goal_builder' %}?goal=coding">Coding Workstation</a></li>
+          <li><a href="{% url 'goal_builder' %}?goal=gaming">High-Performance Gaming</a></li>
+          <li><a href="{% url 'goal_builder' %}?goal=home_office">Ergonomic Home Office</a></li>
+          <li><a href="{% url 'goal_builder' %}?goal=photography">Creative &amp; Media Studio</a></li>
+          <li><a href="{% url 'analytics_dashboard' %}">Spend Analytics</a></li>
         </ul>
       </div>
 
+      <!-- Col 4: Platform & Account -->
       <div class="col-lg-3 col-md-6">
-        <h6 class="text-uppercase fw-bold text-light small mb-3 tracking-wider">Evaluation Ready</h6>
-        <p class="text-secondary small mb-2">
-          Portfolio project designed for rigorous academic and industry evaluation.
-        </p>
-        <div class="p-3 rounded-3 bg-secondary bg-opacity-10 border border-secondary border-opacity-25 small text-secondary">
-          <i class="bi bi-shield-check text-success me-1"></i>
-          <strong>79+ Automated Tests</strong> passing with 100% test coverage across models, services, and views.
+        <div class="footer-nav-heading">Platform</div>
+        <ul class="footer-nav-list mb-3">
+          <li><a href="{% url 'cart' %}">Active Cart</a></li>
+          <li><a href="{% url 'order_list' %}">Order History</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'logout' %}">Sign Out ({{ user.username }})</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}">Sign In / Register</a></li>
+          {% endif %}
+        </ul>
+        <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-dark-hairline);">
+          <div class="d-flex align-items-center gap-2 small text-light mb-1">
+            <i class="bi bi-shield-check text-success"></i>
+            <strong>Deterministic Engine</strong>
+          </div>
+          <div class="small text-secondary" style="font-size: 11.5px; line-height: 1.5;">
+            Exact integer paise accounting, verified physical pin compatibility, and deterministic branch-and-bound optimization.
+          </div>
         </div>
       </div>
     </div>
 
-    <hr class="border-secondary border-opacity-25 my-4">
-
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary gap-2">
-      <div>&copy; 2026 CartIQ. All rights reserved. Built for B.Tech Full Stack &amp; Python evaluation.</div>
+    <!-- Bottom Bar -->
+    <div class="footer-bottom-bar">
+      <div>
+        &copy; 2026 CartIQ. Built with Django 5.2 LTS, SQLite, and Pandas.
+      </div>
       <div class="d-flex gap-3">
-        <span>No Real Payments</span>
+        <span>Verified Compatibility</span>
         <span>&bull;</span>
-        <span>Deterministic Scoring</span>
+        <span>Exact Budget Ceiling</span>
         <span>&bull;</span>
-        <span>Explainable AI</span>
+        <span>Explainable Decisions</span>
       </div>
     </div>
   </div>
@@ -248,6 +268,24 @@
 
 <!-- CartIQ Vanilla JS Client -->
 <script src="{% static 'shop/js/cart.js' %}"></script>
+
+<!-- Smooth Scroll Reveal Script -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const reveals = document.querySelectorAll('.reveal-on-scroll');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => observer.observe(el));
+  }
+});
+</script>
 
 {% block extra_js %}{% endblock %}
 </body>

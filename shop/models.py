@@ -129,6 +129,11 @@ class Product(models.Model):
         """True if at least one unit is available."""
         return self.stock > 0
 
+    @property
+    def formatted_price(self) -> str:
+        """Formatted rupee string with thousands commas, e.g. '50,000'."""
+        return f"{int(self.price):,}"
+
 
 class Cart(models.Model):
     """

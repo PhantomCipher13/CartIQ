@@ -32,7 +32,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction, IntegrityError
-from django.db.models import Q, F
+from django.db.models import Q, F, Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_GET
@@ -118,15 +118,29 @@ def register_view(request):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def home(request):
-    """Homepage with featured primary products and category overview."""
+    """Homepage with featured primary products, curated collection, and category overview."""
     featured = (
         Product.objects.filter(active=True, role=Product.ROLE_PRIMARY)
         .select_related('category')
         .order_by('-rating')[:4]
     )
-    categories = Category.objects.all()
+    categories = (
+        Category.objects.annotate(product_count=Count('products'))
+        .filter(product_count__gt=0)
+        .order_by('name')
+    )
+    # Standout products across primary and accessory categories for the curated showcase
+    curated_skus = ['L2', 'H1', 'M2', 'S1', 'L1', 'NB1']
+    curated_products = list(
+        Product.objects.filter(active=True, sku__in=curated_skus)
+        .select_related('category')
+    )
+    sku_order = {sku: idx for idx, sku in enumerate(curated_skus)}
+    curated_products.sort(key=lambda p: sku_order.get(p.sku, 99))
+
     return render(request, 'shop/home.html', {
         'featured': featured,
+        'curated_products': curated_products,
         'categories': categories,
     })
 
