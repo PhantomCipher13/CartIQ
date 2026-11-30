@@ -1,0 +1,268 @@
+# CartIQ — Explainable, Budget-Aware Electronics Recommendation & Cart Optimization System
+
+> *"Buy smarter. Not just more."*
+
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-5.2%20LTS-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![Pandas](https://img.shields.io/badge/Pandas-Vectorized%20Scoring-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-059669)](https://www.w3.org/WAI/WCAG21/quickref/)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-82%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
+[![License](https://img.shields.io/badge/License-Academic%20Evaluation-indigo)](LICENSE)
+
+---
+
+## 1. Executive Overview
+
+**CartIQ** is a portfolio-grade commerce intelligence web application developed as a second-year B.Tech combined Python and Full-Stack Web Development project. 
+
+Conventional e-commerce platforms maximize seller gross merchandise value (GMV) by pushing high-margin, incompatible, or redundant accessories onto shoppers without regard for real physical constraints or the customer's hard budget ceiling.
+
+CartIQ inverts this dynamic. It acts as an **explainable customer advocate**:
+1. **Hard Compatibility Gates**: Guarantees that every recommended accessory physically and electronically pairs with the primary device (e.g. laptop connector standards, physical sleeve dimensions, display protocols). Unknown compatibility is treated as incompatible (*Default-Deny*).
+2. **Exact Budget Constraints**: Prevents over-spending by dynamically enforcing an absolute budget ceiling ($B_{\max}$).
+3. **Transparent Mathematical Scoring**: Eliminates mysterious "black-box" predictions. Candidates are scored using an explainable, deterministic weighted formula that can be hand-verified by an evaluator.
+4. **Automated Cart Optimization**: Offers dual-policy greedy substitutions (`min_changes` and `max_savings`) to bring over-budget carts back within budget while permanently protecting primary devices and customer-locked preferences.
+5. **Combinatorial Setup Studio**: Formulates multi-item electronics setup synthesis as a Constraint Satisfaction Problem (CSP), solved using **Bounded Branch-and-Bound Backtracking** and Pareto scalarization.
+6. **Concurrency-Safe Atomic Checkout**: Protects against overselling in concurrent multi-user environments via atomic Compare-and-Swap (CAS) inventory operations and eliminates duplicate orders via UUID v4 idempotency tokens.
+
+---
+
+## 2. Core Architecture & Capabilities
+
+```
+CartIQ Architecture
+├── shop/services/compatibility.py        # Default-Deny physical & electronic compatibility engine
+├── shop/services/recommendation.py       # Deterministic Pandas vectorized scoring engine (S = 40C+25P+20B+15R)
+├── shop/services/optimization.py         # Dual-policy greedy cart substitution & bundle generator
+├── shop/services/advanced_optimization.py# CSP Bounded Backtracking setup builder (4 profiles, 3 strategies)
+├── shop/services/benchmarks.py           # 5 scenario benchmark suite (Greedy vs Backtracking)
+├── shop/services/analytics.py            # Realized vs Potential savings & budget utilization analytics
+├── shop/static/shop/css/cartiq.css       # Centralized design system tokens, WCAG AA, reduced motion
+└── shop/static/shop/img/                 # 8 custom standalone vector SVG schematics (zero external CDNs)
+```
+
+### The Recommendation Scoring Formula
+Every candidate accessory that survives the 5 hard eligibility gates is scored using:
+
+$$\text{Score } S = 0.40 \cdot C + 0.25 \cdot P + 0.20 \cdot B + 0.15 \cdot R$$
+
+Where:
+- $C = 100.0$: Compatibility anchor verified by explicit database record or physical specification match.
+- $P \in [0, 100]$: Curated business priority assigned to the hardware relationship.
+- $B = 100 \cdot \frac{B_{\text{remaining}} - \text{Price}}{B_{\text{remaining}}}$: Budget headroom factor (rewards preserving margin).
+- $R = 20 \cdot \text{Rating}$: Normalized customer satisfaction score.
+- **Tie-Breaking**: Guaranteed deterministic order via secondary sort key: $\text{Price ASC}$, then $\text{SKU ASC}$.
+
+### Combinatorial Setup Studio (Constraint Satisfaction Problem)
+The Decision Studio synthesizes complete setups across 5 hardware categories ($\mathcal{C} = \{\text{Laptop}, \text{Mouse}, \text{Hub}, \text{Bag}, \text{Storage}\}$):
+- **Branch-and-Bound Pruning**:
+  $$\text{Cost}_{\text{current}} + \sum_{c \in \text{Unvisited Essentials}} \min_{p \in D_c}(\text{price}(p)) > B_{\max} \implies \text{Prune branch}$$
+- **Pareto Multi-Objective Strategies**:
+  - `max_savings`: Minimizes total expenditure ($\max(B_{\max} - \text{Cost})$).
+  - `max_suitability`: Maximizes cumulative hardware performance utility points.
+  - `balanced_value`: Pareto scalarization ($0.60 \cdot \text{Utility}_{\text{norm}} + 0.40 \cdot \text{Savings}_{\text{norm}}$).
+- **Search Status Differentiation**: Clearly reports `STATUS_EXACT_OPTIMAL`, `STATUS_TRUNCATED_FEASIBLE`, `STATUS_TRUNCATED_INFEASIBLE`, `STATUS_PROVEN_INFEASIBLE`, or `STATUS_GREEDY_FAILURE`.
+
+### Monetary Design: Strict Integer Paise Arithmetic
+- To prevent binary floating-point rounding errors (e.g. `0.1 + 0.2 = 0.30000000000000004`), **monetary values are NEVER handled as `float`**.
+- Database: Persisted as exact fixed-point `DecimalField` (`max_digits=10`, `decimal_places=2`).
+- Python Algorithms & JSON APIs: Handled strictly as integer paise ($1 \text{ INR} = 100 \text{ paise}$).
+- UI Presentation: Formatted as Indian Rupees (`₹ 54,200.00`).
+
+---
+
+## 3. Technology Stack
+
+| Layer | Technology | Rationale |
+|---|---|---|
+| **Language** | Python 3.11 / 3.12 | Pure standard library for algorithms; robust scientific ecosystem. |
+| **Backend Framework** | Django 5.2 LTS | Industry-standard MVT architecture, built-in ORM, secure authentication. |
+| **Data Engine** | SQLite via Django ORM | Lightweight, zero-config relational database; strict ACID transactions. |
+| **Scientific Computing** | Pandas 3.1 & NumPy 2.4 | Vectorized scoring, fast boolean filtering, and tabular manipulations. |
+| **Presentation** | Django Templates & HTML5 | Server-rendered semantic markup, high accessibility, fast initial load. |
+| **Styling & Design System** | Bootstrap 5.3 & Custom CSS | Custom properties (`:root`), WCAG AA contrast, `:focus-visible`, reduced motion. |
+| **Client Scripting** | Vanilla JavaScript (ES6+) | Native Fetch API for asynchronous cart mutations; zero bulky JS frameworks. |
+| **Vector Schematics** | Custom SVG Assets | Infinite resolution scaling, zero broken CDN images, sub-millisecond local rendering. |
+
+---
+
+## 4. Installation & Quickstart
+
+### Prerequisites
+- Python 3.11 or 3.12 installed on your system.
+- Git installed on your system.
+
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/PhantomCipher13/CartIQ.git
+cd CartIQ
+```
+
+### Step 2: Set Up Virtual Environment
+```bash
+# On Windows PowerShell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+# On macOS / Linux
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Step 3: Install Pinned Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Step 4: Run Database Migrations
+```bash
+python manage.py migrate
+```
+
+### Step 5: Seed Synthetic Demo Data
+CartIQ includes an idempotent demo database seeder that populates categories, products, compatibility matrices, and recommendation rules:
+```bash
+python manage.py seed_demo
+```
+*Note: Catalogue data is synthetic and curated for academic demonstration.*
+
+### Step 6: Create an Administrative or Demo User
+You can create an admin superuser:
+```bash
+python manage.py createsuperuser
+```
+Or simply register a customer account at `http://127.0.0.1:8000/register/`.
+
+### Step 7: Launch the Development Server
+```bash
+python manage.py runserver
+```
+Navigate to **`http://127.0.0.1:8000/`** in your browser.
+
+---
+
+## 5. Verification & Automated Test Suite
+
+CartIQ maintains a 100% automated test pass rate across unit, integration, algorithmic, and benchmark suites:
+
+### 1. Django Integration Test Suite (60 tests)
+Verifies models, views, authentication, cart mutations, compatibility rules, Pandas scoring, greedy optimizer, atomic checkout, and analytics:
+```bash
+python manage.py test shop.tests
+```
+*Expected Output: `Ran 60 tests in ~38s ... OK`*
+
+### 2. Standalone Algorithmic Unit Tests (22 tests)
+Pure Python test suite verifying integer paise arithmetic, default-deny filtering, and deterministic tie-breaking:
+```bash
+python exercises/phase00_filter.py
+```
+*Expected Output: `Ran 22 tests in 0.001s ... OK`*
+
+### 3. Advanced Optimization Benchmark Suite (5 scenarios)
+Executes realistic multi-item setup scenarios comparing Bounded Backtracking against Greedy heuristics:
+```bash
+python manage.py run_benchmark
+```
+*Highlights:*
+- Proves Bounded Backtracking achieves **80% feasibility** vs **60% for Greedy baseline**.
+- Replicates **Scenario 2 Counterexample** demonstrating exact greedy knapsack failure on tight budget constraints.
+
+### 4. Django System Checks
+```bash
+python manage.py check
+```
+*Expected Output: `System check identified no issues (0 silenced).`*
+
+---
+
+## 6. Project Structure
+
+```
+CartIQ/
+├── cartiq/                         # Project Configuration Root
+│   ├── settings.py                 # Django settings (MTV, DB, Auth, Context Processors)
+│   ├── urls.py                     # Root URL routing
+│   └── wsgi.py                     # WSGI server entrypoint
+├── shop/                           # Main Application
+│   ├── models.py                   # 8 Relational ORM models with paise properties
+│   ├── views.py                    # View controllers (HTML pages + JSON Fetch endpoints)
+│   ├── urls.py                     # Shop URL routing (/cart/*, /setup/*, /orders/*)
+│   ├── forms.py                    # User registration form
+│   ├── admin.py                    # Django admin model registrations
+│   ├── context_processors.py       # Global cart badge count processor
+│   ├── services/                   # Business Logic & Algorithms
+│   │   ├── compatibility.py        # Default-deny hardware compatibility rules
+│   │   ├── recommendation.py       # Pandas vectorized scoring & bundle generation
+│   │   ├── optimization.py         # Greedy cart optimizer & atomic acceptance
+│   │   ├── advanced_optimization.py# CSP Bounded Backtracking setup builder
+│   │   ├── benchmarks.py           # 5 scenario benchmark suite & metrics tracker
+│   │   └── analytics.py            # Cart metrics, utilization pct, paise formatting
+│   ├── static/shop/                # Static UI Assets
+│   │   ├── css/cartiq.css          # Design system tokens, WCAG AA, focus-visible
+│   │   ├── js/cart.js              # Vanilla JS Fetch API client & budget gauge
+│   │   └── img/*.svg               # 8 vector SVG hardware schematics
+│   ├── templates/shop/             # 11 Semantic Django HTML5 Templates
+│   │   ├── base.html               # Sticky navbar, cart badge, accessible footer
+│   │   ├── home.html               # Hero banner, 4 pillars, Setup Synthesizer
+│   │   ├── product_list.html       # Catalogue, search, category pills, role filter
+│   │   ├── product_detail.html     # Specs table, stock pill, compatible accessories
+│   │   ├── cart.html               # Multi-stage budget progress bar, locks, optimizer modal
+│   │   ├── goal_builder.html       # Decision Studio setup builder with search telemetry
+│   │   ├── analytics.html          # Realized vs Potential savings KPI cards
+│   │   ├── checkout.html           # 2-column review, CAS notice, idempotency key
+│   │   ├── checkout_success.html   # Post-checkout receipt confirmation
+│   │   ├── order_detail.html       # Printable invoice with frozen snapshot data
+│   │   ├── order_list.html         # Historical customer orders table
+│   │   ├── login.html              # Clean centered auth card
+│   │   └── register.html           # User registration card
+│   └── tests/                      # Automated Test Suite (60 test cases)
+├── exercises/
+│   └── phase00_filter.py           # Algorithmic primitives & standalone test suite
+├── docs/                           # Technical & Academic Documentation
+│   ├── ARCHITECTURE.md             # System architecture & monetary rules
+│   ├── DESIGN_SYSTEM.md            # Master UI design tokens & accessibility specification
+│   ├── ADVANCED_OPTIMIZATION.md    # CSP & Bounded Backtracking mathematical specification
+│   ├── LEARNING.md                 # Student learning notes & phase-by-phase exercises
+│   └── VIVA.md                     # Comprehensive 45-question viva question bank & answers
+├── requirements.txt                # Pinned dependencies
+├── manage.py                       # Django CLI management script
+└── README.md                       # Master project overview
+```
+
+---
+
+## 7. Evaluator Demo Walkthrough (5-Minute Tour)
+
+1. **Intelligent Homepage (`/`)**: Explore the design system, value pillars, and vector SVG hardware schematics.
+2. **Product Catalogue (`/products/`)**: Test full-text search, category pills, hardware role filters, and inspect the NovaBook Pro 15.6 specs table with compatible accessories.
+3. **Smart Cart & Explainable Optimization (`/cart/`)**:
+   - Add a laptop, mouse, and bag to cart.
+   - Set budget to **₹54,000** (notice the gauge turns **Danger Red**, disabling checkout).
+   - Lock the laptop and mouse.
+   - Run the **CartIQ Optimizer**: examine the side-by-side Before/After substitution proposal and accept it to bring the cart within budget atomically.
+4. **Decision Studio Setup Builder (`/setup/builder/`)**:
+   - Synthesize a **Coding Setup** under a **₹60,000** budget using **Bounded Backtracking**.
+   - Inspect live telemetry: nodes explored, compute duration in ms, and search status (`STATUS_EXACT_OPTIMAL`).
+   - Click "Replace Cart with this Setup".
+5. **Atomic Checkout & Spend Analytics (`/checkout/` → `/analytics/`)**:
+   - Confirm order with idempotency protection and Compare-and-Swap inventory locking.
+   - View historical receipts with frozen pricing snapshots.
+   - Visit the **Analytics Dashboard** to inspect cumulative Realized Savings vs Potential Savings.
+
+---
+
+## 8. Academic Integrity & Non-Negotiable Standards
+
+CartIQ is designed to be fully defendable in an academic viva session:
+- **No Black-Box APIs**: All recommendations and optimization routines run locally via deterministic Python and Pandas algorithms. Zero third-party proprietary AI APIs (OpenAI, Anthropic, etc.) are used for core logic.
+- **No Float Money**: Absolute adherence to integer paise and `DecimalField` ensures zero accounting drift.
+- **Honest Algorithmic Reporting**: The system distinguishes between mathematically guaranteed global optima (`STATUS_EXACT_OPTIMAL`), truncated bounded searches (`STATUS_TRUNCATED_FEASIBLE`), and greedy failure cases (`STATUS_GREEDY_FAILURE`). It never falsely claims greedy choices are globally optimal.
+
+---
+
+## 9. License & Authorship
+
+Developed by **PhantomCipher13** for second-year B.Tech computer science portfolio evaluation.  
+Licensed under the MIT License for educational and academic assessment purposes.
