@@ -246,3 +246,29 @@ The bundle generator evaluates cumulative cost at each addition step.
 
 ## Phase 08 — Testing and Release
 *(to be filled after Phase 08)*
+
+
+---
+
+## Phase 10 — Advanced Optimization & Combinatorial Research
+
+### Constraint Satisfaction Problems (CSP)
+Setup synthesis is modeled as a Constraint Satisfaction Problem:
+- **Variables**: Category slots $\mathcal{C} = \{\text{Laptop}, \text{Mouse}, \text{Hub}, \text{Bag}, \text{Storage}\}$
+- **Domains**: In-stock active products in each category $D_i$
+- **Constraints**:
+  1. $C(X) = \sum p.\text{price} \le B_{\max}$
+  2. $\text{check\_compatibility}(p_{\text{primary}}, a) = \text{True} \quad \forall a \in X$
+  3. $|X \cap c| = 1 \quad \forall c \in \mathcal{E}$ (Essential category coverage)
+
+### Combinatorial Complexity & Search Space
+The unpruned search space is exponential:
+$$|\Omega| = \prod_{i=1}^m (|D_i| + 1)$$
+Branch-and-bound pruning eliminates non-promising subtrees early:
+$$\text{Cost}_{\text{current}} + \sum_{j \in \text{Unvisited Essentials}} \min(\text{price}(D_j)) > B_{\max} \implies \text{Prune branch}$$
+
+### Pareto Optimization & Scalarization
+Rather than collapsing everything into a single arbitrary score, multi-objective optimization examines Pareto optimality: a combination $X$ dominates $Y$ if it is strictly better in one objective without being worse in another.
+CartIQ uses scalarization:
+$$\text{Objective} = 0.60 \times \text{Utility}_{\text{norm}} + 0.40 \times \text{Savings}_{\text{norm}}$$
+Allowing shoppers to navigate the trade-off between premium quality and preserving budget margin.

@@ -14,9 +14,35 @@ Start target: 26 Nov 2026. Approximate academic deadline: late Jan 2027; confirm
 | 07 UI and accessibility | Dec 31–Jan 5 | Not started | — | — |
 | 08 Testing and academic release | Jan 6–12 | Not started | — | — |
 | 09 Learning, demo and viva | Jan 13–20 | Not started | — | — |
-| 10 Optional innovation extensions | after V1 gate; after submission if time tight | Not started | — | — |
+| 10 Optional innovation extensions | after V1 gate; after submission if time tight | **Complete (Optimization Foundation)** | Benchmark framework, 41/41 Django tests pass · Tag `v1.0-academic` | Verified |
 
 Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 days/week is suggested. Prioritize understanding; if a phase slips, reduce optional scope instead of skipping tests.
+
+---
+
+## Session handoff — Advanced Optimization Foundation (V2 Lab)
+
+Date: 2026-11-30 / Branch: master / Tag: v1.0-academic
+
+Completed features:
+1. **Academic Checkpoint Tagged**: `v1.0-academic` preserves the pure academic baseline.
+2. **Goal-Based Setup Optimization (`shop/services/advanced_optimization.py`)**:
+   - 4 Goal Profiles: Coding, Gaming, Home Office, Photography.
+   - 3 Mathematical Strategies: Max Savings (Cost Minimization), Balanced Value (Pareto 60/40), Max Suitability (Performance Utility).
+   - Bounded Branch-and-Bound Backtracking with cost and compatibility pruning (10k node threshold).
+   - Greedy baseline solver for comparative performance analysis.
+   - Comprehensive explainability justifications and trade-off summaries.
+3. **Reproducible Benchmark Suite (`shop/services/benchmarks.py` & `manage.py run_benchmark`)**:
+   - 5 Realistic Scenarios executed across both algorithms.
+   - Backtracking achieved 80% feasibility vs 60% for Greedy baseline.
+   - Proven counterexample: Scenario 2 demonstrated Greedy failing due to myopic subset-sum choice, while Backtracking succeeded with a feasible combination.
+4. **Interactive Goal Builder UI (`/setup/builder/`)**:
+   - Web interface allowing interactive goal, budget, strategy, and algorithm experimentation.
+   - Displays real-time state space exploration count and time in milliseconds.
+   - One-click setup transfer to cart.
+5. **Comprehensive Automated Tests (`shop/tests/test_advanced_optimization.py`)**:
+   - 8 new unit tests covering goals, strategies, constraints, bounding, and benchmark execution.
+   - Total Django tests: **41 / 41 passing**. Total workspace tests: **63 passing**.
 
 ---
 

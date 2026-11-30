@@ -45,6 +45,10 @@ urlpatterns = [
     path('cart/optimize/accept/', views.cart_optimize_accept, name='cart_optimize_accept'),
     path('cart/bundle/add/', views.cart_add_bundle, name='cart_add_bundle'),
 
+    # V2 Innovation Extension: Goal-based Setup Builder
+    path('setup/builder/', views.goal_builder_view, name='goal_builder'),
+    path('setup/builder/optimize/', views.goal_builder_optimize_api, name='goal_builder_optimize_api'),
+
     # Orders (Phase 06 adds checkout)
     path('orders/', views.order_list, name='order_list'),
 

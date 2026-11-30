@@ -1,0 +1,283 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Goal-Based Setup Optimizer (V2 Lab) — CartIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header Banner -->
+  <div class="p-4 mb-4 bg-dark text-white rounded shadow-sm d-flex flex-wrap justify-content-between align-items-center">
+    <div>
+      <span class="badge bg-warning text-dark mb-2 fw-semibold">V2 Innovation Lab • Applied Optimization</span>
+      <h1 class="h3 fw-bold mb-1">Goal-Based Shopping Setup Builder</h1>
+      <p class="text-white-50 mb-0 small">
+        Multi-objective combinatorial search satisfying essential category constraints, compatibility, and budget ceilings.
+      </p>
+    </div>
+    <div class="text-end">
+      <span class="badge bg-secondary border">Branch-and-Bound Backtracking vs. Greedy Baseline</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Controls Column -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white fw-bold">
+          <i class="bi bi-sliders me-2"></i>Setup Requirements
+        </div>
+        <div class="card-body">
+
+          <!-- Goal Selection -->
+          <div class="mb-3">
+            <label for="goal-select" class="form-label fw-semibold small">1. Shopping Goal</label>
+            <select id="goal-select" class="form-select form-select-sm" onchange="updateGoalDescription()">
+              {% for key, prof in profiles.items %}
+                <option value="{{ key }}" data-desc="{{ prof.description }}" data-ess="{{ prof.essential_categories|join:', ' }}" data-pref="{{ prof.preferred_categories|join:', ' }}">
+                  {{ prof.name }}
+                </option>
+              {% endfor %}
+            </select>
+            <div id="goal-desc-text" class="small text-muted mt-1 p-2 bg-light rounded border">
+              Optimized for high-productivity coding, dual-display workflows, and reliable peripherals.
+            </div>
+          </div>
+
+          <!-- Budget Input -->
+          <div class="mb-3">
+            <label for="builder-budget-input" class="form-label fw-semibold small">2. Budget Ceiling (₹)</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">₹</span>
+              <input type="number" id="builder-budget-input" class="form-control" value="65000" min="1000" step="1000">
+            </div>
+            <div class="form-text small">e.g. ₹55,000 for tight budget; ₹80,000 for generous.</div>
+          </div>
+
+          <!-- Optimization Strategy -->
+          <div class="mb-3">
+            <label for="strategy-select" class="form-label fw-semibold small">3. Optimization Strategy</label>
+            <select id="strategy-select" class="form-select form-select-sm">
+              {% for s in strategies %}
+                <option value="{{ s.key }}">{{ s.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Search Algorithm -->
+          <div class="mb-4">
+            <label for="algorithm-select" class="form-label fw-semibold small">4. Search Algorithm</label>
+            <select id="algorithm-select" class="form-select form-select-sm">
+              {% for a in algorithms %}
+                <option value="{{ a.key }}">{{ a.label }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-text small">Compare Backtracking against the fast Greedy heuristic.</div>
+          </div>
+
+          <button type="button" class="btn btn-warning w-100 fw-bold shadow-sm" onclick="runSetupOptimizer()">
+            <i class="bi bi-cpu me-1"></i>Synthesize Optimal Setup
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Column -->
+    <div class="col-lg-8">
+
+      <!-- Loading State -->
+      <div id="builder-loading" class="card shadow-sm border-0 p-5 text-center d-none">
+        <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
+        <h5 class="fw-bold mb-1">Synthesizing Combinations...</h5>
+        <p class="text-muted small mb-0">Exploring category combinations, checking mutual hardware compatibility, and bounding search...</p>
+      </div>
+
+      <!-- Initial Prompt -->
+      <div id="builder-initial" class="card shadow-sm border-0 p-5 text-center bg-white">
+        <i class="bi bi-lightbulb fs-1 text-warning mb-3"></i>
+        <h4 class="fw-bold">Ready to Optimize Your Setup</h4>
+        <p class="text-muted small max-w-500 mx-auto">
+          Select your goal profile (Coding, Gaming, Office, Photography), choose an optimization strategy (Max Savings, Balanced, Max Suitability), and click <strong>Synthesize Optimal Setup</strong>.
+        </p>
+      </div>
+
+      <!-- Infeasible State -->
+      <div id="builder-infeasible" class="card shadow-sm border-danger p-4 text-center d-none bg-white">
+        <i class="bi bi-exclamation-triangle-fill fs-1 text-danger mb-2"></i>
+        <h5 class="fw-bold text-danger">Constraint Infeasibility Detected</h5>
+        <p class="text-muted small mb-0" id="infeasible-reason"></p>
+      </div>
+
+      <!-- Solution Output -->
+      <div id="builder-solution" class="card shadow-sm border-0 d-none bg-white">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div>
+            <h5 class="mb-0 fw-bold" id="solution-goal-title">Synthesized Setup</h5>
+            <span class="small text-white-50" id="solution-algorithm-badge">Bounded Backtracking</span>
+          </div>
+          <span class="badge bg-success fs-6" id="solution-cost-badge">₹0</span>
+        </div>
+
+        <div class="card-body p-4">
+
+          <!-- Metrics Row -->
+          <div class="row g-3 text-center mb-4 p-3 bg-light rounded border">
+            <div class="col-3">
+              <span class="text-muted small">Total Cost</span>
+              <div class="fw-bold fs-5 text-primary">₹<span id="sol-cost">0</span></div>
+            </div>
+            <div class="col-3">
+              <span class="text-muted small">Budget Savings</span>
+              <div class="fw-bold fs-5 text-success">₹<span id="sol-savings">0</span></div>
+            </div>
+            <div class="col-3">
+              <span class="text-muted small">Nodes Explored</span>
+              <div class="fw-bold fs-5 text-dark"><span id="sol-nodes">0</span></div>
+            </div>
+            <div class="col-3">
+              <span class="text-muted small">Compute Time</span>
+              <div class="fw-bold fs-5 text-secondary"><span id="sol-time">0</span> ms</div>
+            </div>
+          </div>
+
+          <!-- Explanation Box -->
+          <div class="alert alert-info py-2 small mb-4" id="sol-explanation"></div>
+
+          <!-- Product Table -->
+          <h6 class="fw-bold mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Selected Equipment</h6>
+          <div class="table-responsive mb-4">
+            <table class="table table-hover table-bordered align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Category</th>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Rating</th>
+                  <th class="text-end">Price</th>
+                </tr>
+              </thead>
+              <tbody id="solution-items-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Add All to Cart Button -->
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-success fw-bold" id="btn-add-setup-to-cart" onclick="addSetupToCart()">
+              <i class="bi bi-cart-plus me-1"></i>Add Synthesized Setup to Cart
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateGoalDescription() {
+  const sel = document.getElementById('goal-select');
+  const opt = sel.options[sel.selectedIndex];
+  const desc = opt.dataset.desc;
+  const ess = opt.dataset.ess;
+  const pref = opt.dataset.pref;
+  document.getElementById('goal-desc-text').innerHTML = `
+    <strong>Description:</strong> ${desc}<br>
+    <strong>Essential:</strong> <span class="badge bg-primary text-white">${ess}</span><br>
+    <strong>Preferred:</strong> <span class="badge bg-secondary text-white">${pref}</span>
+  `;
+}
+
+async function runSetupOptimizer() {
+  const goal = document.getElementById('goal-select').value;
+  const budgetInr = document.getElementById('builder-budget-input').value;
+  const strategy = document.getElementById('strategy-select').value;
+  const algorithm = document.getElementById('algorithm-select').value;
+
+  const loading = document.getElementById('builder-loading');
+  const initial = document.getElementById('builder-initial');
+  const infeasible = document.getElementById('builder-infeasible');
+  const solution = document.getElementById('builder-solution');
+
+  initial.classList.add('d-none');
+  infeasible.classList.add('d-none');
+  solution.classList.add('d-none');
+  loading.classList.remove('d-none');
+
+  try {
+    const data = await postJSON('/setup/builder/optimize/', {
+      goal: goal,
+      budget_inr: parseInt(budgetInr, 10),
+      strategy: strategy,
+      algorithm: algorithm,
+    });
+
+    loading.classList.add('d-none');
+
+    if (!data.feasible) {
+      document.getElementById('infeasible-reason').textContent = data.reason || 'Could not satisfy all essential category constraints within this budget.';
+      infeasible.classList.remove('d-none');
+      return;
+    }
+
+    // Render Solution
+    document.getElementById('solution-goal-title').textContent = `${data.goal} (${data.strategy.replace('_', ' ').toUpperCase()})`;
+    document.getElementById('solution-algorithm-badge').textContent = `${data.algorithm.toUpperCase()} • Explored ${data.nodes_explored} states in ${data.execution_time_ms} ms`;
+    document.getElementById('solution-cost-badge').textContent = `Total: ₹${formatInr(data.total_cost_inr)}`;
+
+    document.getElementById('sol-cost').textContent = formatInr(data.total_cost_inr);
+    document.getElementById('sol-savings').textContent = formatInr(data.savings_inr);
+    document.getElementById('sol-nodes').textContent = data.nodes_explored;
+    document.getElementById('sol-time').textContent = data.execution_time_ms;
+
+    document.getElementById('sol-explanation').innerHTML = `<strong>Optimization Justification:</strong> ${escapeHtml(data.explanation.summary)}`;
+
+    const tbody = document.getElementById('solution-items-tbody');
+    tbody.innerHTML = '';
+    data.products.forEach(p => {
+      const isPrimary = p.role === 'primary';
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr class="${isPrimary ? 'table-warning' : ''}">
+          <td><span class="badge bg-light text-dark border">${escapeHtml(p.category)}</span></td>
+          <td>
+            <strong>${escapeHtml(p.name)}</strong>
+            ${isPrimary ? '<span class="badge bg-warning text-dark small ms-1">Primary Device</span>' : ''}
+          </td>
+          <td><span class="badge-sku badge bg-secondary">${p.sku}</span></td>
+          <td>⭐ ${p.rating.toFixed(1)}</td>
+          <td class="text-end fw-bold">₹${formatInr(p.price_inr)}</td>
+        </tr>
+      `);
+    });
+
+    // Store products in global memory for one-click add
+    window.currentSetupProducts = data.products.map(p => ({ product_id: p.product_id, quantity: 1 }));
+
+    solution.classList.remove('d-none');
+  } catch (err) {
+    loading.classList.add('d-none');
+    document.getElementById('infeasible-reason').textContent = err.message || 'Server error running optimization.';
+    infeasible.classList.remove('d-none');
+  }
+}
+
+async function addSetupToCart() {
+  if (!window.currentSetupProducts || window.currentSetupProducts.length === 0) return;
+  try {
+    const data = await postJSON('/cart/bundle/add/', { bundle_items: window.currentSetupProducts });
+    showToast('Setup added to cart!');
+    window.location.href = '/cart/';
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', updateGoalDescription);
+</script>
+{% endblock %}

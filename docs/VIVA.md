@@ -236,3 +236,56 @@ Why does H1 rank higher than M2 despite M2 having higher priority?
   * Y is individually affordable (₹4,000 $\le$ ₹5,000).
   * But collectively, X + Y = ₹8,000, which exceeds the budget by ₹3,000!
 - CartIQ's bundle generator deducts each chosen item's price from the remaining pool iteratively, ensuring every proposed bundle is collectively affordable.
+
+
+---
+
+## Phase 10 — Advanced Optimization & Combinatorial Research
+
+### Questions
+
+**Q21.** What is the combinatorial size of the search space when selecting 1 product from each of 5 categories containing 6 candidates each? Why is exhaustive search without pruning impractical for large catalogues?
+
+**Q22.** Describe the mathematical pruning condition used in CartIQ's Branch-and-Bound Backtracking search to eliminate subtrees without visiting them.
+
+**Q23.** How did your benchmark framework prove that a greedy algorithm can fail to find a feasible combination even when a feasible solution exists? Walk through the specific numbers from Scenario 2.
+
+**Q24.** Explain the difference between single-objective optimization and multi-objective Pareto optimization in CartIQ's "Balanced Value" strategy.
+
+**Q25.** An industry evaluator asks: *"Why did you use classical constraint satisfaction and branch-and-bound search rather than training a machine learning model?"* How do you justify this decision?
+
+---
+
+### Answers
+
+**A21.**
+- Space size: $(6 + 1)^5 = 7^5 = 16,807$ combinations (including the option to skip non-essential categories).
+- For larger catalogues (e.g. 10 categories with 20 items each), the space explodes to $21^{10} \approx 1.66 \times 10^{13}$ combinations. Unpruned brute-force evaluation would take hours or days, making branch-and-bound pruning and candidate filtering essential.
+
+**A22.**
+- The cost bounding condition:
+  $$\text{Current Cost } C_{\text{curr}} + \sum_{j \in \text{Remaining Essentials}} \min_{p \in \mathcal{P}_j}(\text{price}(p)) > B_{\max}$$
+- If the money already spent plus the minimum possible cost to acquire the remaining mandatory essential items exceeds the budget ceiling, the algorithm immediately abandons (prunes) the entire branch, saving hundreds or thousands of redundant state evaluations.
+
+**A23.**
+- In Scenario 2 (Home Office with ₹52,500 budget; Laptop L1 costs ₹50,000):
+  * Remaining budget is ₹2,500 for Mouse and Hub.
+  * Greedy evaluates Mice first and greedily selects M3 (₹2,200) for its local utility.
+  * Remaining budget drops to ₹300.
+  * Essential Hub H1 costs ₹1,500 > ₹300, so Greedy fails to fulfill Hubs and declares the problem INFEASIBLE.
+  * Backtracking prunes M3 because ₹50,000 + ₹2,200 + min(Hub) = ₹53,700 > ₹52,500.
+  * It tests M1 (₹800). Remaining budget = ₹1,700.
+  * H1 (₹1,500) fits (₹1,500 $\le$ ₹1,700).
+  * Total = ₹52,300 $\le$ ₹52,500. Backtracking successfully finds the feasible setup!
+
+**A24.**
+- In single-objective optimization (e.g. Max Savings), we optimize one scalar ($C(X)$).
+- In multi-objective Pareto optimization, goals conflict: higher quality equipment costs more money. A solution is Pareto-optimal if no other setup can improve quality without increasing cost.
+- "Balanced Value" scalarizes this trade-off using a weighted convex combination:
+  $$\text{Score} = 0.60 \times \text{Utility}_{\text{norm}} + 0.40 \times \text{Savings}_{\text{norm}}$$
+  guaranteeing that neither cost nor quality completely dominates the solution.
+
+**A25.**
+- 1. **Hard Constraint Guarantees**: A machine learning model (e.g. neural network or matrix factorization) outputs probabilistic predictions; it cannot mathematically guarantee that total cost will never exceed the budget ceiling by ₹1 or that a chosen accessory is physically pin-compatible.
+- 2. **Cold-Start & Zero-Data**: Combinatorial optimization solves the problem using product specifications and curated compatibility directly, without needing thousands of user interaction logs.
+- 3. **Explainability**: Every decision can be defended to an evaluator with mathematical proofs, constraint checks, and trade-off metrics.

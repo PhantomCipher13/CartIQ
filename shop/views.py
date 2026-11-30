@@ -39,6 +39,15 @@ from .forms import RegistrationForm
 from .models import Cart, CartItem, Category, Order, Product
 from .services.analytics import compute_cart_analytics
 from .services.recommendation import get_recommendations
+from .services.advanced_optimization import (
+    optimize_goal_setup,
+    GOAL_PROFILES,
+    STRATEGY_MAX_SAVINGS,
+    STRATEGY_BALANCED_VALUE,
+    STRATEGY_MAX_SUITABILITY,
+    SEARCH_ALGO_BACKTRACKING,
+    SEARCH_ALGO_GREEDY,
+)
 from .services.optimization import (
     preview_optimization,
     accept_optimization_proposal,
@@ -553,3 +562,63 @@ def order_list(request):
     """List the authenticated user's orders."""
     orders = Order.objects.filter(user=request.user).prefetch_related('items')
     return render(request, 'shop/order_list.html', {'orders': orders})
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# V2 Innovation Extension: Goal-based Setup Builder Views
+# ─────────────────────────────────────────────────────────────────────────────
+
+def goal_builder_view(request):
+    """
+    Renders the interactive Goal-based Setup Optimizer page (V2 Lab).
+    """
+    return render(request, 'shop/goal_builder.html', {
+        'profiles': GOAL_PROFILES,
+        'strategies': [
+            {'key': STRATEGY_BALANCED_VALUE, 'label': 'Balanced Value (Pareto Trade-off)'},
+            {'key': STRATEGY_MAX_SAVINGS, 'label': 'Maximum Savings (Cost Minimization)'},
+            {'key': STRATEGY_MAX_SUITABILITY, 'label': 'Maximum Suitability (Performance Priority)'},
+        ],
+        'algorithms': [
+            {'key': SEARCH_ALGO_BACKTRACKING, 'label': 'Bounded Backtracking (Branch & Bound)'},
+            {'key': SEARCH_ALGO_GREEDY, 'label': 'Greedy Baseline (Fast Heuristic)'},
+        ]
+    })
+
+
+@require_POST
+def goal_builder_optimize_api(request):
+    """
+    POST /setup/builder/optimize/
+    Request JSON: {
+        "goal": "coding" | "gaming" | "home_office" | "photography",
+        "budget_inr": int,
+        "strategy": "balanced_value" | "max_savings" | "max_suitability",
+        "algorithm": "backtracking" | "greedy"
+    }
+    Returns structured optimization solution with trade-off explanations.
+    """
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+
+    goal = data.get('goal', 'coding')
+    budget_inr = data.get('budget_inr', 65000)
+    strategy = data.get('strategy', STRATEGY_BALANCED_VALUE)
+    algorithm = data.get('algorithm', SEARCH_ALGO_BACKTRACKING)
+
+    try:
+        budget_paise = int(budget_inr) * 100
+    except (ValueError, TypeError):
+        return JsonResponse({'status': 'error', 'message': 'Invalid budget amount.'}, status=400)
+
+    if budget_paise < 10000:
+        return JsonResponse({'status': 'error', 'message': 'Budget must be at least ₹100.'}, status=400)
+
+    result = optimize_goal_setup(
+        goal_key=goal,
+        budget_paise=budget_paise,
+        strategy=strategy,
+        search_algorithm=algorithm,
+    )
+    return JsonResponse(result)
