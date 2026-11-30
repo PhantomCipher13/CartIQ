@@ -272,3 +272,12 @@ Rather than collapsing everything into a single arbitrary score, multi-objective
 CartIQ uses scalarization:
 $$\text{Objective} = 0.60 \times \text{Utility}_{\text{norm}} + 0.40 \times \text{Savings}_{\text{norm}}$$
 Allowing shoppers to navigate the trade-off between premium quality and preserving budget margin.
+
+### Phase 10 Student Exercises
+
+1. **Exercise 10.1 (Pruning Verification)**:
+   In `shop/services/advanced_optimization.py`, add a counter for `pruned_branches_count`. Run Scenario 1 with and without the bounding condition in `_solve_backtracking`. Document the percentage reduction in visited nodes achieved by the cost bounding heuristic.
+2. **Exercise 10.2 (Custom Setup Profile)**:
+   Add a 5th goal profile `GOAL_DATA_SCIENCE` to `GOAL_PROFILES` requiring a laptop with at least 16GB RAM, an external storage drive of at least 1TB, and a wireless mouse. Verify using the test suite that the optimizer correctly filters laptops and storage options based on specifications.
+3. **Exercise 10.3 (Pareto Weight Exploration)**:
+   Modify the weights in `STRATEGY_BALANCED_VALUE` to 80% utility and 20% savings. Run the benchmark suite and analyze how the chosen setups in Scenarios 1 and 4 shift toward higher-tier accessories at the expense of budget headroom.
