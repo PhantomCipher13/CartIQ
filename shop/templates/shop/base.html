@@ -30,35 +30,41 @@
 <!-- Skip Link for Accessibility -->
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<!-- ===== PREMIUM NAVBAR ===== -->
-<nav class="navbar navbar-expand-lg navbar-cartiq sticky-top" aria-label="Main application navigation">
+<!-- ===== CINEMATIC FROSTED-GLASS NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg navbar-cartiq sticky-top" data-bs-theme="dark" aria-label="Main application navigation">
   <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2 me-4" href="{% url 'home' %}">
-      <img src="{% static 'shop/img/cartiq-logo.svg' %}" alt="CartIQ Logo" class="cartiq-logo-img">
+    <a class="navbar-brand cartiq-brand-lockup me-4" href="{% url 'home' %}" aria-label="CartIQ Home">
+      <div class="cartiq-brand-symbol" aria-hidden="true">
+        <i class="bi bi-cpu-fill" style="font-size: 14px;"></i>
+      </div>
+      <span class="cartiq-brand-wordmark">CartIQ</span>
+      <span class="cartiq-brand-tagline d-none d-xl-inline">Everything you need. Nothing you don't.</span>
     </a>
 
-    <button class="navbar-toggler border-0 shadow-none" type="button"
+    <button class="navbar-toggler" type="button"
             data-bs-toggle="collapse" data-bs-target="#mainNav"
             aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-      <i class="bi bi-list fs-2 text-dark"></i>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3 5H17M3 10H17M3 15H17" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      </svg>
     </button>
 
     <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
         <li class="nav-item">
           <a class="nav-link-cartiq {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
-            <i class="bi bi-house-door me-1" aria-hidden="true"></i>Home
+            Home
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link-cartiq {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'product_list' %}">
-            <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>Catalogue
+            Catalogue
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link-cartiq {% if request.resolver_match.url_name == 'goal_builder' %}active{% endif %}" href="{% url 'goal_builder' %}">
-            <i class="bi bi-cpu me-1 text-primary" aria-hidden="true"></i>Setup Studio
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle small ms-1">Decision AI</span>
+            Setup Studio
+            <span class="nav-tag-micro ms-1">Decision AI</span>
           </a>
         </li>
       </ul>
@@ -67,7 +73,7 @@
         {% if user.is_authenticated %}
           <li class="nav-item">
             <a class="nav-link-cartiq {% if request.resolver_match.url_name == 'analytics_dashboard' %}active{% endif %}" href="{% url 'analytics_dashboard' %}">
-              <i class="bi bi-graph-up-arrow me-1 text-success" aria-hidden="true"></i>Analytics
+              <i class="bi bi-graph-up me-1 text-success" aria-hidden="true"></i>Analytics
             </a>
           </li>
           <li class="nav-item">
@@ -77,7 +83,8 @@
           </li>
           <li class="nav-item">
             <a class="cart-pill-badge text-decoration-none {% if request.resolver_match.url_name == 'cart' %}active{% endif %}" href="{% url 'cart' %}" aria-label="Shopping Cart">
-              <i class="bi bi-bag-check" aria-hidden="true"></i>Cart
+              <i class="bi bi-bag" aria-hidden="true"></i>
+              <span>Cart</span>
               <span id="cart-badge"
                     class="cart-count-bubble {% if cart_item_count == 0 %}d-none{% endif %}"
                     aria-label="{{ cart_item_count }} items in cart">
@@ -87,16 +94,16 @@
           </li>
           <li class="nav-item ms-lg-2">
             <div class="dropdown">
-              <button class="btn btn-cartiq-secondary btn-sm dropdown-toggle py-1 px-3 d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bi bi-person-circle text-primary"></i>
+              <button class="btn btn-cartiq-secondary btn-sm dropdown-toggle py-1.5 px-3 d-flex align-items-center gap-2 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); color: #fff;">
+                <i class="bi bi-person text-info"></i>
                 <span>{{ user.username }}</span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-2">
-                <li><h6 class="dropdown-header">Signed in as <strong>{{ user.username }}</strong></h6></li>
-                <li><a class="dropdown-item py-2" href="{% url 'cart' %}"><i class="bi bi-cart me-2"></i>My Cart</a></li>
-                <li><a class="dropdown-item py-2" href="{% url 'order_list' %}"><i class="bi bi-receipt me-2"></i>Order Receipts</a></li>
-                <li><a class="dropdown-item py-2" href="{% url 'analytics_dashboard' %}"><i class="bi bi-graph-up me-2"></i>Spend Intelligence</a></li>
-                <li><hr class="dropdown-divider"></li>
+              <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-2 mt-2" style="background: #161920; border: 1px solid rgba(255,255,255,0.1) !important;">
+                <li><h6 class="dropdown-header text-light opacity-75">Signed in as <strong class="text-white">{{ user.username }}</strong></h6></li>
+                <li><a class="dropdown-item py-2 text-light" href="{% url 'cart' %}"><i class="bi bi-bag me-2"></i>My Cart</a></li>
+                <li><a class="dropdown-item py-2 text-light" href="{% url 'order_list' %}"><i class="bi bi-receipt me-2"></i>Order Receipts</a></li>
+                <li><a class="dropdown-item py-2 text-light" href="{% url 'analytics_dashboard' %}"><i class="bi bi-graph-up me-2"></i>Spend Intelligence</a></li>
+                <li><hr class="dropdown-divider border-secondary opacity-25"></li>
                 <li>
                   <form method="post" action="{% url 'logout' %}" class="d-inline px-2">
                     {% csrf_token %}
@@ -111,12 +118,12 @@
         {% else %}
           <li class="nav-item">
             <a class="nav-link-cartiq" href="{% url 'login' %}">
-              <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+              Sign In
             </a>
           </li>
-          <li class="nav-item ms-lg-1">
-            <a class="btn btn-cartiq-primary btn-sm" href="{% url 'register' %}">
-              <i class="bi bi-sparkles me-1"></i>Get Started
+          <li class="nav-item ms-lg-2">
+            <a class="btn-nav-studio" href="{% url 'goal_builder' %}">
+              Synthesize Setup
             </a>
           </li>
         {% endif %}

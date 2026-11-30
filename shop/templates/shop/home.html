@@ -5,49 +5,78 @@
 
 {% block content %}
 
-<!-- ===== 1. PREMIUM HERO SECTION ===== -->
-<section class="hero-premium" aria-labelledby="hero-heading">
+<!-- ===== 1. EDITORIAL CINEMATIC HERO SECTION ===== -->
+<section class="hero-cinematic-section" aria-labelledby="hero-heading">
   <div class="container position-relative" style="z-index: 2;">
     <div class="row align-items-center g-5">
+      <!-- Left Column: Confident Editorial Storytelling -->
       <div class="col-lg-6">
-        <div class="hero-tagline-badge">
-          <i class="bi bi-cpu-fill text-info"></i>
-          <span>Explainable Commerce Intelligence &bull; V2 Ready</span>
+        <div class="hero-editorial-eyebrow">
+          <span class="live-pulse-dot" aria-hidden="true"></span>
+          <span>01 / Decision Studio &bull; Hardware Intelligence</span>
         </div>
-        <h1 id="hero-heading" class="hero-title">
-          Buy smarter.<br>
-          <span class="hero-title-highlight">Not just more.</span>
+
+        <h1 id="hero-heading" class="hero-editorial-title">
+          Engineered setups.<br>
+          <span class="title-accent">Zero wasted rupees.</span>
         </h1>
-        <p class="hero-lead">
-          Stop guessing accessory compatibility and overpaying. CartIQ uses mathematical constraints,
-          hardware pin validation, and combinatorial optimization to engineer complete, budget-perfect setups.
+
+        <p class="hero-editorial-lead">
+          Stop guessing port compatibility and overpaying for accessories. CartIQ mathematically synthesizes complete, perfectly matched electronics setups bounded by your exact budget ceiling.
         </p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-primary btn-lg d-flex align-items-center gap-2">
-            <i class="bi bi-cpu"></i>
-            <span>Launch Setup Studio</span>
+
+        <div class="hero-actions">
+          <a href="{% url 'goal_builder' %}" class="btn-hero-primary">
+            <span>Synthesize Custom Setup</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </a>
-          <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary btn-lg d-flex align-items-center gap-2">
-            <i class="bi bi-grid-3x3-gap"></i>
+          <a href="{% url 'product_list' %}" class="btn-hero-secondary">
             <span>Explore Catalogue</span>
           </a>
         </div>
 
-        <div class="d-flex align-items-center gap-4 mt-4 pt-3 border-top border-secondary border-opacity-25 text-secondary small">
-          <div class="d-flex align-items-center gap-1">
-            <i class="bi bi-shield-check text-success fs-6"></i>
+        <div class="hero-verification-strip">
+          <div class="hero-verification-item">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
             <span>Default-Deny Compatibility</span>
           </div>
-          <div class="d-flex align-items-center gap-1">
-            <i class="bi bi-sliders text-primary fs-6"></i>
-            <span>Exact Integer-Paise Math</span>
+          <div class="hero-verification-item">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span>0% Float Calculation Error</span>
+          </div>
+          <div class="hero-verification-item">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span>Bounded Backtracking CSP</span>
           </div>
         </div>
       </div>
 
-      <div class="col-lg-6 text-center">
-        <div class="position-relative d-inline-block">
-          <img src="{% static 'shop/img/hero-setup.svg' %}" alt="CartIQ Setup Architecture" class="img-fluid rounded-4 shadow-xl" style="max-height: 420px;">
+      <!-- Right Column: Photorealistic Technology Showcase Frame -->
+      <div class="col-lg-6">
+        <div class="position-relative">
+          <div class="hero-showcase-frame">
+            <img src="{% static 'shop/img/hero-cinematic.jpg' %}"
+                 alt="Cinematic studio setup featuring titanium ultrabook, precision wireless mouse, and multiport aluminum hub"
+                 class="hero-cinematic-img">
+
+            <!-- Floating Top Telemetry Badge -->
+            <div class="hero-floating-chip hero-chip-top" aria-hidden="true">
+              <div class="hero-chip-label">Hardware Interlock</div>
+              <div class="hero-chip-value">
+                <span class="text-success">&bull;</span>
+                <span>SwiftBook Air 13.3 + ProConnect Hub</span>
+              </div>
+            </div>
+
+            <!-- Floating Bottom Telemetry Badge -->
+            <div class="hero-floating-chip hero-chip-bottom" aria-hidden="true">
+              <div class="hero-chip-label">Combinatorial Optimization</div>
+              <div class="hero-chip-value">
+                <span class="text-info">&#8377; 58,600</span>
+                <span class="text-secondary small fw-normal ms-1">(Saved &#8377; 1,400)</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
