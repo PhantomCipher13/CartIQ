@@ -1,217 +1,127 @@
-# CartIQ — Architecture and Design Decisions
+# CartIQ — System Architecture & Technical Specifications
 
-> **Academic scope note:** CartIQ is a second-year B.Tech portfolio project
-> demonstrating Python, Django and full-stack web development.
-> It is a fictional electronics recommender — not a production payment platform.
-> All products, prices and ratings are synthetic demo data.
-
----
-
-## 1. System Overview
-
-CartIQ lets a shopper build a cart, set a budget, and receive two services:
-
-| Service | What it does |
-|---|---|
-| **Recommendation Engine** | Suggests compatible accessories not yet in cart, ranked by a weighted score, within remaining budget |
-| **Cart Optimizer** | When cart total exceeds budget, finds cheaper alternatives for unlocked accessories using a greedy substitution algorithm |
+> **Academic Project**: 2nd-Year B.Tech Combined Python & Full Stack Development Portfolio  
+> **Status**: Phases 00–05 (Academic Core) + Phase 10 (Advanced Optimization Foundation) Complete  
+> **Architecture Style**: Django MTV (Model-Template-View) with Service Layer Isolation, Vanilla JS Fetch API, and Relational SQLite.
 
 ---
 
-## 2. High-Level Data Flow
+## 1. Architectural Philosophy & Layering
+
+CartIQ separates concerns cleanly into distinct tiers:
 
 ```
-Browser (HTML/CSS/Bootstrap 5 + Vanilla JS)
-   │
-   │  GET /products/          → HTML page (catalogue)
-   │  POST /cart/add/         → JSON {product_id, qty}
-   │  GET  /recommendations/  → JSON {accepted, rejected, scores}
-   │  POST /cart/optimize/    → JSON proposal (read-only preview)
-   │  POST /cart/accept/      → JSON {proposal_id}  (accept & apply)
-   │  POST /checkout/         → HTML confirmation
-   │
-   ▼
-Django URL dispatcher
-   │
-   ▼
-Authenticated View (views.py)
-   │  Validates all input server-side
-   │  Scopes every query to request.user
-   │  Never trusts client-supplied prices
-   │
-   ▼
-Service layer  (shop/services/)
-   │  recommendation.py  — pure filtering + Pandas ranking
-   │  optimization.py    — greedy substitution algorithm
-   │  analytics.py       — cart metrics, category spend
-   │
-   ▼
-Django ORM  (models.py)
-   │  Adapters keep raw DB access out of service functions
-   │
-   ▼
-SQLite (db.sqlite3)   — development only; file-based relational DB
-```
-
-**Key rule:** GET requests read state, never mutate it.
-POST requests mutate state and always require a valid CSRF token.
-
----
-
-## 3. Entity-Relationship Overview
-
-```
-User (Django built-in)
-  │  OneToOne
-  ▼
-Cart ──────────────── CartItem ──────── Product ──── Category
-  │  (1 active cart    (qty, locked)    (SKU, price,    (name, slug)
-  │   per user)                          stock, role,
-  │                                      rating,
-  │                                      attributes JSON)
-  │
-  │  ForeignKey
-  ▼
-Order ──────────────── OrderItem
-  (total Decimal,       (product name snapshot,  ← price snapshot prevents
-   budget snapshot,      unit price Decimal,         history corruption
-   status, created_at)   quantity)                   when catalogue changes
-
-─── Cross-product tables ───────────────────────────────────────────────────
-
-Compatibility          RecommendationRule
-  primary  → Product     source → Product
-  accessory → Product    target → Product
-  allowed bool           priority 0-100
-  reason text            reason text
-  unique(primary,        unique directed pair
-         accessory)      no self-link
-  no self-link
-
-Default: if a (primary, accessory) pair is NOT in Compatibility → REJECTED
-         "Unknown compatibility = not compatible" — default deny.
+┌────────────────────────────────────────────────────────────────────────┐
+│                        Presentation Tier                               │
+│  - Bootstrap 5.3.3 + Custom CSS (cartiq.css)                           │
+│  - Vanilla JavaScript (cart.js) using modern Fetch API                │
+│  - Accessible Semantic HTML5 Templates (shop/templates/shop/)          │
+│  - CSRF Token Integration via <meta name="csrf-token">                 │
+└──────────────────────────────────┬─────────────────────────────────────┘
+                                   │ HTTP GET (HTML) / POST (JSON)
+                                   ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                        Application & Web Tier                          │
+│  - Django 5.2.19 LTS URL Routing (shop/urls.py, cartiq/urls.py)        │
+│  - View Controllers (shop/views.py)                                    │
+│  - Authentication & Authorization (@login_required, request.user)      │
+│  - Request Scoping & HTTP Method Enforcement (@require_POST, @GET)     │
+│  - Server-Side Payload & Quantity Validation                           │
+└──────────────────────────────────┬─────────────────────────────────────┘
+                                   │ Pure Python Function Invocations
+                                   ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                         Core Intelligence Services                     │
+│  - shop/services/compatibility.py      (Default-Deny Hardware Rules)  │
+│  - shop/services/recommendation.py     (Pandas Vectorized Scoring S)   │
+│  - shop/services/optimization.py       (Greedy Heuristic Substitution) │
+│  - shop/services/advanced_optimization.py (CSP & Bounded Backtracking) │
+│  - shop/services/benchmarks.py         (Comparative Benchmark Suite)   │
+│  - shop/services/analytics.py          (Cart Metrics & Utilization)    │
+└──────────────────────────────────┬─────────────────────────────────────┘
+                                   │ Django ORM QuerySets / Atomic Tx
+                                   ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                         Data Persistence Tier                          │
+│  - Django ORM Models (shop/models.py)                                  │
+│  - DecimalField Exact Monetary Storage                                 │
+│  - Relational Integrity (UniqueConstraints, ForeignKeys, select_for_update)
+│  - SQLite 3 (db.sqlite3)                                               │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 4. Monetary Value Design
+## 2. Monetary Architecture & Exact Arithmetic Rules
 
-| Context | Type | Reason |
-|---|---|---|
-| DB storage (price, total) | `DecimalField` / `Decimal` | Exact decimal representation; no float rounding |
-| Ranking and comparisons | `int` paise (1 INR = 100 paise) | Integer arithmetic — exact, fast |
-| JSON API | `int` paise | Documents schema; no float conversion risk |
-| Display | Format as `₹{paise // 100:,}` | Only at the final rendering step |
-| Score calculation | `float` | Dimensionless ranking number — not money |
+Under no circumstances is Python `float` used for monetary storage, summation, or comparisons.
 
-**Never use `float` for monetary values.**
-`Decimal('0.1') + Decimal('0.2') == Decimal('0.3')` ✅
-`0.1 + 0.2 == 0.3` ❌  (binary float rounding)
+| Domain | Storage / Representation | Implementation | Justification |
+|---|---|---|---|
+| **Database Persistence** | `models.DecimalField` | `price`, `total`, `budget` (max_digits=10, decimal_places=2) | Exact representation; prevents binary float rounding inaccuracies in DB. |
+| **Algorithms & Services** | `int` (Integer Paise) | `price_paise = int(price * 100)` (1 INR = 100 paise) | Exact integer arithmetic; zero precision loss; fast comparison operations. |
+| **JSON API Contract** | `int` (Integer Paise) | `cart_total_paise`, `remaining_paise`, `budget_paise` | Eliminates serialization discrepancies across client/server boundaries. |
+| **User Interface Display** | Formatted String | `₹{abs(paise) // 100:,}` | Purely aesthetic string formatting at presentation boundary. |
 
 ---
 
-## 5. Recommendation Engine — Score Formula
+## 3. Core Algorithms & Intelligence Services
 
-```
-Eligibility gates (hard — all must pass, in order):
-  1. role == 'accessory'
-  2. not already in cart
-  3. stock >= 1
-  4. explicit compatible pair in Compatibility table
-  5. curated rule exists in RecommendationRule
-  6. price_paise <= remaining_paise
+### 3.1. Compatibility Engine (`shop/services/compatibility.py`)
+- **Policy**: **Default Deny (Fail-Safe)**. If compatibility cannot be verified, it is treated as incompatible.
+- **Hierarchy of Verification**:
+  1. **Curated Database Record** (`Compatibility` model): Explicit administrator approval or rejection.
+  2. **Specification Rules** (`check_spec_compatibility`): Evaluates physical display dimensions (laptop inch vs bag inch), connector pin compatibility (USB-C, USB-A, Lightning, Thunderbolt), and power delivery thresholds.
+  3. **Default Reject**: If neither source yields a definitive match, returns `STATUS_UNKNOWN` (rejected from recommendation and optimization eligibility).
 
-Scoring (soft — only for already-eligible items):
-  C = 100          (compatibility constant — all eligible passed)
-  P = priority     (0–100, administrator-curated)
-  B = 100 × (remaining − price) / remaining   (affordability; cheaper = higher B)
-  R = 20 × rating  (rating ∈ [0,5] → R ∈ [0,100])
-  S = 0.40C + 0.25P + 0.20B + 0.15R
+### 3.2. Recommendation Engine (`shop/services/recommendation.py`)
+- **Eligibility Gates (Hard)**:
+  1. Active product in catalogue (`active=True`)
+  2. Role is accessory (`role='accessory'`)
+  3. Not already in customer cart (`product_id not in cart_ids`)
+  4. In stock (`stock >= 1`)
+  5. Verified compatibility with primary device (`check_compatibility == True`)
+  6. Curated recommendation rule exists (`RecommendationRule.objects.filter(source=primary)`)
+  7. Individually affordable (`price_paise <= remaining_paise`)
+- **Soft Ranking Score ($S$)**:
+  $$S = 0.40 \times C + 0.25 \times P + 0.20 \times B + 0.15 \times R$$
+  - $C = 100.0$: Eligibility baseline anchor.
+  - $P \in [0, 100]$: Curated administrator relevance priority.
+  - $B = 100.0 \times \frac{\text{Remaining} - \text{Price}}{\text{Remaining}}$: Budget suitability score (favors lower price).
+  - $R = 20.0 \times \text{rating}$: Normalized rating score ($\text{rating} \in [0, 5]$).
+- **Tie-Breaking Rule**: 1) Score DESC $\to$ 2) Price ASC $\to$ 3) SKU ASC.
 
-Sort: score DESC → price ASC → SKU ASC   (deterministic tie-breakers)
-Return: top 5 accepted, all rejected with reasons, score breakdowns
+### 3.3. Greedy Cart Optimizer (`shop/services/optimization.py`)
+- **Goal**: When cart total exceeds budget, generate a proposal replacing unlocked accessories with cheaper compatible alternatives.
+- **Protected Entities**:
+  - Primary device (`role='primary'`) is **permanently protected**.
+  - Any accessory marked `locked=True` by the customer is **permanently protected**.
+- **Dual Policy Options**:
+  - `min_changes`: Stops as soon as $\text{Total} \le \text{Budget}$ (minimum disruption).
+  - `max_savings`: Substitutes all eligible unlocked accessories to maximize total cash savings.
+- **Fingerprinting & Concurrency**:
+  Proposals carry a hash signature of cart item IDs, quantities, locks, prices, and stock. On acceptance, this fingerprint is revalidated inside a `transaction.atomic()` block with `select_for_update()`. Stale proposals are rejected with HTTP 409 Conflict.
 
-Note: S is a heuristic ranking number, NOT a probability.
-      Do not describe it as "AI prediction" or "likelihood."
-```
-
----
-
-## 6. Optimization Engine — Greedy Algorithm
-
-```
-Input: cart (with over-budget total), budget, locked items
-Policy: protect primary product regardless of lock flag
-        protect user-locked accessories
-        only substitute unlocked accessories
-
-For each unlocked accessory in cart (sorted: highest savings first):
-    Find alternatives = same category, compatible with primary,
-                        sufficient stock, not already in cart,
-                        cheaper than current item
-    If any alternative found:
-        Choose best alternative (savings DESC → score DESC → SKU ASC)
-        Apply substitution to proposal (do NOT mutate live cart yet)
-        Recompute remaining budget
-        If cart_total <= budget: STOP — feasible
-
-Return: proposal (original vs proposed lines), feasible bool,
-        total savings, residual shortfall if infeasible,
-        human-readable explanation
-
-Important: greedy finds A solution — not necessarily THE cheapest solution.
-           Label clearly. Never claim global optimality.
-```
+### 3.4. Advanced Combinatorial Setup Optimizer (`shop/services/advanced_optimization.py`)
+- **Model**: Multi-Category Constraint Satisfaction Problem (CSP).
+- **Complexity**: Unpruned search space is $|\Omega| = \prod_{i=1}^m (|D_i| + 1)$.
+- **Pruning Heuristic (Branch & Bound)**:
+  $$\text{Cost}_{\text{current}} + \sum_{j \in \text{Unvisited Essentials}} \min_{p \in \mathcal{P}_j}(\text{price}(p)) > B_{\max} \implies \text{Prune branch}$$
+- **Multi-Objective Formulation (Balanced Value)**:
+  $$\text{Score} = 0.60 \times \text{Utility}_{\text{norm}} + 0.40 \times \text{Savings}_{\text{norm}}$$
+- **Safety Limits**: Max 10,000 nodes, 2.0s execution timeout. Bounded truncation is explicitly signaled via `is_truncated=True`.
 
 ---
 
-## 7. Technology Stack
+## 4. Security Architecture
 
-| Layer | Technology | Version target |
-|---|---|---|
-| Language | Python | 3.11.9 (verified installed) |
-| Web framework | Django | 5.2 LTS |
-| Database | SQLite (via Django ORM) | bundled with Python |
-| Data processing | Pandas | 2.3.3 (verified installed) |
-| Frontend | Bootstrap 5 + Vanilla JS | 5.3.x via CDN or local |
-| Charts (optional) | Plotly | added only if approved |
-| Auth | Django built-in | session + CSRF |
-| Tests | Django TestCase + unittest | built-in |
-
-No React, Node, DRF, external AI APIs, payment gateways or cloud services in V1.
-
----
-
-## 8. Security Design Rules
-
-| Rule | Reason |
-|---|---|
-| POST + CSRF for all mutations | Prevents cross-site request forgery |
-| Server-side validation for every field | Client JS validation is UX-only |
-| Never trust client-supplied prices | A malicious user could POST any price; server recalculates from DB |
-| Scope all queries to `request.user` | Prevents user A reading user B's cart/orders |
-| Use `textContent` not `innerHTML` for user strings | Prevents XSS injection |
-| `atomic()` transactions for checkout | Prevents partial orders (stock updated but order not created, or vice versa) |
-| Order items snapshot product name + price | Prevents historical totals changing when catalogue is edited |
-
----
-
-## 9. Known Limitations (V1)
-
-- SQLite is not suitable for concurrent production traffic; appropriate for single-user demo.
-- Greedy optimizer does not guarantee minimum-cost solution.
-- Compatibility rules are manually curated; unknown pairs are rejected (safe, not smart).
-- Seed data is fictional and synthetic — do not present as real market data.
-- No real payment processing — checkout is a mock confirmation only.
-- One primary laptop per cart is assumed for optimization; multiple primaries are reported as unsupported.
-
----
-
-## 10. V2 / Innovation Gate (future, after V1 release tag)
-
-- Goal-based cart builder (one product per requested category)
-- Strategy comparison: greedy vs bounded exhaustive search
-- Optional Decision Tree ranking (independently labelled data only; rules always enforce hard constraints)
-- B2B merchant engine prototype (isolated tenant identifiers)
-
-These are behind feature flags or a separate branch. They do not affect V1 evaluation.
+1. **Strict User Scoping**:
+   All cart queries are bound to `request.user` (`Cart.objects.get_or_create(user=request.user)`). Cross-user cart access is architecturally impossible.
+2. **CSRF Enforcement**:
+   Django's `CsrfViewMiddleware` is active globally. All mutating Fetch requests send the token via `X-CSRFToken` extracted from the template `<meta name="csrf-token">`.
+3. **HTTP Verb Discipline**:
+   Mutation endpoints enforce `@require_POST`. Read-only endpoints enforce `@require_GET`. GET requests never modify server state.
+4. **Server-Side Price Validation**:
+   Prices sent from client requests are ignored. All calculations query live database `Product` records.
+5. **Atomic Transactions**:
+   Mutations affecting multiple rows (`cart_add_bundle`, `cart_optimize_accept`) are wrapped in `transaction.atomic()` to guarantee all-or-nothing execution.

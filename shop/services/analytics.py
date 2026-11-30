@@ -60,4 +60,6 @@ def compute_cart_analytics(cart) -> dict:
 
 def _fmt(paise: int) -> str:
     """Format integer paise as a human-readable INR string with commas."""
-    return f'{paise // 100:,}'
+    sign = '-' if paise < 0 else ''
+    val = abs(paise) // 100
+    return f'{sign}{val:,}'

@@ -1,0 +1,11 @@
+# CartIQ — Python Dependencies
+# Environment: Python 3.11.9
+# Verified compatibility: Django 5.2 LTS, SQLite, Pandas, NumPy
+
+Django==5.2.19
+pandas==3.1.1
+numpy==2.4.6
+asgiref==3.13.0
+sqlparse==0.6.1
+python-dateutil==4.0.0
+tzdata==2026.6

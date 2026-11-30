@@ -14,9 +14,35 @@ Start target: 26 Nov 2026. Approximate academic deadline: late Jan 2027; confirm
 | 07 UI and accessibility | Dec 31–Jan 5 | Not started | — | — |
 | 08 Testing and academic release | Jan 6–12 | Not started | — | — |
 | 09 Learning, demo and viva | Jan 13–20 | Not started | — | — |
-| 10 Optional innovation extensions | after V1 gate; after submission if time tight | **Complete (Optimization Foundation)** | Benchmark framework, 41/41 Django tests pass · Tag `v1.0-academic` | Verified |
+| 10 Optional innovation extensions | after V1 gate; after submission if time tight | **Complete (Optimization Foundation)** | Benchmark framework, 44/44 Django tests pass · Tag `v1.0-academic` | Verified |
 
 Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 days/week is suggested. Prioritize understanding; if a phase slips, reduce optional scope instead of skipping tests.
+
+---
+
+## Session handoff — Principal Engineering Audit & Gemini Handover
+
+Date: 2026-11-30 / Branch: master / Status: Audit Complete & Verified
+
+Completed features & audit resolutions:
+1. **Engineering Security & Integrity Audit**:
+   - Fixed High-priority stock boundary in `cart_add` when creating new item lines (`quantity > product.stock`).
+   - Fixed High-priority cumulative stock validation in `cart_add_bundle` inside `transaction.atomic()`.
+   - Fixed Medium-priority setup builder cart budget synchronization in `cart_add_bundle` and `goal_builder.html`.
+   - Created frozen `requirements.txt` manifest matching tested runtime.
+   - Refactored `_fmt` in `shop/services/analytics.py` for sign-safe paise formatting.
+2. **Test Suite Expansion**:
+   - 3 new automated integration tests added to `shop/tests/test_views.py`.
+   - **44 / 44 Django tests passing** (20.18s).
+   - **22 / 22 Phase 00 standalone algorithmic tests passing** (0.001s).
+   - **Total verified automated tests**: **66 / 66 passing tests**.
+3. **Comprehensive Handover Suite Created**:
+   - `HANDOVER.md` — Complete architecture, algorithms, and continuation guide for Gemini in Antigravity.
+   - `ARCHITECTURE.md` (root and docs) — Multi-tier MTV architecture, monetary design, security rules.
+   - `TEST_RESULTS.md` — Real test execution outputs, system checks, and benchmark tables.
+   - `KNOWN_ISSUES.md` — Prioritized risk and defect matrix with resolutions.
+   - `ROADMAP.md` — Detailed step-by-step specifications for Phases 06–09 and post-V1 innovation.
+   - `LEARNING.md` & `VIVA.md` — Synced student learning handbook and 25 viva Q&As.
 
 ---
 

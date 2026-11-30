@@ -268,9 +268,20 @@ async function runSetupOptimizer() {
 }
 
 async function addSetupToCart() {
+  {% if not user.is_authenticated %}
+    window.location.href = "{% url 'login' %}?next={% url 'goal_builder' %}";
+    return;
+  {% endif %}
+
   if (!window.currentSetupProducts || window.currentSetupProducts.length === 0) return;
+  const budgetInr = document.getElementById('builder-budget-input').value;
+  const budgetPaise = parseInt(budgetInr, 10) * 100;
+
   try {
-    const data = await postJSON('/cart/bundle/add/', { bundle_items: window.currentSetupProducts });
+    const data = await postJSON('/cart/bundle/add/', {
+      bundle_items: window.currentSetupProducts,
+      budget_paise: budgetPaise
+    });
     showToast('Setup added to cart!');
     window.location.href = '/cart/';
   } catch (err) {

@@ -249,6 +249,12 @@ def cart_add(request):
             status=400,
         )
 
+    if quantity > product.stock:
+        return JsonResponse(
+            {'status': 'error', 'message': f'Cannot add {quantity}. Only {product.stock} units available.'},
+            status=400,
+        )
+
     cart = _get_or_create_cart(request.user)
 
     item, created = CartItem.objects.get_or_create(
@@ -502,29 +508,48 @@ def cart_add_bundle(request):
 
     cart = _get_or_create_cart(request.user)
     if cart.budget is None:
-        return JsonResponse(
-            {'status': 'error', 'message': 'Please set a budget before adding a bundle.'},
-            status=400,
-        )
+        budget_paise = data.get('budget_paise')
+        if budget_paise and isinstance(budget_paise, (int, float)) and int(budget_paise) >= 100:
+            cart.budget = Decimal(int(budget_paise)) / 100
+            cart.save()
+        else:
+            return JsonResponse(
+                {'status': 'error', 'message': 'Please set a budget before adding a bundle.'},
+                status=400,
+            )
 
     # Pre-validation inside atomic transaction
     with transaction.atomic():
         total_bundle_cost_paise = 0
         products_to_add = []
 
+        # Map current quantities in cart for accurate cumulative stock validation
+        existing_qtys = {
+            item.product_id: item.quantity
+            for item in cart.items.select_for_update()
+        }
+
         for entry in items_to_add:
             prod_id = entry.get('product_id')
             qty = entry.get('quantity', 1)
             prod = get_object_or_404(Product, pk=prod_id, active=True)
 
-            if prod.stock < qty:
+            current_qty = existing_qtys.get(prod.id, 0)
+            if prod.stock < (current_qty + qty):
                 return JsonResponse(
-                    {'status': 'error', 'message': f'{prod.name} has insufficient stock (only {prod.stock} available).'},
+                    {
+                        'status': 'error',
+                        'message': (
+                            f'Cannot add {qty} of {prod.name}. '
+                            f'Only {prod.stock} units available (you already have {current_qty} in cart).'
+                        ),
+                    },
                     status=400,
                 )
 
             total_bundle_cost_paise += prod.price_paise * qty
             products_to_add.append((prod, qty))
+            existing_qtys[prod.id] = current_qty + qty
 
         # Check collective budget limit!
         if cart.remaining_paise is not None and total_bundle_cost_paise > cart.remaining_paise:

@@ -205,3 +205,50 @@ class ShopViewsIntegrationTest(TestCase):
         )
         self.assertEqual(res.status_code, 400)
         self.assertIn('exceeds your remaining budget', res.json()['message'])
+
+    def test_cart_add_initial_quantity_exceeding_stock_rejected(self):
+        """Adding quantity greater than available stock on first addition must return 400."""
+        self.client.login(username='alice', password='password123')
+        # self.mouse has stock=10
+        res = self.client.post(
+            reverse('cart_add'),
+            data=json.dumps({'product_id': self.mouse.id, 'quantity': 999}),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('units available', res.json()['message'])
+
+    def test_bundle_add_with_budget_paise_initializes_unset_cart_budget(self):
+        """Adding bundle with budget_paise when cart has no budget should initialize cart budget."""
+        self.client.login(username='alice', password='password123')
+        cart = Cart.objects.create(user=self.user, budget=None)
+
+        res = self.client.post(
+            reverse('cart_add_bundle'),
+            data=json.dumps({
+                'bundle_items': [{'product_id': self.mouse.id, 'quantity': 1}],
+                'budget_paise': 6500000,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 200)
+        cart.refresh_from_db()
+        self.assertEqual(cart.budget, Decimal('65000.00'))
+        self.assertEqual(cart.items.count(), 1)
+
+    def test_bundle_add_cumulative_stock_validation(self):
+        """Adding bundle items when cumulative cart quantity exceeds stock must return 400."""
+        self.client.login(username='alice', password='password123')
+        cart = Cart.objects.create(user=self.user, budget=Decimal('100000.00'))
+        # Put 9 units in cart (stock is 10)
+        CartItem.objects.create(cart=cart, product=self.mouse, quantity=9)
+
+        # Attempt to add bundle with 2 more units (9 + 2 = 11 > 10)
+        res = self.client.post(
+            reverse('cart_add_bundle'),
+            data=json.dumps({'bundle_items': [{'product_id': self.mouse.id, 'quantity': 2}]}),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('Only 10 units available (you already have 9 in cart)', res.json()['message'])
+
