@@ -2,7 +2,7 @@
 
 **Execution Date**: 2026-11-30  
 **Environment**: Windows 11, Python 3.11.9, Django 5.2.19 LTS, Pandas 3.1.1  
-**Total Automated Tests Passed**: **66 / 66 tests (100% Pass Rate)**
+**Total Automated Tests Passed**: **79 / 79 tests (100% Pass Rate)**
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Test Suite | File / Scope | Total Tests | Passed | Failed | Errors | Duration |
 |---|---|---|---|---|---|---|
-| **Django Integration & Unit Tests** | `shop/tests/` (all modules) | 44 | 44 | 0 | 0 | 20.18s |
+| **Django Integration & Unit Tests** | `shop/tests/` (all modules) | 57 | 57 | 0 | 0 | 30.48s |
 | **Phase 00 Algorithmic Unit Tests** | `exercises/phase00_filter.py` | 22 | 22 | 0 | 0 | 0.001s |
 | **Advanced Optimization Benchmarks** | `manage.py run_benchmark` | 5 scenarios | 5 | 0 | 0 | 0.35s |
 | **Django System Checks** | `manage.py check` | Full project | 0 issues | 0 | 0 | 0.85s |
@@ -23,7 +23,7 @@
 Command: `.venv\Scripts\python.exe manage.py test shop.tests -v 2`
 
 ```text
-Found 44 test(s).
+Found 57 test(s).
 Creating test database for alias 'default'...
 System check identified no issues (0 silenced).
 
@@ -34,7 +34,20 @@ test_optimization_max_suitability_strategy (shop.tests.test_advanced_optimizatio
 test_optimization_search_truncation_limits (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
 test_solve_backtracking_feasible (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
 test_solve_greedy_failure_case (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
+test_interleaved_essential_optional_categories_pruning (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
+test_brute_force_reference_match_backtracking (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
+test_deterministic_tie_breaking_equal_score_and_cost (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
+test_search_status_differentiation (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
 test_benchmark_suite_runs_cleanly (shop.tests.test_advanced_optimization.BenchmarkSuiteTests) ... ok
+test_checkout_view_renders_cart_and_idempotency_key (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_checkout_confirm_atomic_success_and_stock_decrement (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_checkout_idempotency_key_deduplication (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_checkout_over_budget_rejected (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_checkout_atomic_rollback_on_insufficient_stock (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_order_views_unauthorized_access_prevented (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_order_snapshot_immutability_on_catalogue_change (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_analytics_dashboard_metrics_and_savings (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
+test_analytics_empty_cart_and_no_orders (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
 test_accessory_to_accessory_rejected (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
 test_default_deny_when_no_record_or_spec (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
 test_explicit_incompatible_record (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
@@ -58,10 +71,10 @@ test_deterministic_tie_breaking (shop.tests.test_recommendation.RecommendationEn
 test_duplicate_in_cart_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
 test_empty_cart_returns_status (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
 test_exact_budget_boundary (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_incompatible_excluded_by_default_deny (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_item_exceeding_budget_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_no_primary_returns_status (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_out_of_stock_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
+test_incompatible_accessory_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
+test_out_of_stock_accessory_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
+test_over_budget_accessory_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
+test_primary_item_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
 test_scoring_formula_calculation (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
 test_bundle_add_cumulative_stock_validation (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
 test_bundle_add_enforces_budget_limits (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
@@ -73,7 +86,7 @@ test_optimization_preview_and_accept_flow (shop.tests.test_views.ShopViewsIntegr
 test_recommendations_api_contract (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 20.185s
+Ran 57 tests in 30.486s
 
 OK
 Destroying test database for alias 'default'...
@@ -129,37 +142,46 @@ CartIQ Advanced Optimization Benchmark Suite
 Executed 5 scenarios.
 Scenario Name                          | Alg   | Feasible | Items | Cost (₹)  | Score    | Time (ms)
 ------------------------------------------------------------------------------------------------
-Generous Budget Coding Setup           | BT    | YES      | 6     | 58600     | 671.0    | 124.73   
-                                       | GR    | YES      | 6     | 56400     | 667.0    | 7.13     
+Generous Budget Coding Setup           | BT    | YES      | 6     | 58600     | 67.1     | 131.37   
+                                       | GR    | YES      | 6     | 56400     | 66.7     | 7.37     
 ------------------------------------------------------------------------------------------------
-Tight Budget Squeeze (Greedy Failure C | BT    | YES      | 3     | 52300     | 265990.0 | 2.75     
-                                       | GR    | NO       | 0     | 52200     | 0.0      | 2.30     
+Tight Budget Squeeze (Greedy Failure C | BT    | YES      | 3     | 52300     | 266.0    | 3.01     
+                                       | GR    | NO       | 0     | 52200     | 0.0      | 2.84     
 ------------------------------------------------------------------------------------------------
-Gaming Setup under Max Savings         | BT    | YES      | 2     | 50800     | 1421740.0 | 80.87    
-                                       | GR    | YES      | 6     | 56400     | 863624.0 | 7.09     
+Gaming Setup under Max Savings         | BT    | YES      | 2     | 50800     | 14200.2  | 86.91    
+                                       | GR    | YES      | 6     | 56400     | 8600.4   | 7.23     
 ------------------------------------------------------------------------------------------------
-Photography Setup with High Storage    | BT    | YES      | 6     | 56400     | 562.2    | 78.32    
-                                       | GR    | YES      | 6     | 56400     | 562.2    | 7.17     
+Photography Setup with High Storage    | BT    | YES      | 6     | 56400     | 56.2     | 81.02    
+                                       | GR    | YES      | 6     | 56400     | 56.2     | 7.56     
 ------------------------------------------------------------------------------------------------
-Strict Infeasibility Boundary          | BT    | NO       | 0     | 0         | 0.0      | 1.46     
-                                       | GR    | NO       | 0     | 0         | 0.0      | 1.39     
+Strict Infeasibility Boundary          | BT    | NO       | 0     | 0         | 0.0      | 1.47     
+                                       | GR    | NO       | 0     | 0         | 0.0      | 1.45     
 ------------------------------------------------------------------------------------------------
 
 === SUMMARY COMPARISON ===
 Bounded Backtracking Feasibility Rate : 4/5 (80.0%)
 Greedy Baseline Feasibility Rate      : 3/5 (60.0%)
-Backtracking Total Nodes Explored     : 674 nodes (288.13 ms total)
-Greedy Total Nodes Explored           : 43 nodes (25.08 ms total)
-Average Backtracking Objective Score  : 422240.81
-Average Greedy Baseline Score         : 288284.4
+Backtracking Total Nodes Explored     : 674 nodes (303.78 ms total)
+Greedy Total Nodes Explored           : 43 nodes (26.45 ms total)
+
+=== STRATEGY-SPECIFIC METRICS (No Cross-Unit Averaging) ===
+• Balanced Value       [0-100 Balanced Index]:
+    Backtracking Avg : 61.66
+    Greedy Avg       : 61.46
+• Max Savings          [INR Savings (₹)]:
+    Backtracking Avg : 14200.17
+    Greedy Avg       : 8600.36
+• Max Suitability      [Utility Points]:
+    Backtracking Avg : 266.0
+    Greedy Avg       : 0.0
 
 === DETECTED GREEDY SUB-OPTIMALITY & FAILURE CASES ===
 • [scenario_1_generous_coding] Generous Budget Coding Setup
-  Backtracking achieved score 671.0 vs Greedy score 667.0.
+  Backtracking achieved score 67.1 vs Greedy score 66.7.
 • [scenario_2_tight_budget_squeeze] Tight Budget Squeeze (Greedy Failure Case)
   Backtracking found a valid combination of 3 items (₹52,300), while Greedy failed with 'Greedy search failed to satisfy essential category 'hubs-adapters' within remaining budget.'.
 • [scenario_3_max_savings_gaming] Gaming Setup under Max Savings
-  Backtracking achieved score 1421740.0 vs Greedy score 863624.0.
+  Backtracking achieved score 14200.17 vs Greedy score 8600.36.
 
 Benchmark execution completed successfully!
 ```

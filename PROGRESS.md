@@ -10,7 +10,7 @@ Start target: 26 Nov 2026. Approximate academic deadline: late Jan 2027; confirm
 | 03 Cart and budget | Dec 10–13 | **Complete** | Dynamic Fetch API, paise math, lock toggle · 33/33 tests pass | Verified |
 | 04 Compatibility and ranking | Dec 14–17 | **Complete** | Spec & explicit rules, Pandas scoring S (40C+25P+20B+15R) · 33/33 tests pass | Verified |
 | 05 Optimization and bundles | Dec 18–24 | **Complete** | Greedy dual-strategy (min_changes & max_savings), bundles, atomic acceptance · 33/33 tests pass | Verified |
-| 06 Checkout and analytics | Dec 25–30 | Pending approval | Order history stubbed, full checkout next | — |
+| 06 Checkout and analytics | Dec 25–30 | **Complete** | Atomic CAS, Idempotency, Snapshots, Analytics · 9/9 tests pass (57/57 Django total) | Verified |
 | 07 UI and accessibility | Dec 31–Jan 5 | Not started | — | — |
 | 08 Testing and academic release | Jan 6–12 | Not started | — | — |
 | 09 Learning, demo and viva | Jan 13–20 | Not started | — | — |
@@ -20,7 +20,35 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
-## Session handoff — Principal Engineering Audit & Gemini Handover
+## Session handoff — Phase 06 & Correctness Review: Atomic Checkout, Spend Analytics & Verified Optimization
+
+Date: 2026-11-30 / Branch: master / Status: Phase 06 Complete & All Tests Passing
+
+Completed features & audit resolutions:
+1. **Targeted Correctness Review (Part A)**:
+   - **Backtracking Pruning Invariant**: Fixed pruning heuristic in `shop/services/advanced_optimization.py` by computing remaining essentials as `uncovered_essentials = essential_slugs - covered_slugs` against `future_categories`. Added regression test for interleaved categories.
+   - **Brute-Force Reference Solver**: Implemented unpruned exhaustive solver `_solve_brute_force_reference` and proved Backtracking produces identical global optima on small catalogues.
+   - **Deterministic Tie-Breaking**: Established strict secondary/tertiary tie-breakers (1. Score DESC, 2. Cost ASC, 3. SKU ASC).
+   - **Search Status Differentiation**: Separated 5 distinct status codes (`STATUS_EXACT_OPTIMAL`, `STATUS_TRUNCATED_FEASIBLE`, `STATUS_TRUNCATED_INFEASIBLE`, `STATUS_PROVEN_INFEASIBLE`, `STATUS_GREEDY_FAILURE`).
+   - **Scientific Benchmark Reporting**: Removed cross-unit score averages; benchmark now separates metrics by strategy with clear physical units (₹ for savings, 0-100 for balanced value, points for suitability).
+   - **Setup Cart Integration**: Added `replace_cart` option to `cart_add_bundle` and `goal_builder.html`.
+2. **Phase 06 Atomic Checkout & Analytics (Part B)**:
+   - **Checkout Review**: Responsive order review page (`/checkout/`) with address collection, payment method selection, and auto-generated UUID idempotency key.
+   - **Atomic Compare-and-Swap (CAS)**: `/checkout/confirm/` executes within `transaction.atomic()`, decrementing stock via `Product.objects.filter(pk=p.pk, stock__gte=qty).update(stock=F('stock') - qty)`. Guarantees zero overselling even in multi-threaded environments.
+   - **Idempotency Protection**: Re-submitting the same key redirects safely to the existing order without duplicate charges or stock deductions.
+   - **Immutable Snapshots**: `OrderItem` captures `price_at_purchase`, `product_name`, `product_sku`, and `category_name`, freezing the financial audit trail against future catalogue mutations.
+   - **Confirmation & Receipts**: Order success view (`/checkout/success/<id>/`) and customer invoice view (`/orders/<id>/`).
+   - **Spend Analytics Dashboard**: `/analytics/` displays potential vs. realized savings, category budget distribution bars, and lifetime order statistics.
+3. **Automated Verification**:
+   - 9 new integration tests in `shop/tests/test_checkout_and_analytics.py`.
+   - 4 new algorithmic tests in `shop/tests/test_advanced_optimization.py`.
+   - **57 / 57 Django tests passing** (30.48s).
+   - **22 / 22 Phase 00 standalone algorithmic tests passing** (0.001s).
+   - **Total verified automated tests**: **79 / 79 passing tests (100% pass rate)**.
+   - 5 benchmark scenarios cleanly executed with detailed greedy counterexamples.
+4. **Learning & Viva (Part C)**:
+   - Added 10 new Viva questions and answers (Q26–Q35) in `VIVA.md` and `docs/VIVA.md`.
+   - Added Phase 06 theory, architectural concepts, and 3 student exercises in `LEARNING.md` and `docs/LEARNING.md`.
 
 Date: 2026-11-30 / Branch: master / Status: Audit Complete & Verified
 

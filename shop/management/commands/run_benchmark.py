@@ -50,8 +50,13 @@ class Command(BaseCommand):
         self.stdout.write(f"Greedy Baseline Feasibility Rate      : {gr_sum['feasible_count']}/{total_scenarios} ({gr_sum['feasible_count']/total_scenarios*100:.1f}%)")
         self.stdout.write(f"Backtracking Total Nodes Explored     : {bt_sum['total_nodes']} nodes ({bt_sum['total_time_ms']:.2f} ms total)")
         self.stdout.write(f"Greedy Total Nodes Explored           : {gr_sum['total_nodes']} nodes ({gr_sum['total_time_ms']:.2f} ms total)")
-        self.stdout.write(f"Average Backtracking Objective Score  : {bt_sum['avg_objective_score']}")
-        self.stdout.write(f"Average Greedy Baseline Score         : {gr_sum['avg_objective_score']}")
+
+        self.stdout.write("\n" + self.style.SUCCESS("=== STRATEGY-SPECIFIC METRICS (No Cross-Unit Averaging) ==="))
+        for strat, data in results['summary']['strategy_metrics'].items():
+            strat_label = strat.replace('_', ' ').title()
+            self.stdout.write(f"• {strat_label:<20} [{data['unit']}]:")
+            self.stdout.write(f"    Backtracking Avg : {data['backtracking_avg_score']}")
+            self.stdout.write(f"    Greedy Avg       : {data['greedy_avg_score']}")
 
         if results['greedy_inferior_cases']:
             self.stdout.write("\n" + self.style.WARNING("=== DETECTED GREEDY SUB-OPTIMALITY & FAILURE CASES ==="))

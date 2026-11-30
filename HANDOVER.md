@@ -3,8 +3,8 @@
 > **Handover Target**: Google DeepMind Gemini in Antigravity & Successor Software Engineers  
 > **Repository**: CartIQ (Explainable, Budget-Aware Electronics Recommendation & Cart Optimization System)  
 > **Project Level**: 2nd-Year B.Tech Combined Python & Full Stack Development Portfolio Project  
-> **Current Checkpoint**: Git Tag `v1.0-academic` (commit `7d343af`) + Phase 10 Advanced Optimization Foundation + Complete Engineering Audit  
-> **Verified Test Baseline**: **66 / 66 Automated Tests Passing** (44 Django TestSuite + 22 Standalone Phase 00 Tests)
+> **Current Checkpoint**: Git Tag `v1.0-academic` (commit `7d343af`) + Phase 10 Advanced Optimization + Phase 06 Atomic Checkout & Spend Analytics  
+> **Verified Test Baseline**: **79 / 79 Automated Tests Passing** (57 Django TestSuite + 22 Standalone Phase 00 Tests)
 
 ---
 
@@ -38,8 +38,28 @@ This document serves as the master engineering brief for Gemini in Antigravity. 
 - **Goal-Based Setup Builder (`shop/services/advanced_optimization.py`)**: Multi-category Constraint Satisfaction Problem (CSP) supporting 4 profiles: Coding, Gaming, Home Office, Photography.
 - **Branch-and-Bound Backtracking**: Combinatorial search with cost-bounding pruning ($\text{Cost}_{\text{current}} + \min(\text{Remaining Essentials}) > B_{\max}$) and pairwise compatibility checking. Enforces hard safety bounds (10,000 nodes, 2.0s timeout).
 - **Multi-Objective Pareto Strategies**: `max_savings` (cost minimization), `max_suitability` (utility maximization), and `balanced_value` (60% utility, 40% savings Pareto scalarization).
-- **Interactive UI (`/setup/builder/`)**: Real-time web builder with metrics (nodes explored, compute time in ms, trade-off explanations, one-click cart integration).
-- **Reproducible Benchmark Suite (`manage.py run_benchmark`)**: 5 realistic scenarios proving Backtracking achieves 80% feasibility vs 60% for Greedy. Includes **Scenario 2 Counterexample** demonstrating exact greedy failure on tight budget knapsack squeeze.
+- **Interactive UI (`/setup/builder/`)**: Real-time web builder with metrics (nodes explored, compute time in ms, trade-off explanations, one-click cart integration with `replace_cart` option).
+- **Reproducible Benchmark Suite (`manage.py run_benchmark`)**: 5 realistic scenarios proving Backtracking achieves 80% feasibility vs 60% for Greedy. Includes **Scenario 2 Counterexample** demonstrating exact greedy failure on tight budget knapsack squeeze. Strategy metrics are separated by unit with zero cross-unit score distortion.
+
+### 2.3. Phase 06 — Atomic Checkout & Analytics Engine
+- **Atomic Checkout & Race Condition Elimination (`/checkout/`, `/checkout/confirm/`)**:
+  - Entire order submission runs inside `transaction.atomic()`.
+  - Inventory decrements using database Compare-and-Swap (CAS):
+    `Product.objects.filter(pk=p.pk, stock__gte=qty).update(stock=F('stock') - qty)`.
+    Ensures zero overselling across concurrent requests without relying on SQLite row locking.
+  - Idempotency key deduplication: checks `Order.objects.filter(user=request.user, idempotency_key=key)`. Prevents duplicate orders if a user double-clicks or refreshes.
+  - Cart budget validation: over-budget carts are strictly blocked at checkout confirmation.
+- **Immutable Financial Audit Trail**:
+  - `OrderItem` preserves static snapshots (`product_name`, `product_sku`, `category_name`, `price_at_purchase`).
+  - Catalogue edits and price updates do not alter historical invoices.
+- **Order Confirmation & Detail**:
+  - `/checkout/success/<id>/`: Post-checkout confirmation page showing order total, items, and address.
+  - `/orders/<id>/`: Itemized receipt view accessible only to the owning user.
+- **Spend Analytics Dashboard (`/analytics/`)**:
+  - Visual breakdown of cart spend vs. remaining budget.
+  - Potential Savings vs. Realized Savings metrics.
+  - Category budget allocation across draft cart and historical order history.
+  - Lifetime order counts and average order value (AOV).
 
 ---
 
@@ -77,22 +97,27 @@ c:\Users\Admin\Downloads\CartIQ_Antigravity_Kit\
 │   │   ├── product_list.html       # Searchable catalogue with filters
 │   │   ├── product_detail.html     # Single product specs & stock status
 │   │   ├── cart.html               # Interactive cart, budget, optimizer modal
-│   │   ├── goal_builder.html       # V2 Goal Setup Builder interactive UI
+│   │   ├── checkout.html           # Phase 06 Checkout review & idempotency token
+│   │   ├── checkout_success.html   # Phase 06 Order placed confirmation
+│   │   ├── order_detail.html       # Phase 06 Customer order receipt
 │   │   ├── order_list.html         # User order history
+│   │   ├── analytics.html          # Phase 06 Spend & savings analytics dashboard
+│   │   ├── goal_builder.html       # V2 Goal Setup Builder interactive UI
 │   │   ├── login.html              # Authentication login
 │   │   └── register.html           # User registration
-│   └── tests/                      # Automated Regression Tests (44 Django Tests)
+│   └── tests/                      # Automated Regression Tests (57 Django Tests)
 │       ├── test_compatibility.py   # Spec & DB compatibility rules (8 tests)
 │       ├── test_recommendation.py  # Pandas scoring, gates, determinism (9 tests)
 │       ├── test_optimization.py    # Greedy substitution, locks, bundles (11 tests)
-│       ├── test_advanced_optimization.py # Backtracking, goals, benchmarks (8 tests)
+│       ├── test_advanced_optimization.py # Backtracking, brute force, tie-breaking (12 tests)
+│       ├── test_checkout_and_analytics.py # Phase 06 CAS, idempotency, analytics (9 tests)
 │       └── test_views.py           # Integration endpoints, auth, stock bounds (8 tests)
 ├── exercises/
 │   └── phase00_filter.py           # Standalone pure-Python filter suite (22 unit tests)
 ├── docs/                           # Technical Specifications & Viva Guides
 │   ├── ARCHITECTURE.md             # Complete system architecture
 │   ├── LEARNING.md                 # Student concepts, complexity, exercises
-│   ├── VIVA.md                     # 25 Viva questions with detailed technical answers
+│   ├── VIVA.md                     # 35 Viva questions with detailed technical answers
 │   └── ADVANCED_OPTIMIZATION.md    # Mathematical CSP proofs, complexity, benchmark data
 ├── requirements.txt                # Pinned LTS dependencies (Django 5.2.19, Pandas 3.1.1)
 ├── AGENTS.md                       # Persistent workspace rules & non-negotiable boundaries

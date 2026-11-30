@@ -1,0 +1,265 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Shopping Intelligence & Spend Analytics — CartIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header Banner -->
+  <div class="p-4 mb-4 bg-dark text-white rounded shadow-sm d-flex flex-wrap justify-content-between align-items-center">
+    <div>
+      <span class="badge bg-warning text-dark mb-2 fw-semibold">Phase 06 • Core Intelligence</span>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-graph-up-arrow text-warning me-2"></i>Shopping & Budget Analytics</h1>
+      <p class="text-white-50 mb-0 small">
+        Transparent budget utilization tracking, category expenditure breakdown, and optimization savings analytics.
+      </p>
+    </div>
+    <div class="mt-2 mt-md-0">
+      <a href="{% url 'cart' %}" class="btn btn-outline-light btn-sm me-2">
+        <i class="bi bi-cart me-1"></i>Active Cart
+      </a>
+      <a href="{% url 'order_list' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-clock-history me-1"></i>Order History
+      </a>
+    </div>
+  </div>
+
+  <!-- Row 1: High-Level KPI Summary -->
+  <div class="row g-3 mb-4">
+    <!-- Cart Total -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 h-100 p-3">
+        <span class="text-muted small fw-semibold">Active Cart Total</span>
+        <div class="h4 fw-bold text-primary my-1">₹{{ cart_metrics.cart_total_inr }}</div>
+        <span class="small text-muted">{{ cart_metrics.item_count }} distinct product lines</span>
+      </div>
+    </div>
+
+    <!-- Budget Margin -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 h-100 p-3">
+        <span class="text-muted small fw-semibold">Remaining Budget Margin</span>
+        <div class="h4 fw-bold {% if cart_metrics.is_over_budget %}text-danger{% else %}text-success{% endif %} my-1">
+          {% if cart_metrics.remaining_inr %}
+            {% if cart_metrics.is_over_budget %}-₹{{ cart_metrics.remaining_inr }}{% else %}₹{{ cart_metrics.remaining_inr }}{% endif %}
+          {% else %}
+            No Budget Set
+          {% endif %}
+        </div>
+        <span class="small text-muted">
+          {% if cart_metrics.budget_inr %}Target: ₹{{ cart_metrics.budget_inr }}{% else %}Set budget on cart page{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <!-- Potential Savings -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 h-100 p-3">
+        <span class="text-muted small fw-semibold">Potential Optimization Savings</span>
+        <div class="h4 fw-bold text-info my-1">
+          {% if potential_savings_inr > 0 %}₹{{ potential_savings_inr|floatformat:0 }}{% else %}₹0{% endif %}
+        </div>
+        <span class="small text-muted">Identified via Greedy Optimizer</span>
+      </div>
+    </div>
+
+    <!-- Realized Savings -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 h-100 p-3">
+        <span class="text-muted small fw-semibold">Actual Savings Realized</span>
+        <div class="h4 fw-bold text-success my-1">₹{{ order_analytics.lifetime_savings_inr }}</div>
+        <span class="small text-muted">Attributable from past accepted orders</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Savings Distinction Note -->
+  <div class="alert alert-info border-0 shadow-sm py-2 px-3 small mb-4 d-flex align-items-center">
+    <i class="bi bi-shield-check fs-4 text-info me-3"></i>
+    <div>
+      <strong>Scientific Integrity Note:</strong>
+      <strong>Potential Savings</strong> are estimated opportunities in your active draft cart if you choose to accept substitutions.
+      <strong>Realized Savings</strong> are confirmed historical cash reductions actually committed on completed orders through CartIQ proposals.
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+
+    <!-- Active Cart Budget & Category Spend -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-white py-3 fw-bold">
+          <i class="bi bi-pie-chart text-primary me-2"></i>Active Cart Category Allocation
+        </div>
+        <div class="card-body p-4">
+
+          <!-- Budget Utilization Bar -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span>Budget Utilization</span>
+              <span>{% if cart_metrics.utilization_pct %}{{ cart_metrics.utilization_pct }}%{% else %}N/A{% endif %}</span>
+            </div>
+            <div class="progress" style="height: 12px;">
+              <div class="progress-bar {% if cart_metrics.is_over_budget %}bg-danger{% elif cart_metrics.utilization_pct > 80 %}bg-warning text-dark{% else %}bg-success{% endif %}"
+                   role="progressbar"
+                   style="width: {% if cart_metrics.utilization_pct %}{{ cart_metrics.utilization_pct|floatformat:0 }}%{% else %}0%{% endif %};"
+                   aria-valuenow="{{ cart_metrics.utilization_pct|default:0 }}" aria-valuemin="0" aria-valuemax="100">
+              </div>
+            </div>
+            <div class="form-text small mt-1">
+              {% if cart_metrics.is_over_budget %}
+                <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle me-1"></i>Cart is over budget by ₹{{ cart_metrics.remaining_inr }}.</span>
+              {% elif cart_metrics.utilization_pct %}
+                <span class="text-success"><i class="bi bi-check-circle me-1"></i>Healthy budget utilization.</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Category Bars -->
+          <h6 class="fw-bold small text-muted text-uppercase mb-3">Cart Spend by Category</h6>
+          {% if cart_category_spend %}
+            {% for cat in cart_category_spend %}
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold">{{ cat.category_name }} ({{ cat.item_count }} unit{{ cat.item_count|pluralize }})</span>
+                  <span><strong>₹{{ cat.total_inr }}</strong> ({{ cat.pct_of_total }}%)</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: {{ cat.pct_of_total }}%;" aria-valuenow="{{ cat.pct_of_total }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">Your active cart is empty. Add products to visualize live allocation.</p>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Lifetime Order Analytics -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-white py-3 fw-bold">
+          <i class="bi bi-bar-chart-line text-success me-2"></i>Historical Purchase Intelligence
+        </div>
+        <div class="card-body p-4">
+
+          <!-- Order Stats Grid -->
+          <div class="row g-3 text-center mb-4 p-3 bg-light rounded border">
+            <div class="col-4">
+              <span class="text-muted small">Confirmed Orders</span>
+              <div class="fw-bold fs-5 text-dark">{{ order_analytics.total_orders }}</div>
+            </div>
+            <div class="col-4">
+              <span class="text-muted small">Lifetime Spend</span>
+              <div class="fw-bold fs-5 text-primary">₹{{ order_analytics.lifetime_total_inr }}</div>
+            </div>
+            <div class="col-4">
+              <span class="text-muted small">Avg Order Value</span>
+              <div class="fw-bold fs-5 text-secondary">₹{{ order_analytics.avg_order_inr }}</div>
+            </div>
+          </div>
+
+          <!-- Historical Category Spend -->
+          <h6 class="fw-bold small text-muted text-uppercase mb-3">Historical Spend by Category</h6>
+          {% if order_analytics.category_history %}
+            {% for ch in order_analytics.category_history %}
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold">{{ ch.category_name }}</span>
+                  <span><strong>₹{{ ch.total_inr }}</strong> ({{ ch.pct }}%)</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-success" role="progressbar" style="width: {{ ch.pct }}%;" aria-valuenow="{{ ch.pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">No past purchases on record. Completed orders will appear in historical analytics.</p>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recommendation Formula Explanation Card -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 fw-bold">
+      <i class="bi bi-cpu text-warning me-2"></i>Transparent Ranking Formula Mechanics
+    </div>
+    <div class="card-body p-4">
+      <p class="small text-muted mb-3">
+        CartIQ scores already-eligible candidate accessories using a deterministic, transparent formula $S \in [0, 100]$:
+      </p>
+      <div class="p-3 bg-light rounded border font-monospace text-center small mb-3">
+        $$S = 0.40 \times C + 0.25 \times P + 0.20 \times B + 0.15 \times R$$
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-3">
+          <strong>$C = 100.0$ (Compatibility)</strong>
+          <p class="text-muted mb-0">Eligibility gate anchor; confirms hardware compatibility with primary device.</p>
+        </div>
+        <div class="col-md-3">
+          <strong>$P \in [0, 100]$ (Priority)</strong>
+          <p class="text-muted mb-0">Curated administrator relevance rule for the specific primary product.</p>
+        </div>
+        <div class="col-md-3">
+          <strong>$B$ (Affordability)</strong>
+          <p class="text-muted mb-0">$100 \times \frac{\text{Remaining} - \text{Price}}{\text{Remaining}}$; lower price produces higher score.</p>
+        </div>
+        <div class="col-md-3">
+          <strong>$R = 20 \times \text{Rating}$</strong>
+          <p class="text-muted mb-0">Product rating normalized from $[0, 5]$ to $[0, 100]$.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  {% if order_analytics.recent_orders %}
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 fw-bold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2 text-primary"></i>Recent Order Purchases</span>
+        <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Order</th>
+              <th>Date</th>
+              <th>Total Cost</th>
+              <th>Budget Snapshot</th>
+              <th>Realized Savings</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in order_analytics.recent_orders %}
+              <tr>
+                <td><strong>#{{ o.id }}</strong></td>
+                <td class="small text-muted">{{ o.created_at|date:"M j, Y, g:i a" }}</td>
+                <td class="fw-bold text-primary">₹{{ o.total|floatformat:2 }}</td>
+                <td>{% if o.budget_snapshot %}₹{{ o.budget_snapshot|floatformat:2 }}{% else %}—{% endif %}</td>
+                <td class="text-success fw-semibold">
+                  {% if o.savings_realized > 0 %}₹{{ o.savings_realized|floatformat:2 }}{% else %}₹0.00{% endif %}
+                </td>
+                <td><span class="badge bg-success">{{ o.get_status_display }}</span></td>
+                <td class="text-end">
+                  <a href="{% url 'order_detail' o.id %}" class="btn btn-sm btn-outline-secondary">Receipt</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

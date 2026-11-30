@@ -8,11 +8,11 @@
 
 ## 1. Audit Severity Summary
 
-| Severity | Total Identified | Resolved in Audit | Remaining / Scheduled |
+| Severity | Total Identified | Resolved in Audit / Phase 06 | Remaining / Scheduled |
 |---|---|---|---|
 | **Critical** | 0 | 0 | 0 |
 | **High** | 2 | 2 (Resolved) | 0 |
-| **Medium** | 4 | 2 (Resolved) | 2 (Phase 06 Roadmap) |
+| **Medium** | 5 | 4 (Resolved) | 1 (PostgreSQL for Prod) |
 | **Low** | 3 | 1 (Resolved) | 2 (Phase 07 Polish) |
 
 ---
@@ -49,6 +49,18 @@
 - **Resolution**: Refactored `_fmt(paise)` to extract sign and divide `abs(paise) // 100`.
 - **Status**: **RESOLVED**.
 
+### [MED-04] Full Checkout Transaction & Order Completion (Phase 06)
+- **Component**: `shop/views.py` (`checkout_view`, `checkout_confirm`, `checkout_success_view`, `order_detail_view`), `shop/models.py`
+- **Issue / Scope**: Shopping cart conversion required atomic checkout, stock decrement without race conditions, idempotency deduplication, immutable order line snapshots, and spend analytics.
+- **Resolution**: Implemented `checkout_view` and `checkout_confirm` inside `transaction.atomic()`. Used atomic Compare-and-Swap (CAS) `Product.objects.filter(pk=p.pk, stock__gte=qty).update(stock=F('stock') - qty)`. Added UUID idempotency token support in `Order.idempotency_key`, immutable snapshots on `OrderItem` (`product_name`, `product_sku`, `category_name`, `price_at_purchase`), and analytics dashboard `/analytics/`. Tested with 9 automated integration tests in `shop/tests/test_checkout_and_analytics.py`.
+- **Status**: **RESOLVED**.
+
+### [MED-05] Backtracking Pruning Invariant on Interleaved Categories
+- **Component**: `shop/services/advanced_optimization.py` (`_solve_backtracking`)
+- **Issue**: Pruning condition relied on sequential slicing `essential_cats[cat_idx:]`, which failed when essential and optional categories were interleaved.
+- **Resolution**: Refactored pruning to compute `uncovered_essentials = essential_slugs - covered_slugs` and verified `uncovered_essentials.issubset(future_categories)`. Implemented unpruned brute-force reference solver `_solve_brute_force_reference` and added automated regression tests.
+- **Status**: **RESOLVED**.
+
 ---
 
 ## 3. Remaining Documented Architectural Limitations & Roadmap Items
@@ -56,16 +68,11 @@
 ### [MED-03] SQLite Single-Writer Concurrency Limitation
 - **Component**: `db.sqlite3`
 - **Description**: SQLite uses file-level locking. Under high concurrent writes (e.g. multiple simultaneous checkouts or cart updates), transactions will wait or raise `OperationalError: database is locked`.
-- **Mitigation / Architecture Decision**: Acceptable for local academic evaluation and portfolio demonstration. The project uses `select_for_update()` and `transaction.atomic()`, which will translate cleanly to PostgreSQL in production without code modifications.
-
-### [MED-04] Full Checkout Transaction & Order Completion (Phase 06)
-- **Component**: `shop/views.py` (`order_list` exists; checkout submission endpoint pending)
-- **Description**: Orders can be inspected via `/orders/`, but checkout conversion (converting cart items to immutable `OrderItem` price snapshots and atomically decrementing `Product.stock`) is scheduled for Phase 06.
-- **Next Step**: Implement `checkout_view` with stock decrement and cart clearing in Phase 06.
+- **Mitigation / Architecture Decision**: Acceptable for local academic evaluation and portfolio demonstration. The project uses `select_for_update()` and `transaction.atomic()` with CAS `F('stock') - qty`, which will translate cleanly to PostgreSQL in production without code modifications.
 
 ### [LOW-02] Product Images Use Relative CharField Paths
 - **Component**: `shop/models.py` (`Product.image`)
-- **Description**: In Phase 01–05, product images are referenced by relative static paths (or SVG placeholder avatars) rather than a dynamic `ImageField` with Pillow.
+- **Description**: Product images are referenced by relative static paths (or SVG placeholder avatars) rather than a dynamic `ImageField` with Pillow.
 - **Next Step**: Phase 07 (UI & Accessibility) will introduce responsive media asset handling.
 
 ### [LOW-03] Truncated Combinatorial Search Flag

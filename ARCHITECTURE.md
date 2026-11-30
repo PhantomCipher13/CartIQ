@@ -110,6 +110,19 @@ Under no circumstances is Python `float` used for monetary storage, summation, o
 - **Multi-Objective Formulation (Balanced Value)**:
   $$\text{Score} = 0.60 \times \text{Utility}_{\text{norm}} + 0.40 \times \text{Savings}_{\text{norm}}$$
 - **Safety Limits**: Max 10,000 nodes, 2.0s execution timeout. Bounded truncation is explicitly signaled via `is_truncated=True`.
+- **Interleaved Category Invariant**: Dynamically tracks `uncovered_essentials = essential_slugs - covered_slugs` against `future_categories`, ensuring correct pruning regardless of category ordering.
+
+### 3.5. Atomic Checkout & Inventory Concurrency (`shop/views.py`)
+- **Compare-and-Swap (CAS)**:
+  Stock decrement is executed using:
+  `Product.objects.filter(pk=p.pk, stock__gte=qty).update(stock=F('stock') - qty)`
+  If `rows_updated == 0`, an exception is thrown, rolling back the entire checkout transaction and preventing race-condition overselling.
+- **Idempotency Protection**:
+  `Order.idempotency_key` (UUID v4) prevents duplicate orders upon network retries or double submission.
+- **Immutable Order Snapshots**:
+  `OrderItem` records static snapshots (`price_at_purchase`, `product_name`, `product_sku`, `category_name`), completely decoupling historical financial records from catalogue mutations.
+- **Analytics Service (`shop/services/analytics.py`)**:
+  Computes cart budget utilization, potential savings (Cart Total $-$ Optimizer Proposed Total), realized savings ($\sum \text{order.savings\_realized}$), category spend allocation across active cart and past orders, and lifetime order metrics.
 
 ---
 
@@ -123,5 +136,5 @@ Under no circumstances is Python `float` used for monetary storage, summation, o
    Mutation endpoints enforce `@require_POST`. Read-only endpoints enforce `@require_GET`. GET requests never modify server state.
 4. **Server-Side Price Validation**:
    Prices sent from client requests are ignored. All calculations query live database `Product` records.
-5. **Atomic Transactions**:
-   Mutations affecting multiple rows (`cart_add_bundle`, `cart_optimize_accept`) are wrapped in `transaction.atomic()` to guarantee all-or-nothing execution.
+5. **Atomic Transactions & CAS**:
+   Mutations affecting multiple rows (`cart_add_bundle`, `cart_optimize_accept`, `checkout_confirm`) are wrapped in `transaction.atomic()` with database Compare-and-Swap conditional updates to guarantee all-or-nothing execution without partial failures.

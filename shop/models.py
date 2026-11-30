@@ -335,8 +335,8 @@ class RecommendationRule(models.Model):
 
 class Order(models.Model):
     """
-    A confirmed purchase (Phase 06 adds checkout creation).
-    Defined here so the full schema is established from Phase 01.
+    A confirmed purchase (Phase 06).
+    Snapshots total, budget, savings, and order lines at purchase time.
     """
     STATUS_PENDING = 'pending'
     STATUS_CONFIRMED = 'confirmed'
@@ -345,6 +345,13 @@ class Order(models.Model):
         (STATUS_PENDING, 'Pending'),
         (STATUS_CONFIRMED, 'Confirmed'),
         (STATUS_CANCELLED, 'Cancelled'),
+    ]
+
+    PAYMENT_COD = 'cod'
+    PAYMENT_SIMULATION = 'simulation'
+    PAYMENT_CHOICES = [
+        (PAYMENT_COD, 'Cash on Delivery (COD)'),
+        (PAYMENT_SIMULATION, 'Simulated Payment (Demo Sandbox)'),
     ]
 
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name='orders')
@@ -360,6 +367,25 @@ class Order(models.Model):
         blank=True,
         help_text='Customer budget at time of order; null if no budget was set',
     )
+    savings_realized = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text='Actual savings realized via optimization proposals on this order',
+    )
+    payment_method = models.CharField(
+        max_length=30,
+        choices=PAYMENT_CHOICES,
+        default=PAYMENT_COD,
+        help_text='Simulated payment or COD — no live gateway integration',
+    )
+    idempotency_key = models.CharField(
+        max_length=64,
+        blank=True,
+        null=True,
+        unique=True,
+        help_text='Unique submission token to prevent duplicate order placement',
+    )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -368,6 +394,18 @@ class Order(models.Model):
 
     def __str__(self):
         return f'Order #{self.pk} by {self.user.username} — ₹{self.total:,.2f}'
+
+    @property
+    def total_paise(self) -> int:
+        return int(self.total * 100)
+
+    @property
+    def budget_snapshot_paise(self):
+        return int(self.budget_snapshot * 100) if self.budget_snapshot is not None else None
+
+    @property
+    def savings_realized_paise(self) -> int:
+        return int(self.savings_realized * 100)
 
 
 class OrderItem(models.Model):
@@ -393,6 +431,7 @@ class OrderItem(models.Model):
     )
     product_name = models.CharField(max_length=200, help_text='Snapshot of name at order time')
     product_sku = models.CharField(max_length=20, help_text='Snapshot of SKU at order time')
+    category_name = models.CharField(max_length=100, blank=True, help_text='Snapshot of category name')
     unit_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -406,3 +445,7 @@ class OrderItem(models.Model):
     @property
     def subtotal(self) -> Decimal:
         return self.unit_price * self.quantity
+
+    @property
+    def subtotal_paise(self) -> int:
+        return int(self.subtotal * 100)

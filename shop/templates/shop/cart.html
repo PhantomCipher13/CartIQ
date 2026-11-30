@@ -310,12 +310,11 @@
 
             <!-- Checkout Button -->
             <div class="d-grid gap-2">
-              <button type="button" class="btn btn-success fw-bold"
-                      id="checkout-btn"
-                      {% if analytics.is_over_budget or not items %}disabled aria-disabled="true"{% endif %}>
+              <a href="{% url 'checkout' %}" class="btn btn-success fw-bold {% if analytics.is_over_budget or not items %}disabled aria-disabled="true"{% endif %}"
+                 id="checkout-btn">
                 <i class="bi bi-bag-check me-1" aria-hidden="true"></i>
                 {% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}
-              </button>
+              </a>
             </div>
 
           </div><!-- /card-body -->

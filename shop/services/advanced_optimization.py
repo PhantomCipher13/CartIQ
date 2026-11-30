@@ -24,6 +24,22 @@ from shop.services.compatibility import check_compatibility
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Search Status Constants
+# ─────────────────────────────────────────────────────────────────────────────
+
+STATUS_EXACT_OPTIMAL = 'exact_optimal'
+STATUS_TRUNCATED_FEASIBLE = 'truncated_feasible'
+STATUS_TRUNCATED_INFEASIBLE = 'truncated_infeasible'
+STATUS_PROVEN_INFEASIBLE = 'proven_infeasible'
+STATUS_GREEDY_FAILURE = 'greedy_failure'
+STATUS_GREEDY_FEASIBLE = 'greedy_feasible'
+
+# Backward-compatibility alias
+STATUS_INFEASIBLE = 'infeasible'
+STATUS_OK = 'ok'
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Goal Definitions & Pre-configured Profiles
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -157,25 +173,25 @@ def evaluate_combination(
 
     # Calculate strategy-specific objective score
     if strategy == STRATEGY_MAX_SAVINGS:
-        # Objective: Maximize monetary savings while satisfying constraints
-        # Tie-breaker: small weight for utility
+        # Objective: Maximize monetary savings in INR
+        # Score is directly the savings in INR, with total utility as a fractional secondary tie-breaker
         savings_paise = budget_paise - total_cost
-        objective_score = float(savings_paise) + (total_utility * 10.0)
+        objective_score = float(savings_paise // 100) + (total_utility / 1000.0)
 
     elif strategy == STRATEGY_MAX_SUITABILITY:
         # Objective: Maximize total utility U(X)
-        # Tie-breaker: minor penalty for cost
-        cost_ratio = total_cost / budget_paise if budget_paise > 0 else 1.0
-        objective_score = (total_utility * 1000.0) - (cost_ratio * 10.0)
+        # Score is directly total utility points, with remaining budget ratio as a fractional secondary tie-breaker
+        savings_ratio = (budget_paise - total_cost) / budget_paise if budget_paise > 0 else 0.0
+        objective_score = float(total_utility) + (savings_ratio / 10.0)
 
     elif strategy == STRATEGY_BALANCED_VALUE:
-        # Balanced Pareto scalarization: 60% utility, 40% budget preservation
-        norm_utility = min(1.0, total_utility / 400.0)  # normalized approx max
+        # Balanced Pareto scalarization: 60% utility, 40% budget preservation on a 0-100 index
+        norm_utility = min(1.0, total_utility / 400.0)
         norm_savings = (budget_paise - total_cost) / budget_paise if budget_paise > 0 else 0.0
-        objective_score = (0.60 * norm_utility + 0.40 * norm_savings) * 1000.0
+        objective_score = (0.60 * norm_utility + 0.40 * norm_savings) * 100.0
 
     else:
-        objective_score = total_utility
+        objective_score = float(total_utility)
 
     return objective_score, total_cost, total_utility, True
 
@@ -269,7 +285,8 @@ def optimize_goal_setup(
     missing_essential = [slug for slug in essential_slugs if slug not in locked_categories and slug not in pools_by_category]
     if missing_essential:
         return {
-            'status': 'infeasible',
+            'status': STATUS_PROVEN_INFEASIBLE,
+            'search_status': STATUS_PROVEN_INFEASIBLE,
             'feasible': False,
             'reason': f"No in-stock candidates available for essential categories: {', '.join(missing_essential)}.",
             'products': [],
@@ -388,17 +405,26 @@ def _solve_backtracking(
             is_truncated = True
             return
 
-        # Prune if cost already exceeds budget
+        # Prune 1: Cost already exceeds budget
         if current_cost > budget_paise:
             return
 
-        # Prune if remaining essential categories cannot possibly fit
-        remaining_essential_cost = sum(
-            min_cost_by_category[category_order[i]]
-            for i in range(cat_index, len(category_order))
-            if category_order[i] in essential_slugs
+        # Prune 2: Calculate remaining uncovered essential categories
+        covered_slugs = {p.category.slug for p in current_items}
+        uncovered_essentials = essential_slugs - covered_slugs
+
+        # Remaining categories available in future search steps (from cat_index to end)
+        future_categories = set(category_order[cat_index:])
+
+        # If any essential category is neither currently covered nor available in future slots, prune!
+        if not uncovered_essentials.issubset(future_categories):
+            return
+
+        # Prune if minimum possible cost to fulfill remaining essential categories exceeds budget
+        min_remaining_essential_cost = sum(
+            min_cost_by_category[c] for c in uncovered_essentials
         )
-        if current_cost + remaining_essential_cost > budget_paise:
+        if current_cost + min_remaining_essential_cost > budget_paise:
             return
 
         # If all categories visited, evaluate combination
@@ -451,10 +477,18 @@ def _solve_backtracking(
     elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
     if not best_combination:
+        if is_truncated:
+            search_status = STATUS_TRUNCATED_INFEASIBLE
+            reason = 'Search reached safety limits (node limit / timeout) before finding a feasible combination. Problem is not proven infeasible.'
+        else:
+            search_status = STATUS_PROVEN_INFEASIBLE
+            reason = 'Exhaustive search proved no combination of products can satisfy all essential categories and constraints within the budget limit.'
+
         return {
-            'status': 'infeasible',
+            'status': search_status,
+            'search_status': search_status,
             'feasible': False,
-            'reason': 'Could not satisfy all essential categories and constraints within the budget limit.',
+            'reason': reason,
             'products': [],
             'total_cost_paise': 0,
             'total_cost_inr': 0,
@@ -462,6 +496,8 @@ def _solve_backtracking(
             'nodes_explored': nodes_explored,
             'is_truncated': is_truncated,
         }
+
+    search_status = STATUS_TRUNCATED_FEASIBLE if is_truncated else STATUS_EXACT_OPTIMAL
 
     # Format output items and trade-offs
     formatted_items = [
@@ -488,7 +524,8 @@ def _solve_backtracking(
     )
 
     return {
-        'status': 'ok',
+        'status': search_status,
+        'search_status': search_status,
         'feasible': True,
         'products': formatted_items,
         'item_count': len(formatted_items),
@@ -586,7 +623,8 @@ def _solve_greedy(
             # Greedy could not fulfill an essential category -> Infeasible!
             elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
             return {
-                'status': 'infeasible',
+                'status': STATUS_GREEDY_FAILURE,
+                'search_status': STATUS_GREEDY_FAILURE,
                 'feasible': False,
                 'reason': f"Greedy search failed to satisfy essential category '{cat_slug}' within remaining budget.",
                 'products': [],
@@ -605,7 +643,8 @@ def _solve_greedy(
 
     if not feasible:
         return {
-            'status': 'infeasible',
+            'status': STATUS_GREEDY_FAILURE,
+            'search_status': STATUS_GREEDY_FAILURE,
             'feasible': False,
             'reason': 'Greedy solution violated budget or essential category coverage.',
             'products': [],
@@ -640,7 +679,8 @@ def _solve_greedy(
     )
 
     return {
-        'status': 'ok',
+        'status': STATUS_GREEDY_FEASIBLE,
+        'search_status': STATUS_GREEDY_FEASIBLE,
         'feasible': True,
         'products': formatted_items,
         'item_count': len(formatted_items),
@@ -693,4 +733,99 @@ def _generate_setup_explanation(
         'savings_inr': savings_inr,
         'omitted_preferred': uncovered_preferred,
         'omitted_optional': uncovered_optional,
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Verification Helper: Independent Brute-Force Reference Solver
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _solve_brute_force_reference(
+    locked_products: List[Product],
+    pools_by_category: Dict[str, List[Product]],
+    essential_slugs: Set[str],
+    preferred_slugs: Set[str],
+    optional_slugs: Set[str],
+    budget_paise: int,
+    strategy: str,
+    min_specs: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Independent, unpruned brute-force reference implementation.
+    Generates the full Cartesian product of category candidate selections.
+    Used in regression tests to mathematically verify the optimality of Bounded Backtracking.
+    """
+    import itertools
+
+    if min_specs is None:
+        min_specs = {}
+
+    category_list = list(pools_by_category.keys())
+    choice_lists = []
+    for cat in category_list:
+        items = list(pools_by_category[cat])
+        if cat not in essential_slugs:
+            # Non-essential categories can be omitted (None candidate)
+            choice_lists.append(items + [None])
+        else:
+            choice_lists.append(items)
+
+    best_score = -1e9
+    best_combination: Optional[List[Product]] = None
+    best_cost = 0
+    best_utility = 0.0
+
+    for combo in itertools.product(*choice_lists):
+        selected = [p for p in combo if p is not None] + list(locked_products)
+
+        # Enforce maximum 1 primary product per setup
+        primary = next((p for p in selected if p.role == Product.ROLE_PRIMARY), None)
+        has_multiple_primaries = sum(1 for p in selected if p.role == Product.ROLE_PRIMARY) > 1
+        if has_multiple_primaries:
+            continue
+
+        if primary:
+            compat_ok = True
+            for acc in selected:
+                if acc.role == Product.ROLE_ACCESSORY:
+                    is_c, _, _ = check_compatibility(primary, acc)
+                    if not is_c:
+                        compat_ok = False
+                        break
+            if not compat_ok:
+                continue
+
+        score, cost, utility, feasible = evaluate_combination(
+            selected, budget_paise, strategy, essential_slugs, preferred_slugs, optional_slugs, min_specs
+        )
+        if feasible:
+            curr_skus = ",".join(sorted(p.sku for p in selected))
+            best_skus = ",".join(sorted(p.sku for p in best_combination)) if best_combination else ""
+
+            if (score > best_score or
+                (score == best_score and cost < best_cost) or
+                (score == best_score and cost == best_cost and curr_skus < best_skus)):
+                best_score = score
+                best_combination = list(selected)
+                best_cost = cost
+                best_utility = utility
+
+    if not best_combination:
+        return {
+            'status': STATUS_PROVEN_INFEASIBLE,
+            'search_status': STATUS_PROVEN_INFEASIBLE,
+            'feasible': False,
+            'products': [],
+            'total_cost_paise': 0,
+            'objective_score': -1e9,
+        }
+
+    return {
+        'status': STATUS_EXACT_OPTIMAL,
+        'search_status': STATUS_EXACT_OPTIMAL,
+        'feasible': True,
+        'products': best_combination,
+        'total_cost_paise': best_cost,
+        'objective_score': round(best_score, 2),
+        'total_utility': round(best_utility, 2),
     }

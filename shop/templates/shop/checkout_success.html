@@ -1,0 +1,108 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Order Confirmed #{{ order.id }} — CartIQ{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center" style="max-width: 800px;">
+
+  <!-- Success Icon & Header -->
+  <div class="mb-4">
+    <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex p-3 text-success mb-3">
+      <i class="bi bi-check-circle-fill display-4"></i>
+    </div>
+    <h1 class="h2 fw-bold text-success mb-2">Order Confirmed!</h1>
+    <p class="text-muted">
+      Thank you for shopping with CartIQ. Your order <strong>#{{ order.id }}</strong> has been placed and inventory has been atomically deducted.
+    </p>
+  </div>
+
+  <!-- Order Details Card -->
+  <div class="card shadow-sm border-0 text-start mb-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+      <div>
+        <span class="fw-bold">Order #{{ order.id }}</span>
+        <span class="badge bg-success ms-2">{{ order.get_status_display }}</span>
+      </div>
+      <span class="small text-white-50">{{ order.created_at|date:"F j, Y, g:i a" }}</span>
+    </div>
+
+    <div class="card-body p-4">
+
+      <!-- Meta stats row -->
+      <div class="row g-3 text-center mb-4 p-3 bg-light rounded border">
+        <div class="col-sm-3">
+          <span class="text-muted small">Total Paid</span>
+          <div class="fw-bold fs-5 text-primary">₹{{ order.total|floatformat:2 }}</div>
+        </div>
+        <div class="col-sm-3">
+          <span class="text-muted small">Budget Ceiling</span>
+          <div class="fw-bold fs-5 text-dark">
+            {% if order.budget_snapshot %}₹{{ order.budget_snapshot|floatformat:2 }}{% else %}—{% endif %}
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <span class="text-muted small">Savings Realized</span>
+          <div class="fw-bold fs-5 text-success">
+            {% if order.savings_realized > 0 %}₹{{ order.savings_realized|floatformat:2 }}{% else %}₹0.00{% endif %}
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <span class="text-muted small">Payment Method</span>
+          <div class="fw-bold fs-5 text-secondary">{{ order.get_payment_method_display }}</div>
+        </div>
+      </div>
+
+      <!-- Line items table -->
+      <h6 class="fw-bold mb-3"><i class="bi bi-list-check me-2 text-primary"></i>Immutable Item Snapshots</h6>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Item Snapshot</th>
+              <th>Category</th>
+              <th class="text-center">Qty</th>
+              <th class="text-end">Unit Price</th>
+              <th class="text-end">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <strong>{{ item.product_name }}</strong>
+                  <span class="badge bg-secondary badge-sku ms-1">{{ item.product_sku }}</span>
+                </td>
+                <td><span class="badge bg-light text-dark border">{{ item.category_name|default:"General" }}</span></td>
+                <td class="text-center fw-bold">{{ item.quantity }}</td>
+                <td class="text-end">₹{{ item.unit_price|floatformat:2 }}</td>
+                <td class="text-end fw-bold text-primary">₹{{ item.subtotal|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-info py-2 small mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        <strong>Receipt Guarantee:</strong> Price and product details are immutably snapshotted in <code>OrderItem</code>. Future changes to catalogue prices or stock will not alter this receipt.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Navigation Action Buttons -->
+  <div class="d-flex flex-wrap justify-content-center gap-3">
+    <a href="{% url 'order_list' %}" class="btn btn-outline-primary fw-semibold">
+      <i class="bi bi-clock-history me-1"></i>View All Orders
+    </a>
+    <a href="{% url 'analytics_dashboard' %}" class="btn btn-warning fw-bold text-dark">
+      <i class="bi bi-graph-up-arrow me-1"></i>View Spend Analytics
+    </a>
+    <a href="{% url 'product_list' %}" class="btn btn-success fw-semibold">
+      <i class="bi bi-cart me-1"></i>Continue Shopping
+    </a>
+  </div>
+
+</div>
+{% endblock %}

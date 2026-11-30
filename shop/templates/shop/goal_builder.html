@@ -162,8 +162,14 @@
             </table>
           </div>
 
-          <!-- Add All to Cart Button -->
-          <div class="d-flex justify-content-end gap-2">
+          <!-- Add All to Cart Controls -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="builder-replace-cart" checked>
+              <label class="form-check-label small fw-semibold" for="builder-replace-cart">
+                Replace existing cart items with this setup
+              </label>
+            </div>
             <button type="button" class="btn btn-success fw-bold" id="btn-add-setup-to-cart" onclick="addSetupToCart()">
               <i class="bi bi-cart-plus me-1"></i>Add Synthesized Setup to Cart
             </button>
@@ -277,10 +283,13 @@ async function addSetupToCart() {
   const budgetInr = document.getElementById('builder-budget-input').value;
   const budgetPaise = parseInt(budgetInr, 10) * 100;
 
+  const replaceCart = document.getElementById('builder-replace-cart')?.checked || false;
+
   try {
     const data = await postJSON('/cart/bundle/add/', {
       bundle_items: window.currentSetupProducts,
-      budget_paise: budgetPaise
+      budget_paise: budgetPaise,
+      replace_cart: replaceCart,
     });
     showToast('Setup added to cart!');
     window.location.href = '/cart/';

@@ -40,7 +40,7 @@
 
                 <!-- Total -->
                 <td class="fw-bold text-primary">
-                  ₹{{ order.total_inr|floatformat:0 }}
+                  ₹{{ order.total|floatformat:2 }}
                 </td>
 
                 <!-- Status badge -->
@@ -71,8 +71,8 @@
 
                 <!-- View button -->
                 <td class="text-center">
-                  <a href="#" class="btn btn-sm btn-outline-primary" aria-label="View order #{{ order.id }}">
-                    <i class="bi bi-eye me-1" aria-hidden="true"></i>View
+                  <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-primary" aria-label="View order #{{ order.id }}">
+                    <i class="bi bi-eye me-1" aria-hidden="true"></i>View Receipt
                   </a>
                 </td>
               </tr>

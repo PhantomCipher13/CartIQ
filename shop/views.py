@@ -24,20 +24,22 @@ Security rules enforced here:
 """
 
 import json
+import uuid
 from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_GET
 
 from .forms import RegistrationForm
-from .models import Cart, CartItem, Category, Order, Product
-from .services.analytics import compute_cart_analytics
+from .models import Cart, CartItem, Category, Order, OrderItem, Product
+from .services.analytics import compute_cart_analytics, compute_full_dashboard_analytics
 from .services.recommendation import get_recommendations
 from .services.advanced_optimization import (
     optimize_goal_setup,
@@ -477,8 +479,10 @@ def cart_optimize_accept(request):
         # 409 Conflict indicates the cart/proposal is stale and cannot be applied
         return JsonResponse({'status': 'conflict', 'message': message}, status=409)
 
-    # Clear active proposal from session upon successful acceptance
+    # Clear active proposal from session upon successful acceptance and record realized savings
+    request.session['last_accepted_savings_paise'] = cached_proposal.get('total_savings_paise', 0)
     request.session.pop('active_proposal', None)
+    request.session.modified = True
 
     return JsonResponse({
         'status': 'ok',
@@ -523,11 +527,17 @@ def cart_add_bundle(request):
         total_bundle_cost_paise = 0
         products_to_add = []
 
-        # Map current quantities in cart for accurate cumulative stock validation
-        existing_qtys = {
-            item.product_id: item.quantity
-            for item in cart.items.select_for_update()
-        }
+        replace_cart = bool(data.get('replace_cart', False))
+        if replace_cart:
+            cart.items.all().delete()
+            existing_qtys = {}
+            remaining_for_check = int(cart.budget * 100) if cart.budget else None
+        else:
+            existing_qtys = {
+                item.product_id: item.quantity
+                for item in cart.items.select_for_update()
+            }
+            remaining_for_check = cart.remaining_paise
 
         for entry in items_to_add:
             prod_id = entry.get('product_id')
@@ -552,13 +562,13 @@ def cart_add_bundle(request):
             existing_qtys[prod.id] = current_qty + qty
 
         # Check collective budget limit!
-        if cart.remaining_paise is not None and total_bundle_cost_paise > cart.remaining_paise:
+        if remaining_for_check is not None and total_bundle_cost_paise > remaining_for_check:
             return JsonResponse(
                 {
                     'status': 'error',
                     'message': (
                         f"Collective bundle cost (₹{total_bundle_cost_paise // 100:,}) "
-                        f"exceeds your remaining budget (₹{cart.remaining_paise // 100:,})."
+                        f"exceeds your remaining budget (₹{remaining_for_check // 100:,})."
                     ),
                 },
                 status=400,
@@ -579,14 +589,195 @@ def cart_add_bundle(request):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Order views (Phase 06 stubs — full checkout in Phase 06)
+# Phase 06: Atomic Checkout & Analytics Views
 # ─────────────────────────────────────────────────────────────────────────────
 
 @login_required
+def checkout_view(request):
+    """
+    Renders the checkout review and confirmation page.
+    Validates cart contents, live stock, and budget constraints.
+    Generates an idempotency token to prevent duplicate order submissions.
+    """
+    cart = _get_or_create_cart(request.user)
+    items = list(cart.items.select_related('product', 'product__category').all())
+
+    if not items:
+        messages.warning(request, "Your cart is currently empty. Add products before checking out.")
+        return redirect('cart')
+
+    analytics = compute_cart_analytics(cart)
+    is_over_budget = (cart.budget is not None and cart.total > cart.budget)
+
+    # Check live stock for every cart item
+    stock_issues = []
+    for it in items:
+        if it.product.stock < it.quantity:
+            stock_issues.append({
+                'product': it.product,
+                'requested': it.quantity,
+                'available': it.product.stock,
+            })
+
+    # Generate a fresh idempotency token and store in session
+    idempotency_token = uuid.uuid4().hex
+    request.session['checkout_token'] = idempotency_token
+
+    return render(request, 'shop/checkout.html', {
+        'cart': cart,
+        'items': items,
+        'analytics': analytics,
+        'is_over_budget': is_over_budget,
+        'stock_issues': stock_issues,
+        'idempotency_token': idempotency_token,
+        'payment_choices': Order.PAYMENT_CHOICES,
+    })
+
+
+@login_required
+@require_POST
+def checkout_confirm(request):
+    """
+    Executes atomic order creation with conditional inventory decrement.
+
+    Safety & Reliability Guarantees:
+    1. Idempotency verification prevents double-submission / multiple charges.
+    2. Empty carts and over-budget carts are strictly rejected.
+    3. Conditional atomic stock updates via Django F expressions verify affected row counts:
+       Product.objects.filter(pk=p.pk, stock__gte=qty).update(stock=F('stock') - qty)
+       If any product fails, an exception rolls back the entire transaction.
+    4. Immutable OrderItem snapshots preserve unit price, SKU, product name, and category.
+    5. Cart is cleared ONLY after successful order and line items commit.
+    """
+    idempotency_token = request.POST.get('idempotency_token', '').strip()
+
+    # Protection against duplicate order submission
+    if idempotency_token and Order.objects.filter(idempotency_key=idempotency_token).exists():
+        existing_order = Order.objects.get(idempotency_key=idempotency_token)
+        messages.info(request, f"Order #{existing_order.id} was already placed.")
+        return redirect('checkout_success', order_id=existing_order.id)
+
+    expected_token = request.session.get('checkout_token')
+    if not idempotency_token or idempotency_token != expected_token:
+        messages.error(request, "Invalid or expired checkout session. Please review and place your order again.")
+        return redirect('checkout')
+
+    cart = _get_or_create_cart(request.user)
+    cart_items = list(cart.items.select_related('product', 'product__category').all())
+
+    if not cart_items:
+        messages.error(request, "Cannot place order: your cart is empty.")
+        return redirect('cart')
+
+    if cart.budget is not None and cart.total > cart.budget:
+        messages.error(
+            request,
+            f"Cannot place order: your cart total (₹{cart.total:,.2f}) exceeds your budget limit (₹{cart.budget:,.2f}). Please optimize or adjust your cart."
+        )
+        return redirect('checkout')
+
+    payment_method = request.POST.get('payment_method', Order.PAYMENT_COD)
+    if payment_method not in (Order.PAYMENT_COD, Order.PAYMENT_SIMULATION):
+        payment_method = Order.PAYMENT_COD
+
+    try:
+        with transaction.atomic():
+            # Step 1: Atomic conditional inventory deduction
+            for it in cart_items:
+                prod = it.product
+                # Conditional CAS update:
+                # In SQL: UPDATE shop_product SET stock = stock - qty WHERE id = ? AND stock >= qty;
+                rows_updated = Product.objects.filter(
+                    pk=prod.pk,
+                    stock__gte=it.quantity
+                ).update(stock=F('stock') - it.quantity)
+
+                if rows_updated != 1:
+                    raise ValidationError(
+                        f"Insufficient stock for {prod.name}. Requested {it.quantity}, but only {prod.stock} units remain available. Order rolled back."
+                    )
+
+            # Step 2: Attribute realized optimization savings from this session if present
+            last_accepted = request.session.pop('last_accepted_savings_paise', 0)
+            savings_realized = Decimal(last_accepted) / 100 if last_accepted > 0 else Decimal('0.00')
+
+            # Step 3: Create confirmed Order snapshot
+            order = Order.objects.create(
+                user=request.user,
+                total=cart.total,
+                budget_snapshot=cart.budget,
+                savings_realized=savings_realized,
+                payment_method=payment_method,
+                idempotency_key=idempotency_token,
+                status=Order.STATUS_CONFIRMED,
+            )
+
+            # Step 4: Create immutable OrderItem snapshots
+            order_items = []
+            for it in cart_items:
+                order_items.append(OrderItem(
+                    order=order,
+                    product=it.product,
+                    product_name=it.product.name,
+                    product_sku=it.product.sku,
+                    category_name=it.product.category.name,
+                    unit_price=it.product.price,
+                    quantity=it.quantity,
+                ))
+            OrderItem.objects.bulk_create(order_items)
+
+            # Step 5: Clear cart only after order and lines are successfully committed
+            cart.items.all().delete()
+
+            # Invalidate session checkout token
+            request.session.pop('checkout_token', None)
+
+    except ValidationError as err:
+        messages.error(request, str(err.message if hasattr(err, 'message') else err))
+        return redirect('checkout')
+
+    messages.success(request, f"Order #{order.id} placed successfully! Thank you for shopping with CartIQ.")
+    return redirect('checkout_success', order_id=order.id)
+
+
+@login_required
+def checkout_success_view(request, order_id):
+    """
+    Renders the order confirmation page.
+    """
+    order = get_object_or_404(Order, pk=order_id, user=request.user)
+    items = order.items.select_related('product').all()
+    return render(request, 'shop/checkout_success.html', {
+        'order': order,
+        'items': items,
+    })
+
+
+@login_required
 def order_list(request):
-    """List the authenticated user's orders."""
-    orders = Order.objects.filter(user=request.user).prefetch_related('items')
+    """List the authenticated user's past orders."""
+    orders = Order.objects.filter(user=request.user).prefetch_related('items').order_by('-created_at')
     return render(request, 'shop/order_list.html', {'orders': orders})
+
+
+@login_required
+def order_detail_view(request, order_id):
+    """View details of a specific past order."""
+    order = get_object_or_404(Order, pk=order_id, user=request.user)
+    items = order.items.select_related('product').all()
+    return render(request, 'shop/order_detail.html', {
+        'order': order,
+        'items': items,
+    })
+
+
+@login_required
+def analytics_dashboard_view(request):
+    """
+    Renders the personal shopping intelligence and spend analytics dashboard.
+    """
+    data = compute_full_dashboard_analytics(request.user)
+    return render(request, 'shop/analytics.html', data)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

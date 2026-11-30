@@ -11,6 +11,9 @@ Monetary values:
 """
 
 from decimal import Decimal
+from typing import Dict, List, Any, Optional
+
+from shop.models import Cart, Order, OrderItem, Product
 
 
 def compute_cart_analytics(cart) -> dict:
@@ -63,3 +66,116 @@ def _fmt(paise: int) -> str:
     sign = '-' if paise < 0 else ''
     val = abs(paise) // 100
     return f'{sign}{val:,}'
+
+
+def compute_cart_category_spend(cart: Cart) -> List[Dict[str, Any]]:
+    """
+    Compute breakdown of spending across product categories in the active cart.
+    Returns list of dicts: [
+        {'category_name': str, 'slug': str, 'total_paise': int, 'total_inr': int, 'pct_of_total': float, 'item_count': int}
+    ]
+    """
+    category_totals: Dict[str, Dict[str, Any]] = {}
+    cart_total_paise = cart.total_paise
+
+    for item in cart.items.select_related('product', 'product__category').all():
+        cat = item.product.category
+        if cat.slug not in category_totals:
+            category_totals[cat.slug] = {
+                'category_name': cat.name,
+                'slug': cat.slug,
+                'total_paise': 0,
+                'item_count': 0,
+            }
+        category_totals[cat.slug]['total_paise'] += item.subtotal_paise
+        category_totals[cat.slug]['item_count'] += item.quantity
+
+    result = []
+    for cat_slug, data in sorted(category_totals.items(), key=lambda x: -x[1]['total_paise']):
+        pct = round((data['total_paise'] / cart_total_paise * 100), 1) if cart_total_paise > 0 else 0.0
+        result.append({
+            'category_name': data['category_name'],
+            'slug': data['slug'],
+            'total_paise': data['total_paise'],
+            'total_inr': data['total_paise'] // 100,
+            'pct_of_total': pct,
+            'item_count': data['item_count'],
+        })
+    return result
+
+
+def compute_user_order_analytics(user) -> Dict[str, Any]:
+    """
+    Compute historical lifetime purchase analytics for an authenticated user.
+    """
+    orders = list(
+        Order.objects.filter(user=user, status=Order.STATUS_CONFIRMED)
+        .prefetch_related('items')
+        .order_by('-created_at')
+    )
+
+    total_orders = len(orders)
+    lifetime_total_paise = sum(o.total_paise for o in orders)
+    lifetime_savings_paise = sum(o.savings_realized_paise for o in orders)
+    avg_order_paise = (lifetime_total_paise // total_orders) if total_orders > 0 else 0
+
+    # Historical spend by category across confirmed orders
+    cat_spend: Dict[str, int] = {}
+    for o in orders:
+        for it in o.items.all():
+            cat = it.category_name or "General"
+            cat_spend[cat] = cat_spend.get(cat, 0) + it.subtotal_paise
+
+    category_history = []
+    for cat_name, amt_paise in sorted(cat_spend.items(), key=lambda x: -x[1]):
+        pct = round((amt_paise / lifetime_total_paise * 100), 1) if lifetime_total_paise > 0 else 0.0
+        category_history.append({
+            'category_name': cat_name,
+            'total_paise': amt_paise,
+            'total_inr': amt_paise // 100,
+            'pct': pct,
+        })
+
+    return {
+        'total_orders': total_orders,
+        'lifetime_total_paise': lifetime_total_paise,
+        'lifetime_total_inr': lifetime_total_paise // 100,
+        'lifetime_savings_paise': lifetime_savings_paise,
+        'lifetime_savings_inr': lifetime_savings_paise // 100,
+        'avg_order_paise': avg_order_paise,
+        'avg_order_inr': avg_order_paise // 100,
+        'category_history': category_history,
+        'recent_orders': orders[:5],
+    }
+
+
+def compute_full_dashboard_analytics(user) -> Dict[str, Any]:
+    """
+    Aggregate all analytics data for the /analytics/ dashboard.
+    Distinguishes potential savings (from draft cart) vs realized savings (from confirmed orders).
+    """
+    cart, _ = Cart.objects.get_or_create(user=user)
+    cart_metrics = compute_cart_analytics(cart)
+    cart_category_spend = compute_cart_category_spend(cart)
+    order_analytics = compute_user_order_analytics(user)
+
+    # Calculate potential optimization savings for current cart
+    potential_savings_paise = 0
+    potential_savings_inr = 0
+    if cart.item_count > 0 and cart.budget is not None and cart_metrics['is_over_budget']:
+        from shop.services.optimization import preview_optimization, STRATEGY_MAX_SAVINGS
+        try:
+            preview = preview_optimization(cart, strategy=STRATEGY_MAX_SAVINGS)
+            potential_savings_paise = preview.get('total_savings_paise', 0)
+            potential_savings_inr = preview.get('total_savings_inr', 0)
+        except Exception:
+            pass
+
+    return {
+        'cart': cart,
+        'cart_metrics': cart_metrics,
+        'cart_category_spend': cart_category_spend,
+        'order_analytics': order_analytics,
+        'potential_savings_paise': potential_savings_paise,
+        'potential_savings_inr': potential_savings_inr,
+    }

@@ -188,8 +188,17 @@ def run_benchmark_suite() -> Dict[str, Any]:
 
         results['scenarios'].append(sc_report)
 
-    # Compute averages
-    results['summary']['backtracking']['avg_objective_score'] = round(sum(bt_scores) / len(bt_scores), 2) if bt_scores else 0.0
-    results['summary']['greedy']['avg_objective_score'] = round(sum(greedy_scores) / len(greedy_scores), 2) if greedy_scores else 0.0
+    # Compute strategy-specific score metrics (never average across differing units!)
+    results['summary']['strategy_metrics'] = {}
+    for strat in [STRATEGY_BALANCED_VALUE, STRATEGY_MAX_SAVINGS, STRATEGY_MAX_SUITABILITY]:
+        sc_strat = [sc for sc in results['scenarios'] if sc['strategy'] == strat]
+        bt_sc = [s['backtracking']['objective_score'] for s in sc_strat if s['backtracking']['feasible']]
+        gr_sc = [s['greedy']['objective_score'] for s in sc_strat if s['greedy']['feasible']]
+        results['summary']['strategy_metrics'][strat] = {
+            'scenario_count': len(sc_strat),
+            'backtracking_avg_score': round(sum(bt_sc) / len(bt_sc), 2) if bt_sc else 0.0,
+            'greedy_avg_score': round(sum(gr_sc) / len(gr_sc), 2) if gr_sc else 0.0,
+            'unit': '0-100 Balanced Index' if strat == STRATEGY_BALANCED_VALUE else ('INR Savings (₹)' if strat == STRATEGY_MAX_SAVINGS else 'Utility Points'),
+        }
 
     return results

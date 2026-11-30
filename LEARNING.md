@@ -239,7 +239,73 @@ The bundle generator evaluates cumulative cost at each addition step.
 ---
 
 ## Phase 06 — Checkout and Analytics
-*(to be filled after Phase 06)*
+
+### Database Transactions & ACID Guarantees
+Converting a dynamic shopping cart into a permanent customer order is a multi-step operation:
+1. Validate cart contents, stock availability, and budget constraints.
+2. Deduplicate intent using an idempotency key.
+3. Decrement inventory for each selected item.
+4. Create the parent `Order` record.
+5. Create immutable `OrderItem` line items.
+6. Clear the customer's active cart.
+
+If an unhandled exception or server crash occurs midway, a database without transaction management would be left in an inconsistent state: inventory would be decremented and an order created, but line items would be missing.
+
+Django provides `transaction.atomic()`:
+```python
+with transaction.atomic():
+    # All database queries inside this block execute within a single transaction.
+    # If any exception is raised, the database automatically issues a ROLLBACK.
+```
+
+### Race Conditions & Compare-and-Swap (CAS) via Django `F` Expressions
+In high-concurrency environments, checking stock in Python before updating it creates a classic "time-of-check to time-of-use" (TOCTOU) race condition:
+```python
+# VULNERABLE:
+if product.stock >= qty:
+    # Another thread could buy the stock right here!
+    product.stock -= qty
+    product.save()
+```
+Even `select_for_update()` does not guarantee row locking on SQLite.
+CartIQ employs an atomic **Compare-and-Swap (CAS)** update using Django's `F` expression:
+```python
+rows_updated = Product.objects.filter(
+    pk=product.pk,
+    stock__gte=qty
+).update(stock=F('stock') - qty)
+
+if rows_updated == 0:
+    raise ValueError(f"Insufficient stock for {product.name}.")
+```
+Because the `stock >= qty` check and the decrement occur in the same SQL statement at the database engine level, no two concurrent threads can ever oversell an item below 0.
+
+### Idempotency Protection
+Network timeouts or impatient shoppers often lead to duplicate HTTP POST submissions.
+CartIQ generates a cryptographically random UUID `idempotency_key` when rendering the `/checkout/` review page:
+- On submission to `/checkout/confirm/`, CartIQ checks if an order with that `idempotency_key` already exists for the authenticated user.
+- If found, it safely redirects directly to the existing order confirmation page without re-running stock deductions or creating a second order.
+
+### Immutable Order Snapshots vs. Catalogue Mutations
+Product prices, titles, and descriptions change over time. Historical orders must represent a legally binding and unalterable financial contract:
+- `OrderItem` stores `product_name`, `product_sku`, `category_name`, and `price_at_purchase` as independent fields.
+- If an admin edits a product's price from ₹50,000 to ₹55,000 next month, historical receipts remain unchanged at ₹50,000.
+
+### Spend Analytics & Category Distribution
+The analytics service (`shop/services/analytics.py`) computes:
+- **Potential Savings**: Current Cart Total $-$ Proposed Optimizer Total.
+- **Realized Savings**: Cumulative sum of `order.savings_realized` across confirmed checkouts.
+- **Category Allocation**: Spend grouped by category for active cart items and historical orders.
+- **Order Metrics**: Total orders, average order value (AOV), and total lifetime expenditure.
+
+### Phase 06 Student Exercises
+
+1. **Exercise 6.1 (Stock CAS Rollback Simulation)**:
+   Write a test where two items are in the cart. Set item 1 stock to 5 and item 2 stock to 0. Call `/checkout/confirm/`. Verify that the transaction aborts with HTTP 400 and item 1's stock remains at 5 without decrementing.
+2. **Exercise 6.2 (Idempotency Token Deduplication)**:
+   Use `self.client.post` to submit the same `idempotency_key` twice. Verify that the second request returns a redirect to the existing order without creating a second `Order` in the database.
+3. **Exercise 6.3 (Category Spend Analytics by Month)**:
+   In `shop/services/analytics.py`, add a function `compute_monthly_spend_trend(user)` that groups orders by month (`created_at__month`) and calculates monthly expenditure.
 
 ## Phase 07 — UI and Accessibility
 *(to be filled after Phase 07)*

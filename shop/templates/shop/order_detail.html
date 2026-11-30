@@ -1,0 +1,102 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Order #{{ order.id }} Receipt — CartIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 860px;">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'order_list' %}">Orders</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Order #{{ order.id }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Order Receipt #{{ order.id }}</h1>
+    <span class="badge bg-success fs-6">{{ order.get_status_display }}</span>
+  </div>
+
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+      <span>Order Date: {{ order.created_at|date:"F j, Y, g:i a" }}</span>
+      <span class="small text-white-50">Customer: {{ order.user.username }}</span>
+    </div>
+    <div class="card-body p-4">
+
+      <!-- Highlights Row -->
+      <div class="row g-3 text-center mb-4 p-3 bg-light rounded border">
+        <div class="col-sm-3">
+          <span class="text-muted small">Total Cost</span>
+          <div class="fw-bold fs-5 text-primary">₹{{ order.total|floatformat:2 }}</div>
+        </div>
+        <div class="col-sm-3">
+          <span class="text-muted small">Budget Snapshot</span>
+          <div class="fw-bold fs-5 text-dark">
+            {% if order.budget_snapshot %}₹{{ order.budget_snapshot|floatformat:2 }}{% else %}None{% endif %}
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <span class="text-muted small">Savings Realized</span>
+          <div class="fw-bold fs-5 text-success">
+            {% if order.savings_realized > 0 %}₹{{ order.savings_realized|floatformat:2 }}{% else %}₹0.00{% endif %}
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <span class="text-muted small">Payment Method</span>
+          <div class="fw-bold fs-5 text-secondary">{{ order.get_payment_method_display }}</div>
+        </div>
+      </div>
+
+      <!-- Line items table -->
+      <h6 class="fw-bold mb-3"><i class="bi bi-receipt me-2 text-primary"></i>Items Snapshot</h6>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Item Snapshot</th>
+              <th>Category</th>
+              <th class="text-center">Qty</th>
+              <th class="text-end">Unit Price</th>
+              <th class="text-end">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <strong>{{ item.product_name }}</strong>
+                  <span class="badge bg-secondary badge-sku ms-1">{{ item.product_sku }}</span>
+                </td>
+                <td><span class="badge bg-light text-dark border">{{ item.category_name|default:"General" }}</span></td>
+                <td class="text-center fw-bold">{{ item.quantity }}</td>
+                <td class="text-end">₹{{ item.unit_price|floatformat:2 }}</td>
+                <td class="text-end fw-bold text-primary">₹{{ item.subtotal|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-secondary py-2 small mb-0">
+        <i class="bi bi-shield-check text-success me-1"></i>
+        This receipt reflects immutable snapshots taken at the time of purchase. Even if product prices or names change in the catalogue, your historical purchase record remains unchanged.
+      </div>
+
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <a href="{% url 'order_list' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Back to All Orders
+    </a>
+    <a href="{% url 'analytics_dashboard' %}" class="btn btn-warning fw-bold text-dark">
+      <i class="bi bi-graph-up-arrow me-1"></i>View Spending Analytics
+    </a>
+  </div>
+
+</div>
+{% endblock %}

@@ -289,3 +289,96 @@ Why does H1 rank higher than M2 despite M2 having higher priority?
 - 1. **Hard Constraint Guarantees**: A machine learning model (e.g. neural network or matrix factorization) outputs probabilistic predictions; it cannot mathematically guarantee that total cost will never exceed the budget ceiling by ₹1 or that a chosen accessory is physically pin-compatible.
 - 2. **Cold-Start & Zero-Data**: Combinatorial optimization solves the problem using product specifications and curated compatibility directly, without needing thousands of user interaction logs.
 - 3. **Explainability**: Every decision can be defended to an evaluator with mathematical proofs, constraint checks, and trade-off metrics.
+
+---
+
+## Phase 06 & Correctness Review — Atomic Checkout, Spend Analytics & Verification
+
+### Questions (attempt before reading answers)
+
+**Q26.** What is database atomicity, and why is `transaction.atomic()` critical when placing an order in CartIQ? What would happen if a failure occurred mid-way without a transaction?
+
+**Q27.** Explain race conditions in e-commerce inventory management. Why did CartIQ implement Django's `F('stock') - qty` conditional update (`filter(pk=p.pk, stock__gte=qty).update(...)`) rather than `select_for_update()` alone?
+
+**Q28.** What is an idempotency key? How does CartIQ prevent duplicate orders and double-charges if a customer double-clicks "Confirm Order" or refreshes their browser during checkout?
+
+**Q29.** Why do `Order` and `OrderItem` store immutable price and category snapshots (`price_at_purchase`, `product_name`, `product_sku`, `category_name`) instead of simply relying on foreign keys to `Product` and `Category`?
+
+**Q30.** In the analytics engine (`shop/services/analytics.py`), explain the difference between *Potential Savings* and *Realized Savings*. How are both tracked and displayed?
+
+**Q31.** What are the specific concurrency limitations of SQLite's file-based locking mechanism? How does CartIQ's architecture make it easy to migrate to PostgreSQL or MySQL in production?
+
+**Q32.** In the optimization correctness review, how did an unpruned brute-force reference solver (`_solve_brute_force_reference`) validate the correctness of the Branch-and-Bound Backtracking search?
+
+**Q33.** Describe the pruning bug discovered in backtracking where categories could be interleaved (essential and optional alternating). How does computing `uncovered_essentials = essential_slugs - covered_slugs` against `future_categories` guarantee correctness regardless of category permutation?
+
+**Q34.** Why was averaging benchmark objective scores across different strategies considered scientifically flawed? What units do `max_savings`, `max_suitability`, and `balanced_value` actually measure, and how are benchmark results now separated?
+
+**Q35.** Explain the 5 distinct optimization search status codes (`STATUS_EXACT_OPTIMAL`, `STATUS_TRUNCATED_FEASIBLE`, `STATUS_TRUNCATED_INFEASIBLE`, `STATUS_PROVEN_INFEASIBLE`, `STATUS_GREEDY_FAILURE`). Why is it vital never to report a truncated search as "optimal"?
+
+---
+
+### Answers
+
+**A26.**
+- **Atomicity** is the "A" in ACID (Atomicity, Consistency, Isolation, Durability). It dictates that a database transaction must execute as an indivisible unit: either all modifications succeed, or none do.
+- In CartIQ, checkout requires: 1) creating the `Order` record, 2) creating multiple `OrderItem` records, 3) decrementing stock for each product, and 4) clearing the user's cart.
+- Without `transaction.atomic()`, if stock decrement succeeds for product 1 but fails for product 2 (e.g. sudden stockout or network crash), product 1's stock would remain decremented without an order being recorded, or an order would be created without stock being reduced, corrupting database consistency. Inside `transaction.atomic()`, any exception triggers an immediate `ROLLBACK`.
+
+**A27.**
+- A **race condition** occurs when two concurrent requests read the same initial stock (e.g. stock=1), both pass validation, and both decrement stock, resulting in stock = -1 (overselling).
+- In SQLite, `select_for_update()` is largely a no-op because SQLite does not support row-level locking.
+- CartIQ solves this at the database engine level using an atomic **Compare-and-Swap (CAS)** update:
+  `Product.objects.filter(pk=p.pk, stock__gte=qty).update(stock=F('stock') - qty)`
+- This executes a single atomic SQL statement (`UPDATE shop_product SET stock = stock - 1 WHERE id = ? AND stock >= 1`). If another thread took the last unit first, the `stock >= 1` predicate fails and `rows_updated == 0`. CartIQ detects this and immediately raises an exception that rolls back the entire checkout transaction.
+
+**A28.**
+- An **idempotency key** is a unique client-generated token (UUID) representing an individual intent to perform a mutating action. An idempotent operation produces the exact same outcome regardless of how many times it is called.
+- When `/checkout/` renders, a unique `idempotency_key` is embedded in the form.
+- When `/checkout/confirm/` is submitted:
+  1. It checks `Order.objects.filter(user=request.user, idempotency_key=key).first()`.
+  2. If an order with that key already exists, CartIQ does NOT re-process the cart, re-decrement stock, or create a duplicate order. Instead, it gracefully redirects directly to `/checkout/success/<existing_order.id>/`.
+  3. This completely prevents duplicate orders and accidental double-charges.
+
+**A29.**
+- E-commerce catalogues are mutable: products are renamed, prices fluctuate with inflation or promotions, categories are reorganized, and discontinued items may be deleted.
+- If `OrderItem` only had a ForeignKey to `Product`, viewing an order from 6 months ago would dynamically recalculate the receipt using *today's* price and *today's* name, violating accounting principles, tax audits, and legal contracts.
+- By copying immutable snapshots (`price_at_purchase`, `product_name`, `product_sku`, `category_name`) onto `OrderItem` at checkout time, the historical record remains completely frozen forever, regardless of future catalogue edits.
+
+**A30.**
+- **Potential Savings**: The money a customer *could* save right now by accepting the CartIQ Optimizer's recommended substitutions on their active draft cart:
+  $$\text{Potential Savings} = \text{Current Cart Total} - \text{Optimizer Proposed Total}$$
+- **Realized Savings**: The actual, cumulative money the customer saved when they accepted optimization proposals and completed checkout:
+  $$\text{Realized Savings} = \sum_{\text{All Orders}} \text{order.savings_realized}$$
+- On the `/analytics/` dashboard, both metrics are presented side by side, allowing shoppers to see their historical efficiency and motivating them to optimize future carts.
+
+**A31.**
+- **SQLite Concurrency**: SQLite employs database-level file locking. A write operation acquires an exclusive lock on the entire `.sqlite3` database file. While multiple readers can read concurrently (especially in WAL mode), only one writer can write at any moment. High concurrent checkouts will queue or raise `OperationalError: database is locked`.
+- **Portability**: CartIQ encapsulates all database interactions through Django ORM idioms (`transaction.atomic()`, `F()` expressions, conditional `.update()`, `select_for_update()`). Migrating to PostgreSQL or MySQL requires only changing `DATABASES['default']` in `settings.py`—zero application code changes are needed.
+
+**A32.**
+- The brute-force reference solver (`_solve_brute_force_reference`) generates the complete Cartesian product across all eligible category candidates without any pruning, evaluates every combination, filters by budget and compatibility, and identifies the exact global optimum.
+- By running unit tests comparing `_solve_backtracking` against `_solve_brute_force_reference` on small catalogues, we mathematically verified that the branch-and-bound bounding heuristics prune non-optimal and invalid branches without ever pruning a branch containing the true global optimum.
+
+**A33.**
+- **The Bug**: An earlier draft assumed categories were ordered with all essential categories first, pruning using `essential_cats[cat_idx:]`. If essential and optional categories were interleaved (e.g. `[Laptop (E), Bag (Opt), Mouse (E), Hub (Opt)]`), advancing past `cat_idx=1` (Bag) would mistakenly skip the remaining cost requirement of Mouse.
+- **The Invariant Fix**: The remaining essential cost must be dynamically calculated as the set difference:
+  `uncovered_essentials = essential_slugs - covered_slugs`
+  Then, we verify that `uncovered_essentials` is a subset of the unvisited category slots:
+  `if not uncovered_essentials.issubset(future_categories): return  # Prune!`
+  And bound remaining cost by:
+  $$\text{Min Remaining} = \sum_{c \in \text{uncovered\_essentials}} \min_{p \in D_c}(\text{price}(p))$$
+  This is mathematically invariant to any ordering or permutation of categories.
+
+**A34.**
+- **Dimensional Inconsistency**: `max_savings` measures currency saved in Indian Rupees (₹), `max_suitability` measures dimensionless performance utility points (0–300+), and `balanced_value` measures a normalized 0–100 index.
+- Averaging ₹14,200 with 61.6 points and 266 points produces a meaningless aggregate number ($\approx 4,842$) that has no physical or mathematical meaning.
+- CartIQ's refactored benchmark reports each strategy's performance separately with clear units and brackets, upholding strict scientific integrity.
+
+**A35.**
+- `STATUS_EXACT_OPTIMAL`: The entire search space was explored (or proven bounded), mathematically guaranteeing the global optimum.
+- `STATUS_TRUNCATED_FEASIBLE`: Search reached safety limits (node limit or timeout); a valid setup satisfying all constraints was found, but a better one might exist in unvisited branches.
+- `STATUS_TRUNCATED_INFEASIBLE`: Search reached limits without discovering any valid setup; feasibility in unvisited branches is unknown.
+- `STATUS_PROVEN_INFEASIBLE`: Search exhaustively proved that no combination can satisfy the essential categories, budget, and compatibility constraints.
+- `STATUS_GREEDY_FAILURE`: Greedy heuristic failed to find a valid combination due to myopic early choices, even though a feasible solution may exist.
+- Claiming global optimality on a truncated search is academically dishonest and could lead shoppers to believe no better setup exists.

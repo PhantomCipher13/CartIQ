@@ -49,8 +49,15 @@ urlpatterns = [
     path('setup/builder/', views.goal_builder_view, name='goal_builder'),
     path('setup/builder/optimize/', views.goal_builder_optimize_api, name='goal_builder_optimize_api'),
 
-    # Orders (Phase 06 adds checkout)
+    # Checkout & Orders (Phase 06)
+    path('checkout/', views.checkout_view, name='checkout'),
+    path('checkout/confirm/', views.checkout_confirm, name='checkout_confirm'),
+    path('checkout/success/<int:order_id>/', views.checkout_success_view, name='checkout_success'),
     path('orders/', views.order_list, name='order_list'),
+    path('orders/<int:order_id>/', views.order_detail_view, name='order_detail'),
+
+    # Analytics Dashboard (Phase 06)
+    path('analytics/', views.analytics_dashboard_view, name='analytics_dashboard'),
 
     # Auth
     path('register/', views.register_view, name='register'),
