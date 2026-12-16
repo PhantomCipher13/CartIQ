@@ -124,6 +124,13 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # ── Primary key type ─────────────────────────────────────────────────────────
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ── Session ───────────────────────────────────────────────────────────────────
+# ── Session & Production HTTPS Security ──────────────────────────────────────
+# Local HTTP dev defaults safely when DEBUG=True; production settings activate when DEBUG=False.
 SESSION_COOKIE_HTTPONLY = True   # JS cannot read the session cookie
 CSRF_COOKIE_HTTPONLY = False     # JS needs to read the CSRF cookie for Fetch API
+SESSION_COOKIE_SECURE = os.environ.get('DJANGO_SESSION_COOKIE_SECURE', 'False' if DEBUG else 'True').lower() in ('true', '1', 'yes')
+CSRF_COOKIE_SECURE = os.environ.get('DJANGO_CSRF_COOKIE_SECURE', 'False' if DEBUG else 'True').lower() in ('true', '1', 'yes')
+SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', 'False' if DEBUG else 'True').lower() in ('true', '1', 'yes')
+SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '0' if DEBUG else '31536000'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_PRELOAD = os.environ.get('DJANGO_SECURE_HSTS_PRELOAD', 'False').lower() in ('true', '1', 'yes')

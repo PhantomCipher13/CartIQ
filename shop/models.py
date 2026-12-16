@@ -21,8 +21,10 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
+from django.templatetags.static import static
 
 from .formatting import format_inr_decimal
+from .validators import product_image_upload_path, validate_product_image_upload
 
 
 class Category(models.Model):
@@ -93,11 +95,18 @@ class Product(models.Model):
         help_text='Synthetic demo rating 0.0–5.0; not from real customers',
     )
 
-    # Store image path as CharField; full ImageField (Pillow) added in Phase 07
+    # Static asset path fallback preserved alongside validated user/admin upload support
     image = models.CharField(
         max_length=200,
         blank=True,
-        help_text='Relative path to image file; blank uses placeholder',
+        help_text='Relative static path to image asset; blank uses category illustration fallback',
+    )
+    uploaded_image = models.ImageField(
+        upload_to=product_image_upload_path,
+        blank=True,
+        null=True,
+        validators=[validate_product_image_upload],
+        help_text='Optional validated product image upload (JPEG/PNG/WebP, max 2 MB)',
     )
 
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default=ROLE_ACCESSORY)
@@ -135,6 +144,39 @@ class Product(models.Model):
     def formatted_price(self) -> str:
         """Formatted INR string with Indian grouping, preserving non-zero paise."""
         return format_inr_decimal(self.price)
+
+    @property
+    def display_image_url(self) -> str:
+        """
+        Return validated uploaded image URL when present; otherwise preserve
+        static product assets and category-level vector fallbacks.
+        """
+        if self.uploaded_image:
+            try:
+                return self.uploaded_image.url
+            except ValueError:
+                pass
+        if self.image:
+            cleaned = self.image.strip()
+            if cleaned.startswith('/') or cleaned.startswith('http://') or cleaned.startswith('https://'):
+                return cleaned
+            if cleaned.startswith('shop/'):
+                return static(cleaned)
+            return static(f'shop/img/{cleaned}')
+        cat_slug = self.category.slug if self.category_id else ''
+        cat_map = {
+            'laptops': 'shop/img/laptop.svg',
+            'mice': 'shop/img/mouse.svg',
+            'bags-cases': 'shop/img/bag.svg',
+            'hubs-adapters': 'shop/img/hub.svg',
+            'storage': 'shop/img/storage.svg',
+            'audio': 'shop/img/cable.svg',
+        }
+        if cat_slug in cat_map:
+            return static(cat_map[cat_slug])
+        if 'charger' in (self.slug or ''):
+            return static('shop/img/charger.svg')
+        return static('shop/img/cable.svg')
 
 
 class Cart(models.Model):

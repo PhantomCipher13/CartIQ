@@ -25,21 +25,7 @@
       <!-- LEFT: Vector Product Graphic -->
       <div class="col-lg-5">
         <div class="product-card-img-wrap rounded-4 p-4 text-center position-relative">
-          {% if product.category.slug == 'laptops' %}
-            <img src="{% static 'shop/img/laptop.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% elif product.category.slug == 'mice' %}
-            <img src="{% static 'shop/img/mouse.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% elif product.category.slug == 'bags-cases' %}
-            <img src="{% static 'shop/img/bag.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% elif product.category.slug == 'hubs-adapters' %}
-            <img src="{% static 'shop/img/hub.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% elif product.category.slug == 'storage' %}
-            <img src="{% static 'shop/img/storage.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% elif 'charger' in product.slug %}
-            <img src="{% static 'shop/img/charger.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% else %}
-            <img src="{% static 'shop/img/cable.svg' %}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
-          {% endif %}
+          <img src="{{ product.display_image_url }}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
 
           <div class="position-absolute top-0 start-0 m-3">
             {% if product.role == 'primary' %}

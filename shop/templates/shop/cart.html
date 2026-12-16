@@ -270,6 +270,13 @@
 
           <!-- Progress Meter -->
           <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center small mb-2">
+              <span class="text-secondary">Budget Status</span>
+              <span id="budget-status-badge"
+                    class="badge {% if analytics.budget_status == 'over_budget' %}bg-danger-subtle text-danger border border-danger-subtle{% elif analytics.budget_status == 'near_limit' or analytics.budget_status == 'budget_reached' %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% elif analytics.budget_status == 'within_budget' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-light text-secondary border{% endif %}">
+                {{ analytics.budget_status_label }}
+              </span>
+            </div>
             <div class="d-flex justify-content-between small mb-1">
               <span class="text-secondary">Utilization Progress</span>
               <span class="fw-bold text-dark text-tabular">
@@ -279,7 +286,7 @@
 
             <div class="budget-progress-track">
               <div id="budget-meter"
-                   class="budget-progress-fill {% if analytics.is_over_budget %}progress-danger{% elif analytics.utilization_pct >= 80 %}progress-caution{% else %}progress-safe{% endif %}"
+                   class="budget-progress-fill {% if analytics.budget_status == 'over_budget' %}progress-danger{% elif analytics.budget_status == 'near_limit' or analytics.budget_status == 'budget_reached' %}progress-caution{% else %}progress-safe{% endif %}"
                    style="width: {% if analytics.utilization_pct > 100 %}100{% else %}{{ analytics.utilization_pct|default:0 }}{% endif %}%;"
                    role="progressbar"
                    aria-valuenow="{{ analytics.utilization_pct|default:0 }}"
@@ -290,10 +297,14 @@
 
             <div class="d-flex justify-content-between align-items-center mt-2 small">
               <span class="text-secondary">Budget Margin:</span>
-              <span class="fw-bold {% if analytics.is_over_budget %}text-danger{% else %}text-success{% endif %}" id="display-remaining">
-                {% if analytics.is_over_budget %}
+              <span class="fw-bold {% if analytics.is_over_budget %}text-danger{% elif analytics.budget_status == 'near_limit' or analytics.budget_status == 'budget_reached' %}text-warning-emphasis{% elif analytics.budget_status == 'within_budget' %}text-success{% else %}text-secondary{% endif %}" id="display-remaining">
+                {% if analytics.budget_status == 'over_budget' %}
                   −₹{{ analytics.remaining_inr }} (Over Budget)
-                {% elif analytics.remaining_inr %}
+                {% elif analytics.budget_status == 'budget_reached' %}
+                  ₹0 Remaining (Budget Reached)
+                {% elif analytics.budget_status == 'near_limit' %}
+                  ₹{{ analytics.remaining_inr }} Remaining (Near Budget Limit)
+                {% elif analytics.remaining_inr is not None %}
                   ₹{{ analytics.remaining_inr }} Available
                 {% else %}
                   No budget limit set

@@ -34,9 +34,14 @@
     <!-- Budget Margin -->
     <div class="col-sm-6 col-lg-3">
       <div class="cartiq-card bg-white p-3 h-100">
-        <span class="text-secondary small fw-bold text-uppercase tracking-wider">Budget Margin</span>
-        <div class="h3 fw-bold {% if cart_metrics.is_over_budget %}text-danger{% else %}text-success{% endif %} my-1 text-tabular">
-          {% if cart_metrics.remaining_inr %}
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="text-secondary small fw-bold text-uppercase tracking-wider">Budget Margin</span>
+          <span class="badge {% if cart_metrics.budget_status == 'over_budget' %}bg-danger-subtle text-danger{% elif cart_metrics.budget_status == 'near_limit' or cart_metrics.budget_status == 'budget_reached' %}bg-warning-subtle text-warning-emphasis{% elif cart_metrics.budget_status == 'within_budget' %}bg-success-subtle text-success{% else %}bg-light text-secondary border{% endif %}">
+            {{ cart_metrics.budget_status_label }}
+          </span>
+        </div>
+        <div class="h3 fw-bold {% if cart_metrics.is_over_budget %}text-danger{% elif cart_metrics.budget_status == 'near_limit' or cart_metrics.budget_status == 'budget_reached' %}text-warning-emphasis{% else %}text-success{% endif %} my-1 text-tabular">
+          {% if cart_metrics.remaining_inr is not None %}
             {% if cart_metrics.is_over_budget %}−₹{{ cart_metrics.remaining_inr }}{% else %}₹{{ cart_metrics.remaining_inr }}{% endif %}
           {% else %}
             No Limit Set
@@ -95,22 +100,25 @@
         </div>
         <div class="p-4">
 
-          <!-- Budget Utilization Bar -->
+          <!-- Budget Utilization Bar (Accessible HTML Fallback + Live Status) -->
           <div class="mb-4">
             <div class="d-flex justify-content-between small fw-bold text-secondary mb-1">
-              <span>Budget Utilization</span>
-              <span class="text-dark">{% if cart_metrics.utilization_pct %}{{ cart_metrics.utilization_pct }}%{% else %}N/A{% endif %}</span>
+              <span>Budget Utilization ({{ cart_metrics.budget_status_label }})</span>
+              <span class="text-dark">{% if cart_metrics.utilization_pct is not None %}{{ cart_metrics.utilization_pct }}%{% else %}N/A{% endif %}</span>
             </div>
             <div class="budget-progress-track">
-              <div class="budget-progress-fill {% if cart_metrics.is_over_budget %}progress-danger{% elif cart_metrics.utilization_pct > 80 %}progress-caution{% else %}progress-safe{% endif %}"
-                   style="width: {% if cart_metrics.utilization_pct %}{{ cart_metrics.utilization_pct|floatformat:0 }}%{% else %}0%{% endif %};"
+              <div class="budget-progress-fill {% if cart_metrics.budget_status == 'over_budget' %}progress-danger{% elif cart_metrics.budget_status == 'near_limit' or cart_metrics.budget_status == 'budget_reached' %}progress-caution{% else %}progress-safe{% endif %}"
+                   style="width: {% if cart_metrics.utilization_pct %}{% if cart_metrics.utilization_pct > 100 %}100{% else %}{{ cart_metrics.utilization_pct|floatformat:0 }}{% endif %}%{% else %}0%{% endif %};"
                    role="progressbar"
                    aria-valuenow="{{ cart_metrics.utilization_pct|default:0 }}" aria-valuemin="0" aria-valuemax="100">
               </div>
             </div>
           </div>
 
-          <!-- Category Bars -->
+          <div id="plotly-budget-donut" class="mb-3" style="min-height: 230px;" role="img" aria-label="Budget utilization donut chart"></div>
+
+          <!-- Category Bars + Interactive Plotly Distribution -->
+          <div id="plotly-category-pie" class="mb-3" style="min-height: 220px;" role="img" aria-label="Category spending chart"></div>
           <h3 class="small fw-bold text-secondary text-uppercase tracking-wider mb-3">Spend by Category</h3>
           {% if cart_category_spend %}
             {% for cat in cart_category_spend %}
@@ -159,6 +167,8 @@
             </div>
           </div>
 
+          <div id="plotly-savings-bar" class="mb-3" style="min-height: 230px;" role="img" aria-label="Optimization and realized savings comparison bar chart"></div>
+
           <!-- Historical Category Spend -->
           <h3 class="small fw-bold text-secondary text-uppercase tracking-wider mb-3">Historical Spend by Category</h3>
           {% if order_analytics.category_history %}
@@ -195,6 +205,37 @@
     <div class="p-3 bg-light rounded-3 border text-center font-monospace fw-bold text-dark small mb-3">
       Score S = 0.40 × C + 0.25 × P + 0.20 × B + 0.15 × R
     </div>
+    <div id="plotly-recommendation-scores" class="mb-3" style="min-height: 220px;" role="img" aria-label="Top recommendation formula score breakdown chart"></div>
+    {% if recommendation_breakdown %}
+      <div class="table-responsive mb-3">
+        <table class="table table-sm table-bordered align-middle small mb-0" aria-label="Recommendation score breakdown fallback table">
+          <thead class="table-light">
+            <tr>
+              <th>SKU</th>
+              <th>Candidate</th>
+              <th class="text-end">0.40C</th>
+              <th class="text-end">0.25P</th>
+              <th class="text-end">0.20B</th>
+              <th class="text-end">0.15R</th>
+              <th class="text-end">Total S</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in recommendation_breakdown %}
+              <tr>
+                <td class="font-monospace">{{ rec.sku }}</td>
+                <td>{{ rec.name }}</td>
+                <td class="text-end text-tabular">{{ rec.c_contrib }}</td>
+                <td class="text-end text-tabular">{{ rec.p_contrib }}</td>
+                <td class="text-end text-tabular">{{ rec.b_contrib }}</td>
+                <td class="text-end text-tabular">{{ rec.r_contrib }}</td>
+                <td class="text-end fw-bold text-tabular">{{ rec.score }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
     <div class="row g-3 small">
       <div class="col-md-3">
         <strong class="text-dark">C = 100.0 (Compatibility)</strong>
@@ -260,4 +301,116 @@
   {% endif %}
 
 </div>
+
+{{ charts_payload|json_script:"analytics-charts-data" }}
+<script src="{% static 'shop/js/vendor/plotly-basic-2.35.2.min.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof window.Plotly === 'undefined') return;
+  const rawEl = document.getElementById('analytics-charts-data');
+  if (!rawEl) return;
+  const charts = JSON.parse(rawEl.textContent);
+  const commonLayout = {
+    margin: { t: 28, r: 16, b: 36, l: 48 },
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { family: 'Inter, system-ui, sans-serif', size: 12, color: '#334155' },
+  };
+  const cfg = { responsive: true, displayModeBar: false };
+
+  // 1. Budget Utilization Donut
+  const donutEl = document.getElementById('plotly-budget-donut');
+  if (donutEl) {
+    const bd = charts.budget_donut || {};
+    if (!bd.has_budget) {
+      donutEl.innerHTML = '<div class="text-secondary small py-3 text-center border rounded bg-light">Set a cart budget to render the interactive utilization donut chart.</div>';
+    } else {
+      const labels = bd.over_budget_excess_inr > 0
+        ? ['Within Budget Spend', 'Over-Budget Excess']
+        : ['Cart Spend', 'Remaining Budget'];
+      const values = bd.over_budget_excess_inr > 0
+        ? [bd.within_budget_spent_inr, bd.over_budget_excess_inr]
+        : [bd.spent_inr, bd.remaining_inr];
+      const colors = bd.over_budget_excess_inr > 0
+        ? ['#0F172A', '#DC2626']
+        : ['#2563EB', '#E2E8F0'];
+      Plotly.newPlot(donutEl, [{
+        type: 'pie',
+        hole: 0.58,
+        labels: labels,
+        values: values,
+        marker: { colors: colors },
+        textinfo: 'label+percent',
+        hovertemplate: '%{label}: ₹%{value:,.2f}<extra></extra>',
+      }], { ...commonLayout, height: 225, margin: { t: 10, r: 10, b: 10, l: 10 }, showlegend: false }, cfg);
+    }
+  }
+
+  // 2. Active vs Historical Category Spending Chart
+  const catEl = document.getElementById('plotly-category-pie');
+  if (catEl) {
+    const activeCats = charts.active_categories || [];
+    const histCats = charts.historical_categories || [];
+    const src = activeCats.length > 0 ? activeCats : histCats;
+    if (src.length === 0) {
+      catEl.innerHTML = '<div class="text-secondary small py-3 text-center border rounded bg-light">Add cart items or place an order to visualize category spend.</div>';
+    } else {
+      Plotly.newPlot(catEl, [{
+        type: 'pie',
+        labels: src.map(c => c.label),
+        values: src.map(c => c.total_inr),
+        textinfo: 'label+percent',
+        hovertemplate: '%{label}: ₹%{value:,.2f}<extra></extra>',
+      }], { ...commonLayout, height: 225, margin: { t: 24, r: 10, b: 10, l: 10 }, title: { text: activeCats.length > 0 ? 'Active Cart Category Share' : 'Historical Order Category Share', font: { size: 12 } } }, cfg);
+    }
+  }
+
+  // 3. Original vs Optimized & Realized Savings Comparison
+  const savEl = document.getElementById('plotly-savings-bar');
+  if (savEl) {
+    const oc = charts.optimization_comparison || {};
+    const barsX = [];
+    const barsY = [];
+    const barColors = [];
+    if (oc.has_preview) {
+      barsX.push('Original Cart', 'Proposed Optimized', 'Potential Swap Savings');
+      barsY.push(oc.original_total_inr, oc.proposed_total_inr, oc.potential_savings_inr);
+      barColors.push('#64748B', '#2563EB', '#059669');
+    }
+    if (oc.has_orders) {
+      barsX.push('Lifetime Order Spend', 'Realized Swap Savings');
+      barsY.push(oc.lifetime_spend_inr, oc.realized_savings_inr);
+      barColors.push('#0F172A', '#10B981');
+    }
+    if (barsX.length === 0) {
+      savEl.innerHTML = '<div class="text-secondary small py-3 text-center border rounded bg-light">Over-budget swap previews and confirmed orders appear here for comparison.</div>';
+    } else {
+      Plotly.newPlot(savEl, [{
+        type: 'bar',
+        x: barsX,
+        y: barsY,
+        marker: { color: barColors },
+        hovertemplate: '%{x}: ₹%{y:,.2f}<extra></extra>',
+      }], { ...commonLayout, height: 235, yaxis: { title: 'INR (₹)' } }, cfg);
+    }
+  }
+
+  // 4. Top Recommendation Weighted Score Breakdown
+  const recEl = document.getElementById('plotly-recommendation-scores');
+  if (recEl) {
+    const recs = charts.recommendation_scores || [];
+    if (recs.length === 0) {
+      recEl.innerHTML = '<div class="text-secondary small py-3 text-center border rounded bg-light">Add a primary device with remaining budget headroom in your cart to plot live candidate score components.</div>';
+    } else {
+      const xLabels = recs.map(r => r.sku);
+      Plotly.newPlot(recEl, [
+        { name: '0.40C Compatibility', type: 'bar', x: xLabels, y: recs.map(r => r.c_contrib), marker: { color: '#2563EB' } },
+        { name: '0.25P Priority', type: 'bar', x: xLabels, y: recs.map(r => r.p_contrib), marker: { color: '#0EA5E9' } },
+        { name: '0.20B Budget', type: 'bar', x: xLabels, y: recs.map(r => r.b_contrib), marker: { color: '#10B981' } },
+        { name: '0.15R Rating', type: 'bar', x: xLabels, y: recs.map(r => r.r_contrib), marker: { color: '#F59E0B' } },
+      ], { ...commonLayout, barmode: 'stack', height: 245, yaxis: { title: 'Score S (0–100)', range: [0, 105] }, legend: { orientation: 'h', y: -0.25 } }, cfg);
+    }
+  }
+});
+</script>
 {% endblock %}

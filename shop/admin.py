@@ -60,7 +60,7 @@ class ProductAdmin(admin.ModelAdmin):
             'fields': ('price', 'stock', 'rating'),
         }),
         ('Content', {
-            'fields': ('description', 'image', 'attributes'),
+            'fields': ('description', 'image', 'uploaded_image', 'attributes'),
         }),
     )
 

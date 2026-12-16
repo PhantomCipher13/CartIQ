@@ -506,20 +506,56 @@ function updateCartUI(data) {
       : ((data.budget_inr !== undefined && data.budget_inr !== null) ? '₹' + formatInr(data.budget_inr) : 'Not set')
   );
 
+  const statusBadge = document.getElementById('budget-status-badge');
+  const statusCode = data.budget_status || (
+    data.budget_paise === null || data.budget_paise === undefined
+      ? 'no_budget'
+      : (data.cart_total_paise > data.budget_paise
+          ? 'over_budget'
+          : (data.cart_total_paise === data.budget_paise
+              ? 'budget_reached'
+              : (data.cart_total_paise * 10 >= data.budget_paise * 9 ? 'near_limit' : 'within_budget')))
+  );
+  if (statusBadge) {
+    const labelMap = {
+      no_budget: 'No Budget Configured',
+      within_budget: 'Within Budget',
+      near_limit: 'Near Budget Limit',
+      budget_reached: 'Budget Reached',
+      over_budget: 'Over Budget',
+    };
+    statusBadge.textContent = data.budget_status_label || labelMap[statusCode] || 'Budget Status';
+    if (statusCode === 'over_budget') {
+      statusBadge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle';
+    } else if (statusCode === 'near_limit' || statusCode === 'budget_reached') {
+      statusBadge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+    } else if (statusCode === 'within_budget') {
+      statusBadge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+    } else {
+      statusBadge.className = 'badge bg-light text-secondary border';
+    }
+  }
+
   const remainEl = document.getElementById('display-remaining');
   if (remainEl && (data.remaining_paise !== undefined || data.remaining_inr !== undefined)) {
     const hasPaise = data.remaining_paise !== undefined;
     const isNull = hasPaise ? data.remaining_paise === null : data.remaining_inr === null;
-    if (isNull) {
+    if (isNull || statusCode === 'no_budget') {
       remainEl.textContent = 'No budget limit set';
       remainEl.className = 'fw-bold text-secondary';
     } else {
       const formattedRemain = hasPaise
         ? formatInr(Math.abs(data.remaining_paise) / 100)
         : formatInr(data.remaining_inr);
-      if (data.is_over_budget) {
+      if (statusCode === 'over_budget' || data.is_over_budget) {
         remainEl.textContent = `−₹${formattedRemain} (Over Budget)`;
         remainEl.className = 'fw-bold text-danger';
+      } else if (statusCode === 'budget_reached') {
+        remainEl.textContent = '₹0 Remaining (Budget Reached)';
+        remainEl.className = 'fw-bold text-warning-emphasis';
+      } else if (statusCode === 'near_limit') {
+        remainEl.textContent = `₹${formattedRemain} Remaining (Near Budget Limit)`;
+        remainEl.className = 'fw-bold text-warning-emphasis';
       } else {
         remainEl.textContent = `₹${formattedRemain} Available`;
         remainEl.className = 'fw-bold text-success';
@@ -534,9 +570,9 @@ function updateCartUI(data) {
     meter.setAttribute('aria-valuenow', data.utilization_pct ?? 0);
 
     meter.classList.remove('bg-success', 'bg-warning', 'bg-danger', 'progress-safe', 'progress-caution', 'progress-danger');
-    if (data.is_over_budget || (data.utilization_pct !== null && data.utilization_pct > 100)) {
+    if (statusCode === 'over_budget' || data.is_over_budget) {
       meter.classList.add('progress-danger');
-    } else if (data.utilization_pct !== null && data.utilization_pct >= 80) {
+    } else if (statusCode === 'near_limit' || statusCode === 'budget_reached') {
       meter.classList.add('progress-caution');
     } else {
       meter.classList.add('progress-safe');

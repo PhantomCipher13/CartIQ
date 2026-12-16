@@ -35,7 +35,7 @@
 2. **[LOW-03] Bounded Combinatorial Search Truncation Cap** (`shop/services/advanced_optimization.py`):
    Bounded backtracking caps traversal at `node_limit=10,000` nodes / `timeout_seconds=2.0`. Truncated runs accurately surface `truncated_feasible` or `truncated_infeasible` badges and never claim global optimality.
 3. **[ENV-01] Secondary System Python Blocked by Windows Application Control**:
-   Always run commands using `.venv\Scripts\python.exe` (Python `3.11.9`, `Django 5.2.19`, `Pandas 3.1.1`, `NumPy 2.4.6` verified working cleanly). `C:\Users\Admin\.local\bin\python3.15.exe` remains blocked by host Application Control policy.
+   Always run commands using `.venv\Scripts\python.exe` (Python `3.11.9`, `Django 5.2.19`, `Pandas 3.1.1`, `NumPy 2.4.6`, `Pillow 13.0.0` verified working cleanly). Host secondary Python binaries outside `.venv` may remain blocked by Windows Application Control policy.
 4. **[FACULTY-GAPS] Scoped vs Suggested Guidance Items** (see `FACULTY_REQUIREMENTS_MATRIX.md`):
    - Seeded catalogue contains **15 products / 6 categories / 14 distinct brands / 26 compat rows / 18 rules / 0 pre-seeded users** (vs PDF p.12 illustrative suggestion of 60–100 products / 80–150 rules).
    - `/products/` lacks standalone Brand dropdown and Min/Max price range filters (`FR-05`), uses `CharField` local static paths instead of uploaded `ImageField` validation (`FR-16`), and seeds via Python rather than CSV Pandas validation (`FR-19`).

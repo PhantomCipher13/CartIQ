@@ -10,60 +10,97 @@
   <div class="cartiq-card p-3 mb-4 bg-white">
     <form method="get" action="{% url 'product_list' %}" role="search" aria-label="Search and filter catalogue">
       {% if selected_category_slug %}<input type="hidden" name="category" value="{{ selected_category_slug }}">{% endif %}
-      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
       {% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}
 
-      <div class="row g-3 align-items-center">
-        <div class="col-lg-6">
-          <div class="input-group">
+      <div class="row g-2 align-items-end">
+        <div class="col-lg-4 col-md-6">
+          <label for="search-input" class="form-label mb-1 small text-secondary fw-semibold">Search</label>
+          <div class="input-group input-group-sm">
             <span class="input-group-text bg-light border-end-0 text-secondary">
-              <i class="bi bi-search"></i>
+              <i class="bi bi-search" aria-hidden="true"></i>
             </span>
             <input id="search-input"
                    type="text"
                    name="q"
                    value="{{ q }}"
                    class="form-control border-start-0 ps-0"
-                   placeholder="Search products by model, brand, or SKU…"
+                   placeholder="Model, brand, or SKU…"
                    aria-label="Search products">
-            {% if q %}
-              <a href="{% url 'product_list' %}" class="btn btn-outline-secondary" aria-label="Clear search">
-                <i class="bi bi-x-lg"></i>
-              </a>
-            {% endif %}
-            <button type="submit" class="btn btn-cartiq-primary">Search</button>
           </div>
         </div>
 
-        <div class="col-lg-6 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
-          <!-- Sort Dropdown -->
-          <div class="d-flex align-items-center gap-2">
-            <label for="sort-select" class="form-label mb-0 small text-secondary fw-semibold text-nowrap">Sort:</label>
-            <select id="sort-select" name="sort" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Sort products">
-              <option value="" {% if not sort %}selected{% endif %}>Default Order</option>
-              <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A–Z)</option>
+        <div class="col-lg-2 col-md-6">
+          <label for="brand-select" class="form-label mb-1 small text-secondary fw-semibold">Brand</label>
+          <select id="brand-select" name="brand" class="form-select form-select-sm" aria-label="Filter by brand">
+            <option value="">All Brands</option>
+            {% for b in brands %}
+              <option value="{{ b }}" {% if selected_brand|lower == b|lower %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-lg-2 col-sm-6">
+          <label for="min-price-input" class="form-label mb-1 small text-secondary fw-semibold">Min Price (₹)</label>
+          <input id="min-price-input"
+                 type="text"
+                 inputmode="decimal"
+                 name="min_price"
+                 value="{{ min_price }}"
+                 placeholder="e.g. 500"
+                 class="form-control form-control-sm"
+                 aria-label="Minimum price in rupees">
+        </div>
+
+        <div class="col-lg-2 col-sm-6">
+          <label for="max-price-input" class="form-label mb-1 small text-secondary fw-semibold">Max Price (₹)</label>
+          <input id="max-price-input"
+                 type="text"
+                 inputmode="decimal"
+                 name="max_price"
+                 value="{{ max_price }}"
+                 placeholder="e.g. 60000"
+                 class="form-control form-control-sm"
+                 aria-label="Maximum price in rupees">
+        </div>
+
+        <div class="col-lg-2 col-md-12">
+          <label for="sort-select" class="form-label mb-1 small text-secondary fw-semibold">Sort</label>
+          <div class="d-flex gap-2">
+            <select id="sort-select" name="sort" class="form-select form-select-sm" aria-label="Sort products">
+              <option value="name" {% if not sort or sort == 'name' %}selected{% endif %}>Name (A–Z)</option>
               <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
               <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
               <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Rating: High to Low</option>
             </select>
+            <button type="submit" class="btn btn-cartiq-primary btn-sm text-nowrap">Apply</button>
           </div>
         </div>
       </div>
     </form>
   </div>
 
+  {% if price_error %}
+    <div class="alert alert-danger d-flex align-items-center justify-content-between mb-4" role="alert">
+      <div>
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <strong>Invalid Price Range:</strong> {{ price_error }}
+      </div>
+      <a href="{% url 'product_list' %}" class="btn btn-sm btn-outline-danger">Reset Filters</a>
+    </div>
+  {% endif %}
+
   <!-- ===== CATEGORY & ROLE PILLS ===== -->
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div class="d-flex flex-wrap gap-1 align-items-center" role="group" aria-label="Filter by category">
       <span class="text-secondary small fw-semibold me-2">Category:</span>
-      <a href="{% url 'product_list' %}?q={{ q|urlencode }}&role={{ role }}&sort={{ sort }}"
+      <a href="{% url 'product_list' %}{{ all_categories_href }}"
          class="btn btn-sm {% if not selected_category_slug %}btn-cartiq-primary{% else %}btn-cartiq-secondary{% endif %}">
         All
       </a>
-      {% for cat in categories %}
-        <a href="{% url 'product_list' %}?category={{ cat.slug }}&q={{ q|urlencode }}&role={{ role }}&sort={{ sort }}"
-           class="btn btn-sm {% if selected_category_slug == cat.slug %}btn-cartiq-primary{% else %}btn-cartiq-secondary{% endif %}">
-          {{ cat.name }}
+      {% for item in category_links %}
+        <a href="{% url 'product_list' %}{{ item.query_string }}"
+           class="btn btn-sm {% if item.is_active %}btn-cartiq-primary{% else %}btn-cartiq-secondary{% endif %}">
+          {{ item.category.name }}
         </a>
       {% endfor %}
     </div>
@@ -71,15 +108,15 @@
     <!-- Role Filter -->
     <div class="d-flex align-items-center gap-1" role="group" aria-label="Filter by hardware role">
       <span class="text-secondary small fw-semibold me-1">Role:</span>
-      <a href="{% url 'product_list' %}?category={{ selected_category_slug }}&q={{ q|urlencode }}&sort={{ sort }}"
+      <a href="{% url 'product_list' %}{{ role_links.all }}"
          class="btn btn-sm {% if not role %}btn-dark{% else %}btn-outline-secondary{% endif %}">
         All
       </a>
-      <a href="{% url 'product_list' %}?role=primary&category={{ selected_category_slug }}&q={{ q|urlencode }}&sort={{ sort }}"
+      <a href="{% url 'product_list' %}{{ role_links.primary }}"
          class="btn btn-sm {% if role == 'primary' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
         Primary Laptops
       </a>
-      <a href="{% url 'product_list' %}?role=accessory&category={{ selected_category_slug }}&q={{ q|urlencode }}&sort={{ sort }}"
+      <a href="{% url 'product_list' %}{{ role_links.accessory }}"
          class="btn btn-sm {% if role == 'accessory' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
         Accessories
       </a>
@@ -87,15 +124,18 @@
   </div>
 
   <!-- Result Summary -->
-  <div class="d-flex justify-content-between align-items-center mb-3 text-secondary small">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 text-secondary small">
     <div>
       Showing <strong>{{ products|length }}</strong>
-      {% if total_count and total_count != products|length %}of {{ total_count }}{% endif %}
-      product{{ products|length|pluralize }}
+      {% if total_count and total_count != products|length %}of <strong>{{ total_count }}</strong>{% endif %}
+      product{{ total_count|pluralize }}
       {% if selected_category %} in <strong>{{ selected_category.name }}</strong>{% endif %}
+      {% if selected_brand %} by <strong>{{ selected_brand }}</strong>{% endif %}
+      {% if min_price %} from <strong>₹{{ min_price }}</strong>{% endif %}
+      {% if max_price %} up to <strong>₹{{ max_price }}</strong>{% endif %}
       {% if q %} matching &ldquo;<strong>{{ q }}</strong>&rdquo;{% endif %}
     </div>
-    {% if selected_category_slug or role or q %}
+    {% if has_active_filters or price_error %}
       <a href="{% url 'product_list' %}" class="text-secondary text-decoration-underline">Reset All Filters</a>
     {% endif %}
   </div>
@@ -107,21 +147,7 @@
         <div class="col">
           <article class="product-card">
             <div class="product-card-img-wrap">
-              {% if product.category.slug == 'laptops' %}
-                <img src="{% static 'shop/img/laptop.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% elif product.category.slug == 'mice' %}
-                <img src="{% static 'shop/img/mouse.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% elif product.category.slug == 'bags-cases' %}
-                <img src="{% static 'shop/img/bag.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% elif product.category.slug == 'hubs-adapters' %}
-                <img src="{% static 'shop/img/hub.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% elif product.category.slug == 'storage' %}
-                <img src="{% static 'shop/img/storage.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% elif 'charger' in product.slug %}
-                <img src="{% static 'shop/img/charger.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% else %}
-                <img src="{% static 'shop/img/cable.svg' %}" alt="{{ product.name }}" class="product-card-img">
-              {% endif %}
+              <img src="{{ product.display_image_url }}" alt="{{ product.name }}" class="product-card-img">
 
               <div class="position-absolute top-0 start-0 m-3">
                 {% if product.role == 'primary' %}
@@ -213,6 +239,38 @@
         </div>
       {% endfor %}
     </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav aria-label="Catalogue pagination" class="mt-4 d-flex justify-content-center">
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?{% if pagination_base_qs %}{{ pagination_base_qs }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+              <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+            {% else %}
+              <li class="page-item">
+                <a class="page-link" href="?{% if pagination_base_qs %}{{ pagination_base_qs }}&{% endif %}page={{ num }}">{{ num }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?{% if pagination_base_qs %}{{ pagination_base_qs }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
 
   {% else %}
     <!-- ===== EMPTY STATE ===== -->

@@ -25,12 +25,14 @@ Security rules enforced here:
 
 import json
 import uuid
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
 from django.db.models import Q, F, Count
 from django.http import JsonResponse
@@ -167,51 +169,153 @@ def home(request):
     })
 
 
+def _parse_price_filter_paise(raw_val: str, field_label: str):
+    """
+    Parse an optional INR price filter string into exact integer paise.
+    Rejects non-finite (NaN/Inf), negative, malformed, or > 2 decimal-place values.
+    Returns (paise_or_None, error_message_or_None).
+    """
+    cleaned = raw_val.strip()
+    if not cleaned:
+        return None, None
+    try:
+        dec = Decimal(cleaned)
+    except (InvalidOperation, ValueError):
+        return None, f'{field_label} must be a valid non-negative number.'
+    if not dec.is_finite():
+        return None, f'{field_label} must be a finite number.'
+    if dec < 0:
+        return None, f'{field_label} cannot be negative.'
+    if dec > Decimal('10000000.00'):
+        return None, f'{field_label} cannot exceed ₹1,00,00,000.'
+    scaled = dec * 100
+    if scaled != scaled.to_integral_value():
+        return None, f'{field_label} supports at most 2 decimal places (paise).'
+    return int(scaled), None
+
+
+def _build_catalogue_qs(params: dict) -> str:
+    """Build URL-encoded query string omitting blank filter values."""
+    clean = {k: v for k, v in params.items() if v not in ('', None)}
+    return urlencode(clean)
+
+
 def product_list(request):
-    """Searchable, filterable product catalogue."""
-    products = Product.objects.filter(active=True).select_related('category')
+    """Searchable, filterable, paginated product catalogue (FR-05)."""
+    base_active = Product.objects.filter(active=True).select_related('category')
     categories = Category.objects.all()
+    available_brands = sorted(
+        set(base_active.values_list('brand', flat=True))
+    )
 
     q = request.GET.get('q', '').strip()
     category_slug = request.GET.get('category', '').strip()
+    brand = request.GET.get('brand', '').strip()
+    min_price_raw = request.GET.get('min_price', '').strip()
+    max_price_raw = request.GET.get('max_price', '').strip()
     sort = request.GET.get('sort', 'name')
     role = request.GET.get('role', '').strip()
 
-    if q:
-        products = products.filter(
-            Q(name__icontains=q)
-            | Q(brand__icontains=q)
-            | Q(description__icontains=q)
-            | Q(sku__icontains=q)
-        )
+    min_paise, min_err = _parse_price_filter_paise(min_price_raw, 'Minimum price')
+    max_paise, max_err = _parse_price_filter_paise(max_price_raw, 'Maximum price')
 
-    if category_slug:
-        products = products.filter(category__slug=category_slug)
-
-    if role in (Product.ROLE_PRIMARY, Product.ROLE_ACCESSORY):
-        products = products.filter(role=role)
-
-    sort_map = {
-        'price_asc': 'price',
-        'price_desc': '-price',
-        'rating': '-rating',
-        'name': 'name',
-    }
-    products = products.order_by(sort_map.get(sort, 'name'))
+    price_error = min_err or max_err
+    if not price_error and min_paise is not None and max_paise is not None and min_paise > max_paise:
+        price_error = 'Minimum price cannot be greater than maximum price.'
 
     selected_category = None
     if category_slug:
         selected_category = Category.objects.filter(slug=category_slug).first()
 
+    selected_category_slug = category_slug if selected_category else ''
+
+    if price_error:
+        products_qs = Product.objects.none()
+    else:
+        products_qs = base_active
+        if q:
+            products_qs = products_qs.filter(
+                Q(name__icontains=q)
+                | Q(brand__icontains=q)
+                | Q(description__icontains=q)
+                | Q(sku__icontains=q)
+            )
+        if category_slug:
+            products_qs = products_qs.filter(category__slug=category_slug)
+        if brand:
+            products_qs = products_qs.filter(brand__iexact=brand)
+        if min_paise is not None:
+            products_qs = products_qs.filter(price__gte=Decimal(min_paise) / 100)
+        if max_paise is not None:
+            products_qs = products_qs.filter(price__lte=Decimal(max_paise) / 100)
+        if role in (Product.ROLE_PRIMARY, Product.ROLE_ACCESSORY):
+            products_qs = products_qs.filter(role=role)
+
+        sort_map = {
+            'price_asc': 'price',
+            'price_desc': '-price',
+            'rating': '-rating',
+            'name': 'name',
+        }
+        products_qs = products_qs.order_by(sort_map.get(sort, 'name'), 'sku')
+
+    paginator = Paginator(products_qs, 12)
+    page_obj = paginator.get_page(request.GET.get('page', '1'))
+
+    active_filters = {
+        'q': q,
+        'category': selected_category_slug,
+        'brand': brand,
+        'min_price': min_price_raw,
+        'max_price': max_price_raw,
+        'role': role if role in (Product.ROLE_PRIMARY, Product.ROLE_ACCESSORY) else '',
+        'sort': sort if sort in ('name', 'price_asc', 'price_desc', 'rating') else '',
+    }
+
+    category_links = []
+    for cat in categories:
+        qs = _build_catalogue_qs({**active_filters, 'category': cat.slug})
+        category_links.append({
+            'category': cat,
+            'query_string': f'?{qs}' if qs else '',
+            'is_active': selected_category_slug == cat.slug,
+        })
+
+    all_cat_qs = _build_catalogue_qs({**active_filters, 'category': ''})
+    all_role_qs = _build_catalogue_qs({**active_filters, 'role': ''})
+    primary_role_qs = _build_catalogue_qs({**active_filters, 'role': Product.ROLE_PRIMARY})
+    accessory_role_qs = _build_catalogue_qs({**active_filters, 'role': Product.ROLE_ACCESSORY})
+    pagination_base_qs = _build_catalogue_qs(active_filters)
+
+    has_active_filters = any([
+        selected_category_slug, brand, min_price_raw, max_price_raw,
+        active_filters['role'], q, sort not in ('', 'name'),
+    ])
+
     return render(request, 'shop/product_list.html', {
-        'products': products,
+        'products': page_obj,
+        'page_obj': page_obj,
         'categories': categories,
+        'category_links': category_links,
+        'all_categories_href': f'?{all_cat_qs}' if all_cat_qs else '',
+        'role_links': {
+            'all': f'?{all_role_qs}' if all_role_qs else '',
+            'primary': f'?{primary_role_qs}' if primary_role_qs else '',
+            'accessory': f'?{accessory_role_qs}' if accessory_role_qs else '',
+        },
+        'pagination_base_qs': pagination_base_qs,
+        'brands': available_brands,
+        'selected_brand': brand,
+        'min_price': min_price_raw,
+        'max_price': max_price_raw,
+        'price_error': price_error,
         'q': q,
         'sort': sort,
-        'role': role,
+        'role': active_filters['role'],
         'selected_category': selected_category,
-        'selected_category_slug': category_slug if selected_category else '',
-        'total_count': products.count(),
+        'selected_category_slug': selected_category_slug,
+        'has_active_filters': has_active_filters,
+        'total_count': paginator.count,
     })
 
 

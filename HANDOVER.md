@@ -95,7 +95,7 @@ This document serves as the master engineering brief for Gemini in Antigravity. 
 ## 3. Important File Locations
 
 ```
-c:\Users\Admin\Downloads\CartIQ_Antigravity_Kit\
+CartIQ_Antigravity_Kit/
 ├── cartiq/                         # Project Configuration Root
 │   ├── settings.py                 # Django settings (MTV, DB, Auth, Context Processors)
 │   ├── urls.py                     # Root URL routing

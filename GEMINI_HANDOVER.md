@@ -10,7 +10,7 @@
 
 ## 1. Current Repository & Branch State
 
-- **Active Local Workspace**: `c:\Users\Admin\Downloads\CartIQ_Antigravity_Kit`
+- **Active Local Workspace**: `CartIQ_Antigravity_Kit/` (repository root)
 - **Active Branch**: `frontend-redesign`
 - **Committed HEAD**: `e8382b7` — *Pass 02: Cinematic Homepage & Product Storytelling — Curated Collection, Goals, Categories, Value Proof, Decision Studio Showcase & Brand Footer*
 - **Recent Commit History**:
@@ -187,7 +187,7 @@ CartIQ_Antigravity_Kit/
 
 ### 6.1 Python Environment
 - **Active Sanctioned Environment**: `.venv\Scripts\python.exe` (`Python 3.11.9`, `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`) imports cleanly and passes `manage.py check` (`0` issues), `manage.py migrate --check`, `shop.tests`, benchmarks, and WSGI serving.
-- **Note**: Secondary host executable `C:\Users\Admin\.local\bin\python3.15.exe` remains restricted by OS Application Control; use `.venv\Scripts\python.exe` for all project commands.
+- **Note**: Any unapproved secondary host Python installation outside `.venv` may remain restricted by Windows Application Control; always use `.venv\Scripts\python.exe` for project commands.
 
 ### 6.2 Principal Audit Defect Matrix — ALL CRITICAL & HIGH ITEMS RESOLVED
 All critical, high, and medium confirmed defects previously listed on `e8382b7` have been fixed and locked with regression tests (`shop/tests/test_recovery_regressions.py` + `shop/migrations/0003_*`):
@@ -303,7 +303,7 @@ Per `AGENTS.md` and `BLUEPRINT.md`:
 
 ```powershell
 # Activate virtual environment (Windows PowerShell)
-cd c:\Users\Admin\Downloads\CartIQ_Antigravity_Kit
+cd <path-to-CartIQ_Antigravity_Kit>
 .\.venv\Scripts\Activate.ps1
 
 # 1. Verify environment & migrations
