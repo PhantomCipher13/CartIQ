@@ -1,0 +1,993 @@
+primary_sku,accessory_sku,allowed,reason
+NV-LP01,PL-MS01,false,Port mismatch: PULSE Click Wired USB-A requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and PULSE Glide USB-C Wired.
+NV-LP01,PL-MS03,false,Port mismatch: PULSE Air 2.4GHz Wireless requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,GL-MS01,true,Bluetooth 5.3 compatibility verified with NOVA Core 14 Air USB-C.
+NV-LP01,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and GLYPH Track USB-C Precision.
+NV-LP01,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and GLYPH Sculpt Vertical Pro.
+NV-LP01,FG-MS01,false,Port mismatch: FORGE Fang 8K Wired USB-A requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and FORGE Strafe Tri-Mode Esports.
+NV-LP01,FG-MS03,false,Port mismatch: FORGE Flick 2.4GHz Wireless requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and FORGE Zero Pro Limited.
+NV-LP01,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and ATELIER Dial Studio Mouse.
+NV-LP01,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and ATELIER CAD Wired USB-C.
+NV-LP01,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Air USB-C.
+NV-LP01,PL-HB01,false,Port mismatch: PULSE 4-Port USB-A Mini Hub requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and PULSE USB-C 4-Port Data Bridge.
+NV-LP01,VL-HB01,true,Video protocol verified: NOVA Core 14 Air USB-C supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+NV-LP01,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and VOLT Gigabit Ethernet + 3xUSB-A.
+NV-LP01,VL-HB03,true,Video protocol verified: NOVA Core 14 Air USB-C supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+NV-LP01,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by NOVA Core 14 Air USB-C (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP01,VL-HB05,true,Video protocol verified: NOVA Core 14 Air USB-C supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+NV-LP01,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by NOVA Core 14 Air USB-C (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP01,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and ATELIER Tether USB-C Pro Reader.
+NV-LP01,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by NOVA Core 14 Air USB-C (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP01,AT-HB04,true,Video protocol verified: NOVA Core 14 Air USB-C supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+NV-LP01,GL-HB01,true,Video protocol verified: NOVA Core 14 Air USB-C supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+NV-LP01,PL-ST01,false,Port mismatch: PULSE Pocket 1TB USB-A HDD requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and PULSE FlashGo 256GB Dual Drive.
+NV-LP01,PL-ST03,false,Missing slot: NOVA Core 14 Air USB-C has no integrated SD slot for direct card insertion.
+NV-LP01,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and FORGE Vault 1TB USB-C NVMe.
+NV-LP01,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and FORGE Nitro 2TB 20Gbps SSD.
+NV-LP01,FG-ST03,false,Port mismatch: FORGE RaidStick USB-A 512GB requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and ATELIER Scratch 1TB USB-C SSD.
+NV-LP01,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by NOVA Core 14 Air USB-C (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP01,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by NOVA Core 14 Air USB-C (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP01,AT-ST04,false,Missing slot: NOVA Core 14 Air USB-C has no integrated SD slot for direct card insertion.
+NV-LP01,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under NOVA Core 14 Air USB-C minimum USB-C PD requirement (65W).
+NV-LP01,VL-AC02,true,USB-C PD verified: 65W output satisfies NOVA Core 14 Air USB-C (65W requirement).
+NV-LP01,VL-AC03,true,USB-C PD verified: 100W output satisfies NOVA Core 14 Air USB-C (65W requirement).
+NV-LP01,VL-AC04,true,USB-C PD verified: 140W output satisfies NOVA Core 14 Air USB-C (65W requirement).
+NV-LP01,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Air USB-C and VOLT Aramid USB-C 240W Cable 2m.
+NV-LP01,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by NOVA Core 14 Air USB-C (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP01,VL-AC07,false,Port mismatch: VOLT Legacy USB-A to USB-C Cable requires USB-A port omitted on USB-C-only NOVA Core 14 Air USB-C.
+NV-LP01,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; NOVA Core 14 Air USB-C has USB-C ports only.
+NV-LP01,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 14.0-inch NOVA Core 14 Air USB-C chassis.
+NV-LP01,EC-AU01,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Air USB-C.
+NV-LP01,EC-AU02,true,Audio jack present: NOVA Core 14 Air USB-C retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+NV-LP01,EC-AU03,true,Bluetooth 5.3 supported on NOVA Core 14 Air USB-C for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+NV-LP01,EC-AU04,true,Bluetooth 5.3 supported on NOVA Core 14 Air USB-C for wireless ECHO AirFeather Open-Fit BT.
+NV-LP01,EC-AU05,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Air USB-C.
+NV-LP01,EC-AU06,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Air USB-C.
+NV-LP01,EC-AU07,true,Bluetooth 5.3 supported on NOVA Core 14 Air USB-C for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+NV-LP01,FG-AU01,false,"Connector mismatch: FORGE Comms USB-A Gaming Headset uses Type-A plug, absent on USB-C-only NOVA Core 14 Air USB-C."
+NV-LP01,FG-AU02,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Air USB-C.
+NV-LP02,PL-MS01,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for PULSE Click Wired USB-A.
+NV-LP02,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and PULSE Glide USB-C Wired.
+NV-LP02,PL-MS03,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for PULSE Air 2.4GHz Wireless.
+NV-LP02,GL-MS01,true,Bluetooth 5.3 compatibility verified with NOVA Core 14 Pro TB4.
+NV-LP02,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and GLYPH Track USB-C Precision.
+NV-LP02,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and GLYPH Sculpt Vertical Pro.
+NV-LP02,FG-MS01,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for FORGE Fang 8K Wired USB-A.
+NV-LP02,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and FORGE Strafe Tri-Mode Esports.
+NV-LP02,FG-MS03,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for FORGE Flick 2.4GHz Wireless.
+NV-LP02,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and FORGE Zero Pro Limited.
+NV-LP02,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and ATELIER Dial Studio Mouse.
+NV-LP02,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and ATELIER CAD Wired USB-C.
+NV-LP02,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch NOVA Core 14 Pro TB4.
+NV-LP02,PL-HB01,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for PULSE 4-Port USB-A Mini Hub.
+NV-LP02,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and PULSE USB-C 4-Port Data Bridge.
+NV-LP02,VL-HB01,true,Video protocol verified: NOVA Core 14 Pro TB4 supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+NV-LP02,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and VOLT Gigabit Ethernet + 3xUSB-A.
+NV-LP02,VL-HB03,true,Video protocol verified: NOVA Core 14 Pro TB4 supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+NV-LP02,VL-HB04,true,Verified 40Gbps link: NOVA Core 14 Pro TB4 supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+NV-LP02,VL-HB05,true,Video protocol verified: NOVA Core 14 Pro TB4 supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+NV-LP02,AT-HB01,true,Verified 40Gbps link: NOVA Core 14 Pro TB4 supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+NV-LP02,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and ATELIER Tether USB-C Pro Reader.
+NV-LP02,AT-HB03,true,Verified 40Gbps link: NOVA Core 14 Pro TB4 supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+NV-LP02,AT-HB04,true,Video protocol verified: NOVA Core 14 Pro TB4 supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+NV-LP02,GL-HB01,true,Video protocol verified: NOVA Core 14 Pro TB4 supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+NV-LP02,PL-ST01,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for PULSE Pocket 1TB USB-A HDD.
+NV-LP02,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and PULSE FlashGo 256GB Dual Drive.
+NV-LP02,PL-ST03,false,Missing slot: NOVA Core 14 Pro TB4 has no integrated SD slot for direct card insertion.
+NV-LP02,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and FORGE Vault 1TB USB-C NVMe.
+NV-LP02,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and FORGE Nitro 2TB 20Gbps SSD.
+NV-LP02,FG-ST03,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for FORGE RaidStick USB-A 512GB.
+NV-LP02,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and ATELIER Scratch 1TB USB-C SSD.
+NV-LP02,AT-ST02,true,Verified 40Gbps link: NOVA Core 14 Pro TB4 supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+NV-LP02,AT-ST03,true,Verified 40Gbps link: NOVA Core 14 Pro TB4 supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+NV-LP02,AT-ST04,false,Missing slot: NOVA Core 14 Pro TB4 has no integrated SD slot for direct card insertion.
+NV-LP02,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under NOVA Core 14 Pro TB4 minimum USB-C PD requirement (65W).
+NV-LP02,VL-AC02,true,USB-C PD verified: 65W output satisfies NOVA Core 14 Pro TB4 (65W requirement).
+NV-LP02,VL-AC03,true,USB-C PD verified: 100W output satisfies NOVA Core 14 Pro TB4 (65W requirement).
+NV-LP02,VL-AC04,true,USB-C PD verified: 140W output satisfies NOVA Core 14 Pro TB4 (65W requirement).
+NV-LP02,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Core 14 Pro TB4 and VOLT Aramid USB-C 240W Cable 2m.
+NV-LP02,VL-AC06,true,Verified 40Gbps link: NOVA Core 14 Pro TB4 supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+NV-LP02,VL-AC07,true,Native Type-A host port available on NOVA Core 14 Pro TB4 for VOLT Legacy USB-A to USB-C Cable.
+NV-LP02,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; NOVA Core 14 Pro TB4 has USB-C ports only.
+NV-LP02,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 14.0-inch NOVA Core 14 Pro TB4 chassis.
+NV-LP02,EC-AU01,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Pro TB4.
+NV-LP02,EC-AU02,true,Audio jack present: NOVA Core 14 Pro TB4 retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+NV-LP02,EC-AU03,true,Bluetooth 5.3 supported on NOVA Core 14 Pro TB4 for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+NV-LP02,EC-AU04,true,Bluetooth 5.3 supported on NOVA Core 14 Pro TB4 for wireless ECHO AirFeather Open-Fit BT.
+NV-LP02,EC-AU05,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Pro TB4.
+NV-LP02,EC-AU06,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Pro TB4.
+NV-LP02,EC-AU07,true,Bluetooth 5.3 supported on NOVA Core 14 Pro TB4 for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+NV-LP02,FG-AU01,true,Type-A interface available on NOVA Core 14 Pro TB4 for FORGE Comms USB-A Gaming Headset.
+NV-LP02,FG-AU02,true,Digital USB-C audio compatible with USB-C host on NOVA Core 14 Pro TB4.
+NV-LP03,PL-MS01,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for PULSE Click Wired USB-A.
+NV-LP03,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and PULSE Glide USB-C Wired.
+NV-LP03,PL-MS03,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for PULSE Air 2.4GHz Wireless.
+NV-LP03,GL-MS01,true,Bluetooth 5.3 compatibility verified with NOVA Studio 15.6 Workstation.
+NV-LP03,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and GLYPH Track USB-C Precision.
+NV-LP03,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and GLYPH Sculpt Vertical Pro.
+NV-LP03,FG-MS01,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for FORGE Fang 8K Wired USB-A.
+NV-LP03,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and FORGE Strafe Tri-Mode Esports.
+NV-LP03,FG-MS03,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for FORGE Flick 2.4GHz Wireless.
+NV-LP03,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and FORGE Zero Pro Limited.
+NV-LP03,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and ATELIER Dial Studio Mouse.
+NV-LP03,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and ATELIER CAD Wired USB-C.
+NV-LP03,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,TR-BG03,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,TR-BG06,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,PL-BG01,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch NOVA Studio 15.6 Workstation.
+NV-LP03,PL-HB01,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for PULSE 4-Port USB-A Mini Hub.
+NV-LP03,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and PULSE USB-C 4-Port Data Bridge.
+NV-LP03,VL-HB01,true,Video protocol verified: NOVA Studio 15.6 Workstation supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+NV-LP03,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and VOLT Gigabit Ethernet + 3xUSB-A.
+NV-LP03,VL-HB03,true,Video protocol verified: NOVA Studio 15.6 Workstation supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+NV-LP03,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by NOVA Studio 15.6 Workstation (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP03,VL-HB05,true,Video protocol verified: NOVA Studio 15.6 Workstation supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+NV-LP03,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by NOVA Studio 15.6 Workstation (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP03,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and ATELIER Tether USB-C Pro Reader.
+NV-LP03,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by NOVA Studio 15.6 Workstation (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP03,AT-HB04,true,Video protocol verified: NOVA Studio 15.6 Workstation supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+NV-LP03,GL-HB01,true,Video protocol verified: NOVA Studio 15.6 Workstation supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+NV-LP03,PL-ST01,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for PULSE Pocket 1TB USB-A HDD.
+NV-LP03,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and PULSE FlashGo 256GB Dual Drive.
+NV-LP03,PL-ST03,false,Missing slot: NOVA Studio 15.6 Workstation has no integrated SD slot for direct card insertion.
+NV-LP03,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and FORGE Vault 1TB USB-C NVMe.
+NV-LP03,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and FORGE Nitro 2TB 20Gbps SSD.
+NV-LP03,FG-ST03,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for FORGE RaidStick USB-A 512GB.
+NV-LP03,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and ATELIER Scratch 1TB USB-C SSD.
+NV-LP03,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by NOVA Studio 15.6 Workstation (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP03,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by NOVA Studio 15.6 Workstation (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP03,AT-ST04,false,Missing slot: NOVA Studio 15.6 Workstation has no integrated SD slot for direct card insertion.
+NV-LP03,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under NOVA Studio 15.6 Workstation minimum USB-C PD requirement (100W).
+NV-LP03,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under NOVA Studio 15.6 Workstation minimum USB-C PD requirement (100W).
+NV-LP03,VL-AC03,true,USB-C PD verified: 100W output satisfies NOVA Studio 15.6 Workstation (100W requirement).
+NV-LP03,VL-AC04,true,USB-C PD verified: 140W output satisfies NOVA Studio 15.6 Workstation (100W requirement).
+NV-LP03,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Studio 15.6 Workstation and VOLT Aramid USB-C 240W Cable 2m.
+NV-LP03,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by NOVA Studio 15.6 Workstation (DP Alt Mode, USB 3.2 Gen 2)."
+NV-LP03,VL-AC07,true,Native Type-A host port available on NOVA Studio 15.6 Workstation for VOLT Legacy USB-A to USB-C Cable.
+NV-LP03,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; NOVA Studio 15.6 Workstation has USB-C ports only.
+NV-LP03,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 15.6-inch NOVA Studio 15.6 Workstation chassis.
+NV-LP03,EC-AU01,true,Digital USB-C audio compatible with USB-C host on NOVA Studio 15.6 Workstation.
+NV-LP03,EC-AU02,true,Audio jack present: NOVA Studio 15.6 Workstation retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+NV-LP03,EC-AU03,true,Bluetooth 5.3 supported on NOVA Studio 15.6 Workstation for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+NV-LP03,EC-AU04,true,Bluetooth 5.3 supported on NOVA Studio 15.6 Workstation for wireless ECHO AirFeather Open-Fit BT.
+NV-LP03,EC-AU05,true,Digital USB-C audio compatible with USB-C host on NOVA Studio 15.6 Workstation.
+NV-LP03,EC-AU06,true,Digital USB-C audio compatible with USB-C host on NOVA Studio 15.6 Workstation.
+NV-LP03,EC-AU07,true,Bluetooth 5.3 supported on NOVA Studio 15.6 Workstation for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+NV-LP03,FG-AU01,true,Type-A interface available on NOVA Studio 15.6 Workstation for FORGE Comms USB-A Gaming Headset.
+NV-LP03,FG-AU02,true,Digital USB-C audio compatible with USB-C host on NOVA Studio 15.6 Workstation.
+NV-LP04,PL-MS01,false,Port mismatch: PULSE Click Wired USB-A requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and PULSE Glide USB-C Wired.
+NV-LP04,PL-MS03,false,Port mismatch: PULSE Air 2.4GHz Wireless requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,GL-MS01,true,Bluetooth 5.3 compatibility verified with NOVA Apex 16 Titanium.
+NV-LP04,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and GLYPH Track USB-C Precision.
+NV-LP04,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and GLYPH Sculpt Vertical Pro.
+NV-LP04,FG-MS01,false,Port mismatch: FORGE Fang 8K Wired USB-A requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and FORGE Strafe Tri-Mode Esports.
+NV-LP04,FG-MS03,false,Port mismatch: FORGE Flick 2.4GHz Wireless requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and FORGE Zero Pro Limited.
+NV-LP04,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and ATELIER Dial Studio Mouse.
+NV-LP04,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and ATELIER CAD Wired USB-C.
+NV-LP04,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,TR-BG03,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,TR-BG05,true,Exact chassis protection: 17.3-inch compartment fits 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,TR-BG06,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,PL-BG01,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch NOVA Apex 16 Titanium.
+NV-LP04,PL-HB01,false,Port mismatch: PULSE 4-Port USB-A Mini Hub requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and PULSE USB-C 4-Port Data Bridge.
+NV-LP04,VL-HB01,true,Video protocol verified: NOVA Apex 16 Titanium supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+NV-LP04,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and VOLT Gigabit Ethernet + 3xUSB-A.
+NV-LP04,VL-HB03,true,Video protocol verified: NOVA Apex 16 Titanium supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+NV-LP04,VL-HB04,true,Verified 40Gbps link: NOVA Apex 16 Titanium supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+NV-LP04,VL-HB05,true,Video protocol verified: NOVA Apex 16 Titanium supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+NV-LP04,AT-HB01,true,Verified 40Gbps link: NOVA Apex 16 Titanium supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+NV-LP04,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and ATELIER Tether USB-C Pro Reader.
+NV-LP04,AT-HB03,true,Verified 40Gbps link: NOVA Apex 16 Titanium supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+NV-LP04,AT-HB04,true,Video protocol verified: NOVA Apex 16 Titanium supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+NV-LP04,GL-HB01,true,Video protocol verified: NOVA Apex 16 Titanium supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+NV-LP04,PL-ST01,false,Port mismatch: PULSE Pocket 1TB USB-A HDD requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and PULSE FlashGo 256GB Dual Drive.
+NV-LP04,PL-ST03,false,Missing slot: NOVA Apex 16 Titanium has no integrated SD slot for direct card insertion.
+NV-LP04,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and FORGE Vault 1TB USB-C NVMe.
+NV-LP04,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and FORGE Nitro 2TB 20Gbps SSD.
+NV-LP04,FG-ST03,false,Port mismatch: FORGE RaidStick USB-A 512GB requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and ATELIER Scratch 1TB USB-C SSD.
+NV-LP04,AT-ST02,true,Verified 40Gbps link: NOVA Apex 16 Titanium supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+NV-LP04,AT-ST03,true,Verified 40Gbps link: NOVA Apex 16 Titanium supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+NV-LP04,AT-ST04,false,Missing slot: NOVA Apex 16 Titanium has no integrated SD slot for direct card insertion.
+NV-LP04,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under NOVA Apex 16 Titanium minimum USB-C PD requirement (100W).
+NV-LP04,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under NOVA Apex 16 Titanium minimum USB-C PD requirement (100W).
+NV-LP04,VL-AC03,true,USB-C PD verified: 100W output satisfies NOVA Apex 16 Titanium (100W requirement).
+NV-LP04,VL-AC04,true,USB-C PD verified: 140W output satisfies NOVA Apex 16 Titanium (100W requirement).
+NV-LP04,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Apex 16 Titanium and VOLT Aramid USB-C 240W Cable 2m.
+NV-LP04,VL-AC06,true,Verified 40Gbps link: NOVA Apex 16 Titanium supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+NV-LP04,VL-AC07,false,Port mismatch: VOLT Legacy USB-A to USB-C Cable requires USB-A port omitted on USB-C-only NOVA Apex 16 Titanium.
+NV-LP04,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; NOVA Apex 16 Titanium has USB-C ports only.
+NV-LP04,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 16.0-inch NOVA Apex 16 Titanium chassis.
+NV-LP04,EC-AU01,true,Digital USB-C audio compatible with USB-C host on NOVA Apex 16 Titanium.
+NV-LP04,EC-AU02,false,No audio jack: NOVA Apex 16 Titanium omits 3.5mm port required by wired ECHO Monitor 3.5mm Studio Cans.
+NV-LP04,EC-AU03,true,Bluetooth 5.3 supported on NOVA Apex 16 Titanium for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+NV-LP04,EC-AU04,true,Bluetooth 5.3 supported on NOVA Apex 16 Titanium for wireless ECHO AirFeather Open-Fit BT.
+NV-LP04,EC-AU05,true,Digital USB-C audio compatible with USB-C host on NOVA Apex 16 Titanium.
+NV-LP04,EC-AU06,true,Digital USB-C audio compatible with USB-C host on NOVA Apex 16 Titanium.
+NV-LP04,EC-AU07,true,Bluetooth 5.3 supported on NOVA Apex 16 Titanium for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+NV-LP04,FG-AU01,false,"Connector mismatch: FORGE Comms USB-A Gaming Headset uses Type-A plug, absent on USB-C-only NOVA Apex 16 Titanium."
+NV-LP04,FG-AU02,true,Digital USB-C audio compatible with USB-C host on NOVA Apex 16 Titanium.
+NV-LP05,PL-MS01,true,Native Type-A host port available on NOVA Feather 13.3 Lite for PULSE Click Wired USB-A.
+NV-LP05,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and PULSE Glide USB-C Wired.
+NV-LP05,PL-MS03,true,Native Type-A host port available on NOVA Feather 13.3 Lite for PULSE Air 2.4GHz Wireless.
+NV-LP05,GL-MS01,true,Bluetooth 5.2 compatibility verified with NOVA Feather 13.3 Lite.
+NV-LP05,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and GLYPH Track USB-C Precision.
+NV-LP05,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and GLYPH Sculpt Vertical Pro.
+NV-LP05,FG-MS01,true,Native Type-A host port available on NOVA Feather 13.3 Lite for FORGE Fang 8K Wired USB-A.
+NV-LP05,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and FORGE Strafe Tri-Mode Esports.
+NV-LP05,FG-MS03,true,Native Type-A host port available on NOVA Feather 13.3 Lite for FORGE Flick 2.4GHz Wireless.
+NV-LP05,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and FORGE Zero Pro Limited.
+NV-LP05,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and ATELIER Dial Studio Mouse.
+NV-LP05,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and ATELIER CAD Wired USB-C.
+NV-LP05,TR-BG01,true,Exact chassis protection: 13.3-inch compartment fits 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,GL-BG02,true,Exact chassis protection: 13.3-inch compartment fits 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 13.3-inch NOVA Feather 13.3 Lite.
+NV-LP05,PL-HB01,true,Native Type-A host port available on NOVA Feather 13.3 Lite for PULSE 4-Port USB-A Mini Hub.
+NV-LP05,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and PULSE USB-C 4-Port Data Bridge.
+NV-LP05,VL-HB01,false,"No video signal: VOLT Dock 6-in-1 HDMI Hub needs USB-C DP Alt Mode, whereas NOVA Feather 13.3 Lite has data-only USB-C."
+NV-LP05,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and VOLT Gigabit Ethernet + 3xUSB-A.
+NV-LP05,VL-HB03,false,"No video signal: VOLT Dual-4K Workstation Hub needs USB-C DP Alt Mode, whereas NOVA Feather 13.3 Lite has data-only USB-C."
+NV-LP05,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by NOVA Feather 13.3 Lite (USB 3.2 Gen 1)."
+NV-LP05,VL-HB05,false,"No video signal: VOLT Pocket VGA/HDMI Presentation needs USB-C DP Alt Mode, whereas NOVA Feather 13.3 Lite has data-only USB-C."
+NV-LP05,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by NOVA Feather 13.3 Lite (USB 3.2 Gen 1)."
+NV-LP05,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and ATELIER Tether USB-C Pro Reader.
+NV-LP05,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by NOVA Feather 13.3 Lite (USB 3.2 Gen 1)."
+NV-LP05,AT-HB04,false,"No video signal: ATELIER ColorDeck Gen2 Hub needs USB-C DP Alt Mode, whereas NOVA Feather 13.3 Lite has data-only USB-C."
+NV-LP05,GL-HB01,false,"No video signal: GLYPH GlassHub 5-in-1 Compact needs USB-C DP Alt Mode, whereas NOVA Feather 13.3 Lite has data-only USB-C."
+NV-LP05,PL-ST01,true,Native Type-A host port available on NOVA Feather 13.3 Lite for PULSE Pocket 1TB USB-A HDD.
+NV-LP05,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and PULSE FlashGo 256GB Dual Drive.
+NV-LP05,PL-ST03,false,Missing slot: NOVA Feather 13.3 Lite has no integrated SD slot for direct card insertion.
+NV-LP05,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and FORGE Vault 1TB USB-C NVMe.
+NV-LP05,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and FORGE Nitro 2TB 20Gbps SSD.
+NV-LP05,FG-ST03,true,Native Type-A host port available on NOVA Feather 13.3 Lite for FORGE RaidStick USB-A 512GB.
+NV-LP05,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and ATELIER Scratch 1TB USB-C SSD.
+NV-LP05,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by NOVA Feather 13.3 Lite (USB 3.2 Gen 1)."
+NV-LP05,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by NOVA Feather 13.3 Lite (USB 3.2 Gen 1)."
+NV-LP05,AT-ST04,false,Missing slot: NOVA Feather 13.3 Lite has no integrated SD slot for direct card insertion.
+NV-LP05,VL-AC01,true,USB-C PD verified: 45W output satisfies NOVA Feather 13.3 Lite (45W requirement).
+NV-LP05,VL-AC02,true,USB-C PD verified: 65W output satisfies NOVA Feather 13.3 Lite (45W requirement).
+NV-LP05,VL-AC03,true,USB-C PD verified: 100W output satisfies NOVA Feather 13.3 Lite (45W requirement).
+NV-LP05,VL-AC04,true,USB-C PD verified: 140W output satisfies NOVA Feather 13.3 Lite (45W requirement).
+NV-LP05,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between NOVA Feather 13.3 Lite and VOLT Aramid USB-C 240W Cable 2m.
+NV-LP05,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by NOVA Feather 13.3 Lite (USB 3.2 Gen 1)."
+NV-LP05,VL-AC07,true,Native Type-A host port available on NOVA Feather 13.3 Lite for VOLT Legacy USB-A to USB-C Cable.
+NV-LP05,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; NOVA Feather 13.3 Lite has USB-C ports only.
+NV-LP05,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 13.3-inch NOVA Feather 13.3 Lite chassis.
+NV-LP05,EC-AU01,true,Digital USB-C audio compatible with USB-C host on NOVA Feather 13.3 Lite.
+NV-LP05,EC-AU02,true,Audio jack present: NOVA Feather 13.3 Lite retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+NV-LP05,EC-AU03,true,Bluetooth 5.2 supported on NOVA Feather 13.3 Lite for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+NV-LP05,EC-AU04,true,Bluetooth 5.2 supported on NOVA Feather 13.3 Lite for wireless ECHO AirFeather Open-Fit BT.
+NV-LP05,EC-AU05,true,Digital USB-C audio compatible with USB-C host on NOVA Feather 13.3 Lite.
+NV-LP05,EC-AU06,true,Digital USB-C audio compatible with USB-C host on NOVA Feather 13.3 Lite.
+NV-LP05,EC-AU07,true,Bluetooth 5.2 supported on NOVA Feather 13.3 Lite for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+NV-LP05,FG-AU01,true,Type-A interface available on NOVA Feather 13.3 Lite for FORGE Comms USB-A Gaming Headset.
+NV-LP05,FG-AU02,true,Digital USB-C audio compatible with USB-C host on NOVA Feather 13.3 Lite.
+FG-LP01,PL-MS01,true,Native Type-A host port available on FORGE Strike 15.6 GTX for PULSE Click Wired USB-A.
+FG-LP01,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and PULSE Glide USB-C Wired.
+FG-LP01,PL-MS03,true,Native Type-A host port available on FORGE Strike 15.6 GTX for PULSE Air 2.4GHz Wireless.
+FG-LP01,GL-MS01,true,Bluetooth 5.3 compatibility verified with FORGE Strike 15.6 GTX.
+FG-LP01,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and GLYPH Track USB-C Precision.
+FG-LP01,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and GLYPH Sculpt Vertical Pro.
+FG-LP01,FG-MS01,true,Native Type-A host port available on FORGE Strike 15.6 GTX for FORGE Fang 8K Wired USB-A.
+FG-LP01,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and FORGE Strafe Tri-Mode Esports.
+FG-LP01,FG-MS03,true,Native Type-A host port available on FORGE Strike 15.6 GTX for FORGE Flick 2.4GHz Wireless.
+FG-LP01,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and FORGE Zero Pro Limited.
+FG-LP01,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and ATELIER Dial Studio Mouse.
+FG-LP01,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and ATELIER CAD Wired USB-C.
+FG-LP01,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,TR-BG03,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,TR-BG06,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,PL-BG01,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch FORGE Strike 15.6 GTX.
+FG-LP01,PL-HB01,true,Native Type-A host port available on FORGE Strike 15.6 GTX for PULSE 4-Port USB-A Mini Hub.
+FG-LP01,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and PULSE USB-C 4-Port Data Bridge.
+FG-LP01,VL-HB01,true,Video protocol verified: FORGE Strike 15.6 GTX supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+FG-LP01,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and VOLT Gigabit Ethernet + 3xUSB-A.
+FG-LP01,VL-HB03,true,Video protocol verified: FORGE Strike 15.6 GTX supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+FG-LP01,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by FORGE Strike 15.6 GTX (DP Alt Mode, USB 3.2 Gen 2)."
+FG-LP01,VL-HB05,true,Video protocol verified: FORGE Strike 15.6 GTX supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+FG-LP01,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by FORGE Strike 15.6 GTX (DP Alt Mode, USB 3.2 Gen 2)."
+FG-LP01,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and ATELIER Tether USB-C Pro Reader.
+FG-LP01,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by FORGE Strike 15.6 GTX (DP Alt Mode, USB 3.2 Gen 2)."
+FG-LP01,AT-HB04,true,Video protocol verified: FORGE Strike 15.6 GTX supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+FG-LP01,GL-HB01,true,Video protocol verified: FORGE Strike 15.6 GTX supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+FG-LP01,PL-ST01,true,Native Type-A host port available on FORGE Strike 15.6 GTX for PULSE Pocket 1TB USB-A HDD.
+FG-LP01,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and PULSE FlashGo 256GB Dual Drive.
+FG-LP01,PL-ST03,false,Missing slot: FORGE Strike 15.6 GTX has no integrated SD slot for direct card insertion.
+FG-LP01,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and FORGE Vault 1TB USB-C NVMe.
+FG-LP01,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and FORGE Nitro 2TB 20Gbps SSD.
+FG-LP01,FG-ST03,true,Native Type-A host port available on FORGE Strike 15.6 GTX for FORGE RaidStick USB-A 512GB.
+FG-LP01,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and ATELIER Scratch 1TB USB-C SSD.
+FG-LP01,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by FORGE Strike 15.6 GTX (DP Alt Mode, USB 3.2 Gen 2)."
+FG-LP01,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by FORGE Strike 15.6 GTX (DP Alt Mode, USB 3.2 Gen 2)."
+FG-LP01,AT-ST04,false,Missing slot: FORGE Strike 15.6 GTX has no integrated SD slot for direct card insertion.
+FG-LP01,VL-AC01,false,"Power standard mismatch: FORGE Strike 15.6 GTX uses proprietary DC input (180W), not USB-C PD."
+FG-LP01,VL-AC02,false,"Power standard mismatch: FORGE Strike 15.6 GTX uses proprietary DC input (180W), not USB-C PD."
+FG-LP01,VL-AC03,false,"Power standard mismatch: FORGE Strike 15.6 GTX uses proprietary DC input (180W), not USB-C PD."
+FG-LP01,VL-AC04,false,"Power standard mismatch: FORGE Strike 15.6 GTX uses proprietary DC input (180W), not USB-C PD."
+FG-LP01,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Strike 15.6 GTX and VOLT Aramid USB-C 240W Cable 2m.
+FG-LP01,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by FORGE Strike 15.6 GTX (DP Alt Mode, USB 3.2 Gen 2)."
+FG-LP01,VL-AC07,true,Native Type-A host port available on FORGE Strike 15.6 GTX for VOLT Legacy USB-A to USB-C Cable.
+FG-LP01,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; FORGE Strike 15.6 GTX has USB-C ports only.
+FG-LP01,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 15.6-inch FORGE Strike 15.6 GTX chassis.
+FG-LP01,EC-AU01,true,Digital USB-C audio compatible with USB-C host on FORGE Strike 15.6 GTX.
+FG-LP01,EC-AU02,true,Audio jack present: FORGE Strike 15.6 GTX retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+FG-LP01,EC-AU03,true,Bluetooth 5.3 supported on FORGE Strike 15.6 GTX for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+FG-LP01,EC-AU04,true,Bluetooth 5.3 supported on FORGE Strike 15.6 GTX for wireless ECHO AirFeather Open-Fit BT.
+FG-LP01,EC-AU05,true,Digital USB-C audio compatible with USB-C host on FORGE Strike 15.6 GTX.
+FG-LP01,EC-AU06,true,Digital USB-C audio compatible with USB-C host on FORGE Strike 15.6 GTX.
+FG-LP01,EC-AU07,true,Bluetooth 5.3 supported on FORGE Strike 15.6 GTX for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+FG-LP01,FG-AU01,true,Type-A interface available on FORGE Strike 15.6 GTX for FORGE Comms USB-A Gaming Headset.
+FG-LP01,FG-AU02,true,Digital USB-C audio compatible with USB-C host on FORGE Strike 15.6 GTX.
+FG-LP02,PL-MS01,true,Native Type-A host port available on FORGE Vektor 16 OLED for PULSE Click Wired USB-A.
+FG-LP02,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and PULSE Glide USB-C Wired.
+FG-LP02,PL-MS03,true,Native Type-A host port available on FORGE Vektor 16 OLED for PULSE Air 2.4GHz Wireless.
+FG-LP02,GL-MS01,true,Bluetooth 5.3 compatibility verified with FORGE Vektor 16 OLED.
+FG-LP02,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and GLYPH Track USB-C Precision.
+FG-LP02,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and GLYPH Sculpt Vertical Pro.
+FG-LP02,FG-MS01,true,Native Type-A host port available on FORGE Vektor 16 OLED for FORGE Fang 8K Wired USB-A.
+FG-LP02,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and FORGE Strafe Tri-Mode Esports.
+FG-LP02,FG-MS03,true,Native Type-A host port available on FORGE Vektor 16 OLED for FORGE Flick 2.4GHz Wireless.
+FG-LP02,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and FORGE Zero Pro Limited.
+FG-LP02,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and ATELIER Dial Studio Mouse.
+FG-LP02,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and ATELIER CAD Wired USB-C.
+FG-LP02,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,TR-BG03,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,TR-BG05,true,Exact chassis protection: 17.3-inch compartment fits 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,TR-BG06,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,PL-BG01,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch FORGE Vektor 16 OLED.
+FG-LP02,PL-HB01,true,Native Type-A host port available on FORGE Vektor 16 OLED for PULSE 4-Port USB-A Mini Hub.
+FG-LP02,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and PULSE USB-C 4-Port Data Bridge.
+FG-LP02,VL-HB01,true,Video protocol verified: FORGE Vektor 16 OLED supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+FG-LP02,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and VOLT Gigabit Ethernet + 3xUSB-A.
+FG-LP02,VL-HB03,true,Video protocol verified: FORGE Vektor 16 OLED supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+FG-LP02,VL-HB04,true,Verified 40Gbps link: FORGE Vektor 16 OLED supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+FG-LP02,VL-HB05,true,Video protocol verified: FORGE Vektor 16 OLED supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+FG-LP02,AT-HB01,true,Verified 40Gbps link: FORGE Vektor 16 OLED supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+FG-LP02,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and ATELIER Tether USB-C Pro Reader.
+FG-LP02,AT-HB03,true,Verified 40Gbps link: FORGE Vektor 16 OLED supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+FG-LP02,AT-HB04,true,Video protocol verified: FORGE Vektor 16 OLED supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+FG-LP02,GL-HB01,true,Video protocol verified: FORGE Vektor 16 OLED supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+FG-LP02,PL-ST01,true,Native Type-A host port available on FORGE Vektor 16 OLED for PULSE Pocket 1TB USB-A HDD.
+FG-LP02,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and PULSE FlashGo 256GB Dual Drive.
+FG-LP02,PL-ST03,false,Missing slot: FORGE Vektor 16 OLED has no integrated SD slot for direct card insertion.
+FG-LP02,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and FORGE Vault 1TB USB-C NVMe.
+FG-LP02,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and FORGE Nitro 2TB 20Gbps SSD.
+FG-LP02,FG-ST03,true,Native Type-A host port available on FORGE Vektor 16 OLED for FORGE RaidStick USB-A 512GB.
+FG-LP02,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and ATELIER Scratch 1TB USB-C SSD.
+FG-LP02,AT-ST02,true,Verified 40Gbps link: FORGE Vektor 16 OLED supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+FG-LP02,AT-ST03,true,Verified 40Gbps link: FORGE Vektor 16 OLED supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+FG-LP02,AT-ST04,false,Missing slot: FORGE Vektor 16 OLED has no integrated SD slot for direct card insertion.
+FG-LP02,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under FORGE Vektor 16 OLED minimum USB-C PD requirement (140W).
+FG-LP02,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under FORGE Vektor 16 OLED minimum USB-C PD requirement (140W).
+FG-LP02,VL-AC03,false,Insufficient wattage: VOLT MatrixGaN 100W PD Charger (100W) is under FORGE Vektor 16 OLED minimum USB-C PD requirement (140W).
+FG-LP02,VL-AC04,true,USB-C PD verified: 140W output satisfies FORGE Vektor 16 OLED (140W requirement).
+FG-LP02,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Vektor 16 OLED and VOLT Aramid USB-C 240W Cable 2m.
+FG-LP02,VL-AC06,true,Verified 40Gbps link: FORGE Vektor 16 OLED supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+FG-LP02,VL-AC07,true,Native Type-A host port available on FORGE Vektor 16 OLED for VOLT Legacy USB-A to USB-C Cable.
+FG-LP02,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; FORGE Vektor 16 OLED has USB-C ports only.
+FG-LP02,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 16.0-inch FORGE Vektor 16 OLED chassis.
+FG-LP02,EC-AU01,true,Digital USB-C audio compatible with USB-C host on FORGE Vektor 16 OLED.
+FG-LP02,EC-AU02,true,Audio jack present: FORGE Vektor 16 OLED retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+FG-LP02,EC-AU03,true,Bluetooth 5.3 supported on FORGE Vektor 16 OLED for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+FG-LP02,EC-AU04,true,Bluetooth 5.3 supported on FORGE Vektor 16 OLED for wireless ECHO AirFeather Open-Fit BT.
+FG-LP02,EC-AU05,true,Digital USB-C audio compatible with USB-C host on FORGE Vektor 16 OLED.
+FG-LP02,EC-AU06,true,Digital USB-C audio compatible with USB-C host on FORGE Vektor 16 OLED.
+FG-LP02,EC-AU07,true,Bluetooth 5.3 supported on FORGE Vektor 16 OLED for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+FG-LP02,FG-AU01,true,Type-A interface available on FORGE Vektor 16 OLED for FORGE Comms USB-A Gaming Headset.
+FG-LP02,FG-AU02,true,Digital USB-C audio compatible with USB-C host on FORGE Vektor 16 OLED.
+FG-LP03,PL-MS01,true,Native Type-A host port available on FORGE Titan 17.3 Esports for PULSE Click Wired USB-A.
+FG-LP03,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and PULSE Glide USB-C Wired.
+FG-LP03,PL-MS03,true,Native Type-A host port available on FORGE Titan 17.3 Esports for PULSE Air 2.4GHz Wireless.
+FG-LP03,GL-MS01,true,Bluetooth 5.3 compatibility verified with FORGE Titan 17.3 Esports.
+FG-LP03,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and GLYPH Track USB-C Precision.
+FG-LP03,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and GLYPH Sculpt Vertical Pro.
+FG-LP03,FG-MS01,true,Native Type-A host port available on FORGE Titan 17.3 Esports for FORGE Fang 8K Wired USB-A.
+FG-LP03,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and FORGE Strafe Tri-Mode Esports.
+FG-LP03,FG-MS03,true,Native Type-A host port available on FORGE Titan 17.3 Esports for FORGE Flick 2.4GHz Wireless.
+FG-LP03,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and FORGE Zero Pro Limited.
+FG-LP03,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and ATELIER Dial Studio Mouse.
+FG-LP03,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and ATELIER CAD Wired USB-C.
+FG-LP03,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,TR-BG03,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,TR-BG04,false,Dimensional conflict: 16.0-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,TR-BG05,true,Exact chassis protection: 17.3-inch compartment fits 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,TR-BG06,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,TR-BG07,false,Dimensional conflict: 16.0-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,PL-BG01,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 17.3-inch FORGE Titan 17.3 Esports.
+FG-LP03,PL-HB01,true,Native Type-A host port available on FORGE Titan 17.3 Esports for PULSE 4-Port USB-A Mini Hub.
+FG-LP03,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and PULSE USB-C 4-Port Data Bridge.
+FG-LP03,VL-HB01,true,Video protocol verified: FORGE Titan 17.3 Esports supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+FG-LP03,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and VOLT Gigabit Ethernet + 3xUSB-A.
+FG-LP03,VL-HB03,true,Video protocol verified: FORGE Titan 17.3 Esports supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+FG-LP03,VL-HB04,true,Verified 40Gbps link: FORGE Titan 17.3 Esports supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+FG-LP03,VL-HB05,true,Video protocol verified: FORGE Titan 17.3 Esports supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+FG-LP03,AT-HB01,true,Verified 40Gbps link: FORGE Titan 17.3 Esports supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+FG-LP03,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and ATELIER Tether USB-C Pro Reader.
+FG-LP03,AT-HB03,true,Verified 40Gbps link: FORGE Titan 17.3 Esports supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+FG-LP03,AT-HB04,true,Video protocol verified: FORGE Titan 17.3 Esports supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+FG-LP03,GL-HB01,true,Video protocol verified: FORGE Titan 17.3 Esports supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+FG-LP03,PL-ST01,true,Native Type-A host port available on FORGE Titan 17.3 Esports for PULSE Pocket 1TB USB-A HDD.
+FG-LP03,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and PULSE FlashGo 256GB Dual Drive.
+FG-LP03,PL-ST03,false,Missing slot: FORGE Titan 17.3 Esports has no integrated SD slot for direct card insertion.
+FG-LP03,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and FORGE Vault 1TB USB-C NVMe.
+FG-LP03,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and FORGE Nitro 2TB 20Gbps SSD.
+FG-LP03,FG-ST03,true,Native Type-A host port available on FORGE Titan 17.3 Esports for FORGE RaidStick USB-A 512GB.
+FG-LP03,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and ATELIER Scratch 1TB USB-C SSD.
+FG-LP03,AT-ST02,true,Verified 40Gbps link: FORGE Titan 17.3 Esports supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+FG-LP03,AT-ST03,true,Verified 40Gbps link: FORGE Titan 17.3 Esports supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+FG-LP03,AT-ST04,false,Missing slot: FORGE Titan 17.3 Esports has no integrated SD slot for direct card insertion.
+FG-LP03,VL-AC01,false,"Power standard mismatch: FORGE Titan 17.3 Esports uses proprietary DC input (240W), not USB-C PD."
+FG-LP03,VL-AC02,false,"Power standard mismatch: FORGE Titan 17.3 Esports uses proprietary DC input (240W), not USB-C PD."
+FG-LP03,VL-AC03,false,"Power standard mismatch: FORGE Titan 17.3 Esports uses proprietary DC input (240W), not USB-C PD."
+FG-LP03,VL-AC04,false,"Power standard mismatch: FORGE Titan 17.3 Esports uses proprietary DC input (240W), not USB-C PD."
+FG-LP03,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Titan 17.3 Esports and VOLT Aramid USB-C 240W Cable 2m.
+FG-LP03,VL-AC06,true,Verified 40Gbps link: FORGE Titan 17.3 Esports supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+FG-LP03,VL-AC07,true,Native Type-A host port available on FORGE Titan 17.3 Esports for VOLT Legacy USB-A to USB-C Cable.
+FG-LP03,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; FORGE Titan 17.3 Esports has USB-C ports only.
+FG-LP03,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 17.3-inch FORGE Titan 17.3 Esports chassis.
+FG-LP03,EC-AU01,true,Digital USB-C audio compatible with USB-C host on FORGE Titan 17.3 Esports.
+FG-LP03,EC-AU02,true,Audio jack present: FORGE Titan 17.3 Esports retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+FG-LP03,EC-AU03,true,Bluetooth 5.3 supported on FORGE Titan 17.3 Esports for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+FG-LP03,EC-AU04,true,Bluetooth 5.3 supported on FORGE Titan 17.3 Esports for wireless ECHO AirFeather Open-Fit BT.
+FG-LP03,EC-AU05,true,Digital USB-C audio compatible with USB-C host on FORGE Titan 17.3 Esports.
+FG-LP03,EC-AU06,true,Digital USB-C audio compatible with USB-C host on FORGE Titan 17.3 Esports.
+FG-LP03,EC-AU07,true,Bluetooth 5.3 supported on FORGE Titan 17.3 Esports for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+FG-LP03,FG-AU01,true,Type-A interface available on FORGE Titan 17.3 Esports for FORGE Comms USB-A Gaming Headset.
+FG-LP03,FG-AU02,true,Digital USB-C audio compatible with USB-C host on FORGE Titan 17.3 Esports.
+FG-LP04,PL-MS01,true,Native Type-A host port available on FORGE Scout 14 Compact for PULSE Click Wired USB-A.
+FG-LP04,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and PULSE Glide USB-C Wired.
+FG-LP04,PL-MS03,true,Native Type-A host port available on FORGE Scout 14 Compact for PULSE Air 2.4GHz Wireless.
+FG-LP04,GL-MS01,true,Bluetooth 5.3 compatibility verified with FORGE Scout 14 Compact.
+FG-LP04,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and GLYPH Track USB-C Precision.
+FG-LP04,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and GLYPH Sculpt Vertical Pro.
+FG-LP04,FG-MS01,true,Native Type-A host port available on FORGE Scout 14 Compact for FORGE Fang 8K Wired USB-A.
+FG-LP04,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and FORGE Strafe Tri-Mode Esports.
+FG-LP04,FG-MS03,true,Native Type-A host port available on FORGE Scout 14 Compact for FORGE Flick 2.4GHz Wireless.
+FG-LP04,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and FORGE Zero Pro Limited.
+FG-LP04,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and ATELIER Dial Studio Mouse.
+FG-LP04,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and ATELIER CAD Wired USB-C.
+FG-LP04,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch FORGE Scout 14 Compact.
+FG-LP04,PL-HB01,true,Native Type-A host port available on FORGE Scout 14 Compact for PULSE 4-Port USB-A Mini Hub.
+FG-LP04,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and PULSE USB-C 4-Port Data Bridge.
+FG-LP04,VL-HB01,true,Video protocol verified: FORGE Scout 14 Compact supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+FG-LP04,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and VOLT Gigabit Ethernet + 3xUSB-A.
+FG-LP04,VL-HB03,true,Video protocol verified: FORGE Scout 14 Compact supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+FG-LP04,VL-HB04,true,Verified 40Gbps link: FORGE Scout 14 Compact supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+FG-LP04,VL-HB05,true,Video protocol verified: FORGE Scout 14 Compact supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+FG-LP04,AT-HB01,true,Verified 40Gbps link: FORGE Scout 14 Compact supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+FG-LP04,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and ATELIER Tether USB-C Pro Reader.
+FG-LP04,AT-HB03,true,Verified 40Gbps link: FORGE Scout 14 Compact supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+FG-LP04,AT-HB04,true,Video protocol verified: FORGE Scout 14 Compact supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+FG-LP04,GL-HB01,true,Video protocol verified: FORGE Scout 14 Compact supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+FG-LP04,PL-ST01,true,Native Type-A host port available on FORGE Scout 14 Compact for PULSE Pocket 1TB USB-A HDD.
+FG-LP04,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and PULSE FlashGo 256GB Dual Drive.
+FG-LP04,PL-ST03,false,Missing slot: FORGE Scout 14 Compact has no integrated SD slot for direct card insertion.
+FG-LP04,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and FORGE Vault 1TB USB-C NVMe.
+FG-LP04,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and FORGE Nitro 2TB 20Gbps SSD.
+FG-LP04,FG-ST03,true,Native Type-A host port available on FORGE Scout 14 Compact for FORGE RaidStick USB-A 512GB.
+FG-LP04,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and ATELIER Scratch 1TB USB-C SSD.
+FG-LP04,AT-ST02,true,Verified 40Gbps link: FORGE Scout 14 Compact supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+FG-LP04,AT-ST03,true,Verified 40Gbps link: FORGE Scout 14 Compact supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+FG-LP04,AT-ST04,false,Missing slot: FORGE Scout 14 Compact has no integrated SD slot for direct card insertion.
+FG-LP04,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under FORGE Scout 14 Compact minimum USB-C PD requirement (100W).
+FG-LP04,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under FORGE Scout 14 Compact minimum USB-C PD requirement (100W).
+FG-LP04,VL-AC03,true,USB-C PD verified: 100W output satisfies FORGE Scout 14 Compact (100W requirement).
+FG-LP04,VL-AC04,true,USB-C PD verified: 140W output satisfies FORGE Scout 14 Compact (100W requirement).
+FG-LP04,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Scout 14 Compact and VOLT Aramid USB-C 240W Cable 2m.
+FG-LP04,VL-AC06,true,Verified 40Gbps link: FORGE Scout 14 Compact supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+FG-LP04,VL-AC07,true,Native Type-A host port available on FORGE Scout 14 Compact for VOLT Legacy USB-A to USB-C Cable.
+FG-LP04,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; FORGE Scout 14 Compact has USB-C ports only.
+FG-LP04,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 14.0-inch FORGE Scout 14 Compact chassis.
+FG-LP04,EC-AU01,true,Digital USB-C audio compatible with USB-C host on FORGE Scout 14 Compact.
+FG-LP04,EC-AU02,true,Audio jack present: FORGE Scout 14 Compact retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+FG-LP04,EC-AU03,true,Bluetooth 5.3 supported on FORGE Scout 14 Compact for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+FG-LP04,EC-AU04,true,Bluetooth 5.3 supported on FORGE Scout 14 Compact for wireless ECHO AirFeather Open-Fit BT.
+FG-LP04,EC-AU05,true,Digital USB-C audio compatible with USB-C host on FORGE Scout 14 Compact.
+FG-LP04,EC-AU06,true,Digital USB-C audio compatible with USB-C host on FORGE Scout 14 Compact.
+FG-LP04,EC-AU07,true,Bluetooth 5.3 supported on FORGE Scout 14 Compact for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+FG-LP04,FG-AU01,true,Type-A interface available on FORGE Scout 14 Compact for FORGE Comms USB-A Gaming Headset.
+FG-LP04,FG-AU02,true,Digital USB-C audio compatible with USB-C host on FORGE Scout 14 Compact.
+FG-LP05,PL-MS01,true,Native Type-A host port available on FORGE Legacy 15.6 SE for PULSE Click Wired USB-A.
+FG-LP05,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and PULSE Glide USB-C Wired.
+FG-LP05,PL-MS03,true,Native Type-A host port available on FORGE Legacy 15.6 SE for PULSE Air 2.4GHz Wireless.
+FG-LP05,GL-MS01,true,Bluetooth 5.1 compatibility verified with FORGE Legacy 15.6 SE.
+FG-LP05,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and GLYPH Track USB-C Precision.
+FG-LP05,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and GLYPH Sculpt Vertical Pro.
+FG-LP05,FG-MS01,true,Native Type-A host port available on FORGE Legacy 15.6 SE for FORGE Fang 8K Wired USB-A.
+FG-LP05,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and FORGE Strafe Tri-Mode Esports.
+FG-LP05,FG-MS03,true,Native Type-A host port available on FORGE Legacy 15.6 SE for FORGE Flick 2.4GHz Wireless.
+FG-LP05,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and FORGE Zero Pro Limited.
+FG-LP05,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and ATELIER Dial Studio Mouse.
+FG-LP05,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and ATELIER CAD Wired USB-C.
+FG-LP05,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,TR-BG03,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,TR-BG06,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,PL-BG01,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch FORGE Legacy 15.6 SE.
+FG-LP05,PL-HB01,true,Native Type-A host port available on FORGE Legacy 15.6 SE for PULSE 4-Port USB-A Mini Hub.
+FG-LP05,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and PULSE USB-C 4-Port Data Bridge.
+FG-LP05,VL-HB01,false,"No video signal: VOLT Dock 6-in-1 HDMI Hub needs USB-C DP Alt Mode, whereas FORGE Legacy 15.6 SE has data-only USB-C."
+FG-LP05,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and VOLT Gigabit Ethernet + 3xUSB-A.
+FG-LP05,VL-HB03,false,"No video signal: VOLT Dual-4K Workstation Hub needs USB-C DP Alt Mode, whereas FORGE Legacy 15.6 SE has data-only USB-C."
+FG-LP05,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by FORGE Legacy 15.6 SE (USB 3.2 Gen 1)."
+FG-LP05,VL-HB05,false,"No video signal: VOLT Pocket VGA/HDMI Presentation needs USB-C DP Alt Mode, whereas FORGE Legacy 15.6 SE has data-only USB-C."
+FG-LP05,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by FORGE Legacy 15.6 SE (USB 3.2 Gen 1)."
+FG-LP05,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and ATELIER Tether USB-C Pro Reader.
+FG-LP05,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by FORGE Legacy 15.6 SE (USB 3.2 Gen 1)."
+FG-LP05,AT-HB04,false,"No video signal: ATELIER ColorDeck Gen2 Hub needs USB-C DP Alt Mode, whereas FORGE Legacy 15.6 SE has data-only USB-C."
+FG-LP05,GL-HB01,false,"No video signal: GLYPH GlassHub 5-in-1 Compact needs USB-C DP Alt Mode, whereas FORGE Legacy 15.6 SE has data-only USB-C."
+FG-LP05,PL-ST01,true,Native Type-A host port available on FORGE Legacy 15.6 SE for PULSE Pocket 1TB USB-A HDD.
+FG-LP05,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and PULSE FlashGo 256GB Dual Drive.
+FG-LP05,PL-ST03,false,Missing slot: FORGE Legacy 15.6 SE has no integrated SD slot for direct card insertion.
+FG-LP05,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and FORGE Vault 1TB USB-C NVMe.
+FG-LP05,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and FORGE Nitro 2TB 20Gbps SSD.
+FG-LP05,FG-ST03,true,Native Type-A host port available on FORGE Legacy 15.6 SE for FORGE RaidStick USB-A 512GB.
+FG-LP05,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and ATELIER Scratch 1TB USB-C SSD.
+FG-LP05,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by FORGE Legacy 15.6 SE (USB 3.2 Gen 1)."
+FG-LP05,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by FORGE Legacy 15.6 SE (USB 3.2 Gen 1)."
+FG-LP05,AT-ST04,false,Missing slot: FORGE Legacy 15.6 SE has no integrated SD slot for direct card insertion.
+FG-LP05,VL-AC01,false,"Power standard mismatch: FORGE Legacy 15.6 SE uses proprietary DC input (150W), not USB-C PD."
+FG-LP05,VL-AC02,false,"Power standard mismatch: FORGE Legacy 15.6 SE uses proprietary DC input (150W), not USB-C PD."
+FG-LP05,VL-AC03,false,"Power standard mismatch: FORGE Legacy 15.6 SE uses proprietary DC input (150W), not USB-C PD."
+FG-LP05,VL-AC04,false,"Power standard mismatch: FORGE Legacy 15.6 SE uses proprietary DC input (150W), not USB-C PD."
+FG-LP05,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between FORGE Legacy 15.6 SE and VOLT Aramid USB-C 240W Cable 2m.
+FG-LP05,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by FORGE Legacy 15.6 SE (USB 3.2 Gen 1)."
+FG-LP05,VL-AC07,true,Native Type-A host port available on FORGE Legacy 15.6 SE for VOLT Legacy USB-A to USB-C Cable.
+FG-LP05,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; FORGE Legacy 15.6 SE has USB-C ports only.
+FG-LP05,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 15.6-inch FORGE Legacy 15.6 SE chassis.
+FG-LP05,EC-AU01,true,Digital USB-C audio compatible with USB-C host on FORGE Legacy 15.6 SE.
+FG-LP05,EC-AU02,true,Audio jack present: FORGE Legacy 15.6 SE retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+FG-LP05,EC-AU03,true,Bluetooth 5.1 supported on FORGE Legacy 15.6 SE for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+FG-LP05,EC-AU04,true,Bluetooth 5.1 supported on FORGE Legacy 15.6 SE for wireless ECHO AirFeather Open-Fit BT.
+FG-LP05,EC-AU05,true,Digital USB-C audio compatible with USB-C host on FORGE Legacy 15.6 SE.
+FG-LP05,EC-AU06,true,Digital USB-C audio compatible with USB-C host on FORGE Legacy 15.6 SE.
+FG-LP05,EC-AU07,true,Bluetooth 5.1 supported on FORGE Legacy 15.6 SE for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+FG-LP05,FG-AU01,true,Type-A interface available on FORGE Legacy 15.6 SE for FORGE Comms USB-A Gaming Headset.
+FG-LP05,FG-AU02,true,Digital USB-C audio compatible with USB-C host on FORGE Legacy 15.6 SE.
+AT-LP01,PL-MS01,false,Port mismatch: PULSE Click Wired USB-A requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and PULSE Glide USB-C Wired.
+AT-LP01,PL-MS03,false,Port mismatch: PULSE Air 2.4GHz Wireless requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,GL-MS01,true,Bluetooth 5.3 compatibility verified with ATELIER Canvas 14 OLED.
+AT-LP01,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and GLYPH Track USB-C Precision.
+AT-LP01,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and GLYPH Sculpt Vertical Pro.
+AT-LP01,FG-MS01,false,Port mismatch: FORGE Fang 8K Wired USB-A requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and FORGE Strafe Tri-Mode Esports.
+AT-LP01,FG-MS03,false,Port mismatch: FORGE Flick 2.4GHz Wireless requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and FORGE Zero Pro Limited.
+AT-LP01,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and ATELIER Dial Studio Mouse.
+AT-LP01,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and ATELIER CAD Wired USB-C.
+AT-LP01,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch ATELIER Canvas 14 OLED.
+AT-LP01,PL-HB01,false,Port mismatch: PULSE 4-Port USB-A Mini Hub requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and PULSE USB-C 4-Port Data Bridge.
+AT-LP01,VL-HB01,true,Video protocol verified: ATELIER Canvas 14 OLED supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+AT-LP01,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and VOLT Gigabit Ethernet + 3xUSB-A.
+AT-LP01,VL-HB03,true,Video protocol verified: ATELIER Canvas 14 OLED supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+AT-LP01,VL-HB04,true,Verified 40Gbps link: ATELIER Canvas 14 OLED supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+AT-LP01,VL-HB05,true,Video protocol verified: ATELIER Canvas 14 OLED supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+AT-LP01,AT-HB01,true,Verified 40Gbps link: ATELIER Canvas 14 OLED supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+AT-LP01,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and ATELIER Tether USB-C Pro Reader.
+AT-LP01,AT-HB03,true,Verified 40Gbps link: ATELIER Canvas 14 OLED supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+AT-LP01,AT-HB04,true,Video protocol verified: ATELIER Canvas 14 OLED supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+AT-LP01,GL-HB01,true,Video protocol verified: ATELIER Canvas 14 OLED supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+AT-LP01,PL-ST01,false,Port mismatch: PULSE Pocket 1TB USB-A HDD requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and PULSE FlashGo 256GB Dual Drive.
+AT-LP01,PL-ST03,true,Direct slot match: ATELIER Canvas 14 OLED includes integrated SD reader for PULSE Card 128GB SDXC UHS-I.
+AT-LP01,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and FORGE Vault 1TB USB-C NVMe.
+AT-LP01,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and FORGE Nitro 2TB 20Gbps SSD.
+AT-LP01,FG-ST03,false,Port mismatch: FORGE RaidStick USB-A 512GB requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and ATELIER Scratch 1TB USB-C SSD.
+AT-LP01,AT-ST02,true,Verified 40Gbps link: ATELIER Canvas 14 OLED supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+AT-LP01,AT-ST03,true,Verified 40Gbps link: ATELIER Canvas 14 OLED supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+AT-LP01,AT-ST04,true,Direct slot match: ATELIER Canvas 14 OLED includes integrated SD reader for ATELIER ProCard 256GB SD UHS-II.
+AT-LP01,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under ATELIER Canvas 14 OLED minimum USB-C PD requirement (100W).
+AT-LP01,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under ATELIER Canvas 14 OLED minimum USB-C PD requirement (100W).
+AT-LP01,VL-AC03,true,USB-C PD verified: 100W output satisfies ATELIER Canvas 14 OLED (100W requirement).
+AT-LP01,VL-AC04,true,USB-C PD verified: 140W output satisfies ATELIER Canvas 14 OLED (100W requirement).
+AT-LP01,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Canvas 14 OLED and VOLT Aramid USB-C 240W Cable 2m.
+AT-LP01,VL-AC06,true,Verified 40Gbps link: ATELIER Canvas 14 OLED supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+AT-LP01,VL-AC07,false,Port mismatch: VOLT Legacy USB-A to USB-C Cable requires USB-A port omitted on USB-C-only ATELIER Canvas 14 OLED.
+AT-LP01,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; ATELIER Canvas 14 OLED has USB-C ports only.
+AT-LP01,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 14.0-inch ATELIER Canvas 14 OLED chassis.
+AT-LP01,EC-AU01,true,Digital USB-C audio compatible with USB-C host on ATELIER Canvas 14 OLED.
+AT-LP01,EC-AU02,true,Audio jack present: ATELIER Canvas 14 OLED retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+AT-LP01,EC-AU03,true,Bluetooth 5.3 supported on ATELIER Canvas 14 OLED for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+AT-LP01,EC-AU04,true,Bluetooth 5.3 supported on ATELIER Canvas 14 OLED for wireless ECHO AirFeather Open-Fit BT.
+AT-LP01,EC-AU05,true,Digital USB-C audio compatible with USB-C host on ATELIER Canvas 14 OLED.
+AT-LP01,EC-AU06,true,Digital USB-C audio compatible with USB-C host on ATELIER Canvas 14 OLED.
+AT-LP01,EC-AU07,true,Bluetooth 5.3 supported on ATELIER Canvas 14 OLED for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+AT-LP01,FG-AU01,false,"Connector mismatch: FORGE Comms USB-A Gaming Headset uses Type-A plug, absent on USB-C-only ATELIER Canvas 14 OLED."
+AT-LP01,FG-AU02,true,Digital USB-C audio compatible with USB-C host on ATELIER Canvas 14 OLED.
+AT-LP02,PL-MS01,true,Native Type-A host port available on ATELIER CineBook 16 Reference for PULSE Click Wired USB-A.
+AT-LP02,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and PULSE Glide USB-C Wired.
+AT-LP02,PL-MS03,true,Native Type-A host port available on ATELIER CineBook 16 Reference for PULSE Air 2.4GHz Wireless.
+AT-LP02,GL-MS01,true,Bluetooth 5.3 compatibility verified with ATELIER CineBook 16 Reference.
+AT-LP02,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and GLYPH Track USB-C Precision.
+AT-LP02,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and GLYPH Sculpt Vertical Pro.
+AT-LP02,FG-MS01,true,Native Type-A host port available on ATELIER CineBook 16 Reference for FORGE Fang 8K Wired USB-A.
+AT-LP02,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and FORGE Strafe Tri-Mode Esports.
+AT-LP02,FG-MS03,true,Native Type-A host port available on ATELIER CineBook 16 Reference for FORGE Flick 2.4GHz Wireless.
+AT-LP02,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and FORGE Zero Pro Limited.
+AT-LP02,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and ATELIER Dial Studio Mouse.
+AT-LP02,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and ATELIER CAD Wired USB-C.
+AT-LP02,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,TR-BG03,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,TR-BG05,true,Exact chassis protection: 17.3-inch compartment fits 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,TR-BG06,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,PL-BG01,false,Dimensional conflict: 15.6-inch sleeve/bag cannot fit 16.0-inch ATELIER CineBook 16 Reference.
+AT-LP02,PL-HB01,true,Native Type-A host port available on ATELIER CineBook 16 Reference for PULSE 4-Port USB-A Mini Hub.
+AT-LP02,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and PULSE USB-C 4-Port Data Bridge.
+AT-LP02,VL-HB01,true,Video protocol verified: ATELIER CineBook 16 Reference supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+AT-LP02,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and VOLT Gigabit Ethernet + 3xUSB-A.
+AT-LP02,VL-HB03,true,Video protocol verified: ATELIER CineBook 16 Reference supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+AT-LP02,VL-HB04,true,Verified 40Gbps link: ATELIER CineBook 16 Reference supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+AT-LP02,VL-HB05,true,Video protocol verified: ATELIER CineBook 16 Reference supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+AT-LP02,AT-HB01,true,Verified 40Gbps link: ATELIER CineBook 16 Reference supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+AT-LP02,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and ATELIER Tether USB-C Pro Reader.
+AT-LP02,AT-HB03,true,Verified 40Gbps link: ATELIER CineBook 16 Reference supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+AT-LP02,AT-HB04,true,Video protocol verified: ATELIER CineBook 16 Reference supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+AT-LP02,GL-HB01,true,Video protocol verified: ATELIER CineBook 16 Reference supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+AT-LP02,PL-ST01,true,Native Type-A host port available on ATELIER CineBook 16 Reference for PULSE Pocket 1TB USB-A HDD.
+AT-LP02,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and PULSE FlashGo 256GB Dual Drive.
+AT-LP02,PL-ST03,true,Direct slot match: ATELIER CineBook 16 Reference includes integrated SD reader for PULSE Card 128GB SDXC UHS-I.
+AT-LP02,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and FORGE Vault 1TB USB-C NVMe.
+AT-LP02,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and FORGE Nitro 2TB 20Gbps SSD.
+AT-LP02,FG-ST03,true,Native Type-A host port available on ATELIER CineBook 16 Reference for FORGE RaidStick USB-A 512GB.
+AT-LP02,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and ATELIER Scratch 1TB USB-C SSD.
+AT-LP02,AT-ST02,true,Verified 40Gbps link: ATELIER CineBook 16 Reference supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+AT-LP02,AT-ST03,true,Verified 40Gbps link: ATELIER CineBook 16 Reference supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+AT-LP02,AT-ST04,true,Direct slot match: ATELIER CineBook 16 Reference includes integrated SD reader for ATELIER ProCard 256GB SD UHS-II.
+AT-LP02,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under ATELIER CineBook 16 Reference minimum USB-C PD requirement (140W).
+AT-LP02,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under ATELIER CineBook 16 Reference minimum USB-C PD requirement (140W).
+AT-LP02,VL-AC03,false,Insufficient wattage: VOLT MatrixGaN 100W PD Charger (100W) is under ATELIER CineBook 16 Reference minimum USB-C PD requirement (140W).
+AT-LP02,VL-AC04,true,USB-C PD verified: 140W output satisfies ATELIER CineBook 16 Reference (140W requirement).
+AT-LP02,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER CineBook 16 Reference and VOLT Aramid USB-C 240W Cable 2m.
+AT-LP02,VL-AC06,true,Verified 40Gbps link: ATELIER CineBook 16 Reference supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+AT-LP02,VL-AC07,true,Native Type-A host port available on ATELIER CineBook 16 Reference for VOLT Legacy USB-A to USB-C Cable.
+AT-LP02,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; ATELIER CineBook 16 Reference has USB-C ports only.
+AT-LP02,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 16.0-inch ATELIER CineBook 16 Reference chassis.
+AT-LP02,EC-AU01,true,Digital USB-C audio compatible with USB-C host on ATELIER CineBook 16 Reference.
+AT-LP02,EC-AU02,true,Audio jack present: ATELIER CineBook 16 Reference retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+AT-LP02,EC-AU03,true,Bluetooth 5.3 supported on ATELIER CineBook 16 Reference for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+AT-LP02,EC-AU04,true,Bluetooth 5.3 supported on ATELIER CineBook 16 Reference for wireless ECHO AirFeather Open-Fit BT.
+AT-LP02,EC-AU05,true,Digital USB-C audio compatible with USB-C host on ATELIER CineBook 16 Reference.
+AT-LP02,EC-AU06,true,Digital USB-C audio compatible with USB-C host on ATELIER CineBook 16 Reference.
+AT-LP02,EC-AU07,true,Bluetooth 5.3 supported on ATELIER CineBook 16 Reference for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+AT-LP02,FG-AU01,true,Type-A interface available on ATELIER CineBook 16 Reference for FORGE Comms USB-A Gaming Headset.
+AT-LP02,FG-AU02,true,Digital USB-C audio compatible with USB-C host on ATELIER CineBook 16 Reference.
+AT-LP03,PL-MS01,false,Port mismatch: PULSE Click Wired USB-A requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and PULSE Glide USB-C Wired.
+AT-LP03,PL-MS03,false,Port mismatch: PULSE Air 2.4GHz Wireless requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,GL-MS01,true,Bluetooth 5.3 compatibility verified with ATELIER Slate 13.3 Field.
+AT-LP03,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and GLYPH Track USB-C Precision.
+AT-LP03,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and GLYPH Sculpt Vertical Pro.
+AT-LP03,FG-MS01,false,Port mismatch: FORGE Fang 8K Wired USB-A requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and FORGE Strafe Tri-Mode Esports.
+AT-LP03,FG-MS03,false,Port mismatch: FORGE Flick 2.4GHz Wireless requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and FORGE Zero Pro Limited.
+AT-LP03,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and ATELIER Dial Studio Mouse.
+AT-LP03,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and ATELIER CAD Wired USB-C.
+AT-LP03,TR-BG01,true,Exact chassis protection: 13.3-inch compartment fits 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,GL-BG02,true,Exact chassis protection: 13.3-inch compartment fits 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 13.3-inch ATELIER Slate 13.3 Field.
+AT-LP03,PL-HB01,false,Port mismatch: PULSE 4-Port USB-A Mini Hub requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and PULSE USB-C 4-Port Data Bridge.
+AT-LP03,VL-HB01,true,Video protocol verified: ATELIER Slate 13.3 Field supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+AT-LP03,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and VOLT Gigabit Ethernet + 3xUSB-A.
+AT-LP03,VL-HB03,true,Video protocol verified: ATELIER Slate 13.3 Field supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+AT-LP03,VL-HB04,true,Verified 40Gbps link: ATELIER Slate 13.3 Field supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+AT-LP03,VL-HB05,true,Video protocol verified: ATELIER Slate 13.3 Field supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+AT-LP03,AT-HB01,true,Verified 40Gbps link: ATELIER Slate 13.3 Field supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+AT-LP03,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and ATELIER Tether USB-C Pro Reader.
+AT-LP03,AT-HB03,true,Verified 40Gbps link: ATELIER Slate 13.3 Field supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+AT-LP03,AT-HB04,true,Video protocol verified: ATELIER Slate 13.3 Field supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+AT-LP03,GL-HB01,true,Video protocol verified: ATELIER Slate 13.3 Field supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+AT-LP03,PL-ST01,false,Port mismatch: PULSE Pocket 1TB USB-A HDD requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and PULSE FlashGo 256GB Dual Drive.
+AT-LP03,PL-ST03,true,Direct slot match: ATELIER Slate 13.3 Field includes integrated SD reader for PULSE Card 128GB SDXC UHS-I.
+AT-LP03,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and FORGE Vault 1TB USB-C NVMe.
+AT-LP03,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and FORGE Nitro 2TB 20Gbps SSD.
+AT-LP03,FG-ST03,false,Port mismatch: FORGE RaidStick USB-A 512GB requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and ATELIER Scratch 1TB USB-C SSD.
+AT-LP03,AT-ST02,true,Verified 40Gbps link: ATELIER Slate 13.3 Field supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+AT-LP03,AT-ST03,true,Verified 40Gbps link: ATELIER Slate 13.3 Field supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+AT-LP03,AT-ST04,true,Direct slot match: ATELIER Slate 13.3 Field includes integrated SD reader for ATELIER ProCard 256GB SD UHS-II.
+AT-LP03,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under ATELIER Slate 13.3 Field minimum USB-C PD requirement (65W).
+AT-LP03,VL-AC02,true,USB-C PD verified: 65W output satisfies ATELIER Slate 13.3 Field (65W requirement).
+AT-LP03,VL-AC03,true,USB-C PD verified: 100W output satisfies ATELIER Slate 13.3 Field (65W requirement).
+AT-LP03,VL-AC04,true,USB-C PD verified: 140W output satisfies ATELIER Slate 13.3 Field (65W requirement).
+AT-LP03,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER Slate 13.3 Field and VOLT Aramid USB-C 240W Cable 2m.
+AT-LP03,VL-AC06,true,Verified 40Gbps link: ATELIER Slate 13.3 Field supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+AT-LP03,VL-AC07,false,Port mismatch: VOLT Legacy USB-A to USB-C Cable requires USB-A port omitted on USB-C-only ATELIER Slate 13.3 Field.
+AT-LP03,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; ATELIER Slate 13.3 Field has USB-C ports only.
+AT-LP03,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 13.3-inch ATELIER Slate 13.3 Field chassis.
+AT-LP03,EC-AU01,true,Digital USB-C audio compatible with USB-C host on ATELIER Slate 13.3 Field.
+AT-LP03,EC-AU02,false,No audio jack: ATELIER Slate 13.3 Field omits 3.5mm port required by wired ECHO Monitor 3.5mm Studio Cans.
+AT-LP03,EC-AU03,true,Bluetooth 5.3 supported on ATELIER Slate 13.3 Field for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+AT-LP03,EC-AU04,true,Bluetooth 5.3 supported on ATELIER Slate 13.3 Field for wireless ECHO AirFeather Open-Fit BT.
+AT-LP03,EC-AU05,true,Digital USB-C audio compatible with USB-C host on ATELIER Slate 13.3 Field.
+AT-LP03,EC-AU06,true,Digital USB-C audio compatible with USB-C host on ATELIER Slate 13.3 Field.
+AT-LP03,EC-AU07,true,Bluetooth 5.3 supported on ATELIER Slate 13.3 Field for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+AT-LP03,FG-AU01,false,"Connector mismatch: FORGE Comms USB-A Gaming Headset uses Type-A plug, absent on USB-C-only ATELIER Slate 13.3 Field."
+AT-LP03,FG-AU02,true,Digital USB-C audio compatible with USB-C host on ATELIER Slate 13.3 Field.
+AT-LP04,PL-MS01,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for PULSE Click Wired USB-A.
+AT-LP04,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and PULSE Glide USB-C Wired.
+AT-LP04,PL-MS03,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for PULSE Air 2.4GHz Wireless.
+AT-LP04,GL-MS01,false,Wireless restriction: ATELIER AirGap 15.6 Lab has no Bluetooth controller for GLYPH Mono Compact BT.
+AT-LP04,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and GLYPH Track USB-C Precision.
+AT-LP04,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and GLYPH Sculpt Vertical Pro.
+AT-LP04,FG-MS01,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for FORGE Fang 8K Wired USB-A.
+AT-LP04,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and FORGE Strafe Tri-Mode Esports.
+AT-LP04,FG-MS03,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for FORGE Flick 2.4GHz Wireless.
+AT-LP04,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and FORGE Zero Pro Limited.
+AT-LP04,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and ATELIER Dial Studio Mouse.
+AT-LP04,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and ATELIER CAD Wired USB-C.
+AT-LP04,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,TR-BG03,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,TR-BG06,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,PL-BG01,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch ATELIER AirGap 15.6 Lab.
+AT-LP04,PL-HB01,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for PULSE 4-Port USB-A Mini Hub.
+AT-LP04,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and PULSE USB-C 4-Port Data Bridge.
+AT-LP04,VL-HB01,true,Video protocol verified: ATELIER AirGap 15.6 Lab supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+AT-LP04,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and VOLT Gigabit Ethernet + 3xUSB-A.
+AT-LP04,VL-HB03,true,Video protocol verified: ATELIER AirGap 15.6 Lab supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+AT-LP04,VL-HB04,true,Verified 40Gbps link: ATELIER AirGap 15.6 Lab supports Thunderbolt 4 protocol required by VOLT Apex 12 Thunderbolt 4 Dock.
+AT-LP04,VL-HB05,true,Video protocol verified: ATELIER AirGap 15.6 Lab supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+AT-LP04,AT-HB01,true,Verified 40Gbps link: ATELIER AirGap 15.6 Lab supports Thunderbolt 4 protocol required by ATELIER Calibrate TB4 Studio Dock.
+AT-LP04,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and ATELIER Tether USB-C Pro Reader.
+AT-LP04,AT-HB03,true,Verified 40Gbps link: ATELIER AirGap 15.6 Lab supports Thunderbolt 4 protocol required by ATELIER DualDisplay DP Adapter.
+AT-LP04,AT-HB04,true,Video protocol verified: ATELIER AirGap 15.6 Lab supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+AT-LP04,GL-HB01,true,Video protocol verified: ATELIER AirGap 15.6 Lab supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+AT-LP04,PL-ST01,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for PULSE Pocket 1TB USB-A HDD.
+AT-LP04,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and PULSE FlashGo 256GB Dual Drive.
+AT-LP04,PL-ST03,false,Missing slot: ATELIER AirGap 15.6 Lab has no integrated SD slot for direct card insertion.
+AT-LP04,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and FORGE Vault 1TB USB-C NVMe.
+AT-LP04,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and FORGE Nitro 2TB 20Gbps SSD.
+AT-LP04,FG-ST03,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for FORGE RaidStick USB-A 512GB.
+AT-LP04,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and ATELIER Scratch 1TB USB-C SSD.
+AT-LP04,AT-ST02,true,Verified 40Gbps link: ATELIER AirGap 15.6 Lab supports Thunderbolt 4 protocol required by ATELIER CineDrive 2TB TB4 SSD.
+AT-LP04,AT-ST03,true,Verified 40Gbps link: ATELIER AirGap 15.6 Lab supports Thunderbolt 4 protocol required by ATELIER MasterReel 4TB TB4 Array.
+AT-LP04,AT-ST04,false,Missing slot: ATELIER AirGap 15.6 Lab has no integrated SD slot for direct card insertion.
+AT-LP04,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under ATELIER AirGap 15.6 Lab minimum USB-C PD requirement (100W).
+AT-LP04,VL-AC02,false,Insufficient wattage: VOLT CubeGaN 65W PD Charger (65W) is under ATELIER AirGap 15.6 Lab minimum USB-C PD requirement (100W).
+AT-LP04,VL-AC03,true,USB-C PD verified: 100W output satisfies ATELIER AirGap 15.6 Lab (100W requirement).
+AT-LP04,VL-AC04,true,USB-C PD verified: 140W output satisfies ATELIER AirGap 15.6 Lab (100W requirement).
+AT-LP04,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between ATELIER AirGap 15.6 Lab and VOLT Aramid USB-C 240W Cable 2m.
+AT-LP04,VL-AC06,true,Verified 40Gbps link: ATELIER AirGap 15.6 Lab supports Thunderbolt 4 protocol required by VOLT Active TB4 Pro Cable 1m.
+AT-LP04,VL-AC07,true,Native Type-A host port available on ATELIER AirGap 15.6 Lab for VOLT Legacy USB-A to USB-C Cable.
+AT-LP04,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; ATELIER AirGap 15.6 Lab has USB-C ports only.
+AT-LP04,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 15.6-inch ATELIER AirGap 15.6 Lab chassis.
+AT-LP04,EC-AU01,true,Digital USB-C audio compatible with USB-C host on ATELIER AirGap 15.6 Lab.
+AT-LP04,EC-AU02,true,Audio jack present: ATELIER AirGap 15.6 Lab retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+AT-LP04,EC-AU03,false,Bluetooth disabled: ATELIER AirGap 15.6 Lab runs without Bluetooth hardware required by ECHO Nimbus BT 5.3 ANC Over-Ear.
+AT-LP04,EC-AU04,false,Bluetooth disabled: ATELIER AirGap 15.6 Lab runs without Bluetooth hardware required by ECHO AirFeather Open-Fit BT.
+AT-LP04,EC-AU05,true,Digital USB-C audio compatible with USB-C host on ATELIER AirGap 15.6 Lab.
+AT-LP04,EC-AU06,true,Digital USB-C audio compatible with USB-C host on ATELIER AirGap 15.6 Lab.
+AT-LP04,EC-AU07,false,Bluetooth disabled: ATELIER AirGap 15.6 Lab runs without Bluetooth hardware required by ECHO DeskBar Dual Bluetooth/USB-C.
+AT-LP04,FG-AU01,true,Type-A interface available on ATELIER AirGap 15.6 Lab for FORGE Comms USB-A Gaming Headset.
+AT-LP04,FG-AU02,true,Digital USB-C audio compatible with USB-C host on ATELIER AirGap 15.6 Lab.
+PL-LP01,PL-MS01,true,Native Type-A host port available on PULSE StudyBook 15.6 for PULSE Click Wired USB-A.
+PL-LP01,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and PULSE Glide USB-C Wired.
+PL-LP01,PL-MS03,true,Native Type-A host port available on PULSE StudyBook 15.6 for PULSE Air 2.4GHz Wireless.
+PL-LP01,GL-MS01,true,Bluetooth 5.0 compatibility verified with PULSE StudyBook 15.6.
+PL-LP01,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and GLYPH Track USB-C Precision.
+PL-LP01,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and GLYPH Sculpt Vertical Pro.
+PL-LP01,FG-MS01,true,Native Type-A host port available on PULSE StudyBook 15.6 for FORGE Fang 8K Wired USB-A.
+PL-LP01,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and FORGE Strafe Tri-Mode Esports.
+PL-LP01,FG-MS03,true,Native Type-A host port available on PULSE StudyBook 15.6 for FORGE Flick 2.4GHz Wireless.
+PL-LP01,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and FORGE Zero Pro Limited.
+PL-LP01,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and ATELIER Dial Studio Mouse.
+PL-LP01,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and ATELIER CAD Wired USB-C.
+PL-LP01,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,TR-BG02,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,TR-BG03,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,TR-BG04,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,TR-BG06,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,TR-BG07,true,Exact chassis protection: 16.0-inch compartment fits 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,GL-BG01,false,Dimensional conflict: 14.0-inch sleeve/bag cannot fit 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,PL-BG01,true,Exact chassis protection: 15.6-inch compartment fits 15.6-inch PULSE StudyBook 15.6.
+PL-LP01,PL-HB01,true,Native Type-A host port available on PULSE StudyBook 15.6 for PULSE 4-Port USB-A Mini Hub.
+PL-LP01,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and PULSE USB-C 4-Port Data Bridge.
+PL-LP01,VL-HB01,false,"No video signal: VOLT Dock 6-in-1 HDMI Hub needs USB-C DP Alt Mode, whereas PULSE StudyBook 15.6 has data-only USB-C."
+PL-LP01,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and VOLT Gigabit Ethernet + 3xUSB-A.
+PL-LP01,VL-HB03,false,"No video signal: VOLT Dual-4K Workstation Hub needs USB-C DP Alt Mode, whereas PULSE StudyBook 15.6 has data-only USB-C."
+PL-LP01,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by PULSE StudyBook 15.6 (USB 3.2 Gen 1)."
+PL-LP01,VL-HB05,false,"No video signal: VOLT Pocket VGA/HDMI Presentation needs USB-C DP Alt Mode, whereas PULSE StudyBook 15.6 has data-only USB-C."
+PL-LP01,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by PULSE StudyBook 15.6 (USB 3.2 Gen 1)."
+PL-LP01,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and ATELIER Tether USB-C Pro Reader.
+PL-LP01,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by PULSE StudyBook 15.6 (USB 3.2 Gen 1)."
+PL-LP01,AT-HB04,false,"No video signal: ATELIER ColorDeck Gen2 Hub needs USB-C DP Alt Mode, whereas PULSE StudyBook 15.6 has data-only USB-C."
+PL-LP01,GL-HB01,false,"No video signal: GLYPH GlassHub 5-in-1 Compact needs USB-C DP Alt Mode, whereas PULSE StudyBook 15.6 has data-only USB-C."
+PL-LP01,PL-ST01,true,Native Type-A host port available on PULSE StudyBook 15.6 for PULSE Pocket 1TB USB-A HDD.
+PL-LP01,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and PULSE FlashGo 256GB Dual Drive.
+PL-LP01,PL-ST03,false,Missing slot: PULSE StudyBook 15.6 has no integrated SD slot for direct card insertion.
+PL-LP01,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and FORGE Vault 1TB USB-C NVMe.
+PL-LP01,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and FORGE Nitro 2TB 20Gbps SSD.
+PL-LP01,FG-ST03,true,Native Type-A host port available on PULSE StudyBook 15.6 for FORGE RaidStick USB-A 512GB.
+PL-LP01,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and ATELIER Scratch 1TB USB-C SSD.
+PL-LP01,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by PULSE StudyBook 15.6 (USB 3.2 Gen 1)."
+PL-LP01,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by PULSE StudyBook 15.6 (USB 3.2 Gen 1)."
+PL-LP01,AT-ST04,false,Missing slot: PULSE StudyBook 15.6 has no integrated SD slot for direct card insertion.
+PL-LP01,VL-AC01,true,USB-C PD verified: 45W output satisfies PULSE StudyBook 15.6 (45W requirement).
+PL-LP01,VL-AC02,true,USB-C PD verified: 65W output satisfies PULSE StudyBook 15.6 (45W requirement).
+PL-LP01,VL-AC03,true,USB-C PD verified: 100W output satisfies PULSE StudyBook 15.6 (45W requirement).
+PL-LP01,VL-AC04,true,USB-C PD verified: 140W output satisfies PULSE StudyBook 15.6 (45W requirement).
+PL-LP01,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between PULSE StudyBook 15.6 and VOLT Aramid USB-C 240W Cable 2m.
+PL-LP01,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by PULSE StudyBook 15.6 (USB 3.2 Gen 1)."
+PL-LP01,VL-AC07,true,Native Type-A host port available on PULSE StudyBook 15.6 for VOLT Legacy USB-A to USB-C Cable.
+PL-LP01,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; PULSE StudyBook 15.6 has USB-C ports only.
+PL-LP01,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 15.6-inch PULSE StudyBook 15.6 chassis.
+PL-LP01,EC-AU01,true,Digital USB-C audio compatible with USB-C host on PULSE StudyBook 15.6.
+PL-LP01,EC-AU02,true,Audio jack present: PULSE StudyBook 15.6 retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+PL-LP01,EC-AU03,true,Bluetooth 5.0 supported on PULSE StudyBook 15.6 for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+PL-LP01,EC-AU04,true,Bluetooth 5.0 supported on PULSE StudyBook 15.6 for wireless ECHO AirFeather Open-Fit BT.
+PL-LP01,EC-AU05,true,Digital USB-C audio compatible with USB-C host on PULSE StudyBook 15.6.
+PL-LP01,EC-AU06,true,Digital USB-C audio compatible with USB-C host on PULSE StudyBook 15.6.
+PL-LP01,EC-AU07,true,Bluetooth 5.0 supported on PULSE StudyBook 15.6 for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+PL-LP01,FG-AU01,true,Type-A interface available on PULSE StudyBook 15.6 for FORGE Comms USB-A Gaming Headset.
+PL-LP01,FG-AU02,true,Digital USB-C audio compatible with USB-C host on PULSE StudyBook 15.6.
+PL-LP02,PL-MS01,true,Native Type-A host port available on PULSE Flex 14 Campus for PULSE Click Wired USB-A.
+PL-LP02,PL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and PULSE Glide USB-C Wired.
+PL-LP02,PL-MS03,true,Native Type-A host port available on PULSE Flex 14 Campus for PULSE Air 2.4GHz Wireless.
+PL-LP02,GL-MS01,true,Bluetooth 5.2 compatibility verified with PULSE Flex 14 Campus.
+PL-LP02,GL-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and GLYPH Track USB-C Precision.
+PL-LP02,GL-MS03,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and GLYPH Sculpt Vertical Pro.
+PL-LP02,FG-MS01,true,Native Type-A host port available on PULSE Flex 14 Campus for FORGE Fang 8K Wired USB-A.
+PL-LP02,FG-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and FORGE Strafe Tri-Mode Esports.
+PL-LP02,FG-MS03,true,Native Type-A host port available on PULSE Flex 14 Campus for FORGE Flick 2.4GHz Wireless.
+PL-LP02,FG-MS04,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and FORGE Zero Pro Limited.
+PL-LP02,AT-MS01,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and ATELIER Dial Studio Mouse.
+PL-LP02,AT-MS02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and ATELIER CAD Wired USB-C.
+PL-LP02,TR-BG01,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,TR-BG02,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,TR-BG03,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,TR-BG04,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,TR-BG05,false,Excessive slack: 17.3-inch pack is oversized by >1.5 inches for 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,TR-BG06,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,TR-BG07,false,Excessive slack: 16.0-inch pack is oversized by >1.5 inches for 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,GL-BG01,true,Exact chassis protection: 14.0-inch compartment fits 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,GL-BG02,false,Dimensional conflict: 13.3-inch sleeve/bag cannot fit 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,PL-BG01,false,Excessive slack: 15.6-inch pack is oversized by >1.5 inches for 14.0-inch PULSE Flex 14 Campus.
+PL-LP02,PL-HB01,true,Native Type-A host port available on PULSE Flex 14 Campus for PULSE 4-Port USB-A Mini Hub.
+PL-LP02,PL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and PULSE USB-C 4-Port Data Bridge.
+PL-LP02,VL-HB01,true,Video protocol verified: PULSE Flex 14 Campus supports DisplayPort Alt Mode over USB-C for VOLT Dock 6-in-1 HDMI Hub.
+PL-LP02,VL-HB02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and VOLT Gigabit Ethernet + 3xUSB-A.
+PL-LP02,VL-HB03,true,Video protocol verified: PULSE Flex 14 Campus supports DisplayPort Alt Mode over USB-C for VOLT Dual-4K Workstation Hub.
+PL-LP02,VL-HB04,false,"Protocol mismatch: VOLT Apex 12 Thunderbolt 4 Dock requires Thunderbolt 4, not supported by PULSE Flex 14 Campus (DP Alt Mode, USB 3.2 Gen 2)."
+PL-LP02,VL-HB05,true,Video protocol verified: PULSE Flex 14 Campus supports DisplayPort Alt Mode over USB-C for VOLT Pocket VGA/HDMI Presentation.
+PL-LP02,AT-HB01,false,"Protocol mismatch: ATELIER Calibrate TB4 Studio Dock requires Thunderbolt 4, not supported by PULSE Flex 14 Campus (DP Alt Mode, USB 3.2 Gen 2)."
+PL-LP02,AT-HB02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and ATELIER Tether USB-C Pro Reader.
+PL-LP02,AT-HB03,false,"Protocol mismatch: ATELIER DualDisplay DP Adapter requires Thunderbolt 4, not supported by PULSE Flex 14 Campus (DP Alt Mode, USB 3.2 Gen 2)."
+PL-LP02,AT-HB04,true,Video protocol verified: PULSE Flex 14 Campus supports DisplayPort Alt Mode over USB-C for ATELIER ColorDeck Gen2 Hub.
+PL-LP02,GL-HB01,true,Video protocol verified: PULSE Flex 14 Campus supports DisplayPort Alt Mode over USB-C for GLYPH GlassHub 5-in-1 Compact.
+PL-LP02,PL-ST01,true,Native Type-A host port available on PULSE Flex 14 Campus for PULSE Pocket 1TB USB-A HDD.
+PL-LP02,PL-ST02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and PULSE FlashGo 256GB Dual Drive.
+PL-LP02,PL-ST03,false,Missing slot: PULSE Flex 14 Campus has no integrated SD slot for direct card insertion.
+PL-LP02,FG-ST01,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and FORGE Vault 1TB USB-C NVMe.
+PL-LP02,FG-ST02,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and FORGE Nitro 2TB 20Gbps SSD.
+PL-LP02,FG-ST03,true,Native Type-A host port available on PULSE Flex 14 Campus for FORGE RaidStick USB-A 512GB.
+PL-LP02,AT-ST01,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and ATELIER Scratch 1TB USB-C SSD.
+PL-LP02,AT-ST02,false,"Protocol mismatch: ATELIER CineDrive 2TB TB4 SSD requires Thunderbolt 4, not supported by PULSE Flex 14 Campus (DP Alt Mode, USB 3.2 Gen 2)."
+PL-LP02,AT-ST03,false,"Protocol mismatch: ATELIER MasterReel 4TB TB4 Array requires Thunderbolt 4, not supported by PULSE Flex 14 Campus (DP Alt Mode, USB 3.2 Gen 2)."
+PL-LP02,AT-ST04,false,Missing slot: PULSE Flex 14 Campus has no integrated SD slot for direct card insertion.
+PL-LP02,VL-AC01,false,Insufficient wattage: VOLT NanoGaN 45W USB-C Charger (45W) is under PULSE Flex 14 Campus minimum USB-C PD requirement (65W).
+PL-LP02,VL-AC02,true,USB-C PD verified: 65W output satisfies PULSE Flex 14 Campus (65W requirement).
+PL-LP02,VL-AC03,true,USB-C PD verified: 100W output satisfies PULSE Flex 14 Campus (65W requirement).
+PL-LP02,VL-AC04,true,USB-C PD verified: 140W output satisfies PULSE Flex 14 Campus (65W requirement).
+PL-LP02,VL-AC05,true,Verified USB 3.x / Power Delivery host compatibility between PULSE Flex 14 Campus and VOLT Aramid USB-C 240W Cable 2m.
+PL-LP02,VL-AC06,false,"Protocol mismatch: VOLT Active TB4 Pro Cable 1m requires Thunderbolt 4, not supported by PULSE Flex 14 Campus (DP Alt Mode, USB 3.2 Gen 2)."
+PL-LP02,VL-AC07,true,Native Type-A host port available on PULSE Flex 14 Campus for VOLT Legacy USB-A to USB-C Cable.
+PL-LP02,VL-AC08,false,Physical & electrical mismatch: VOLT Legacy Lightning Charge Cord uses Lightning connector; PULSE Flex 14 Campus has USB-C ports only.
+PL-LP02,GL-AC01,true,Mechanical fit: adjustable aluminum riser supports 14.0-inch PULSE Flex 14 Campus chassis.
+PL-LP02,EC-AU01,true,Digital USB-C audio compatible with USB-C host on PULSE Flex 14 Campus.
+PL-LP02,EC-AU02,true,Audio jack present: PULSE Flex 14 Campus retains 3.5mm TRS port for ECHO Monitor 3.5mm Studio Cans.
+PL-LP02,EC-AU03,true,Bluetooth 5.2 supported on PULSE Flex 14 Campus for wireless ECHO Nimbus BT 5.3 ANC Over-Ear.
+PL-LP02,EC-AU04,true,Bluetooth 5.2 supported on PULSE Flex 14 Campus for wireless ECHO AirFeather Open-Fit BT.
+PL-LP02,EC-AU05,true,Digital USB-C audio compatible with USB-C host on PULSE Flex 14 Campus.
+PL-LP02,EC-AU06,true,Digital USB-C audio compatible with USB-C host on PULSE Flex 14 Campus.
+PL-LP02,EC-AU07,true,Bluetooth 5.2 supported on PULSE Flex 14 Campus for wireless ECHO DeskBar Dual Bluetooth/USB-C.
+PL-LP02,FG-AU01,true,Type-A interface available on PULSE Flex 14 Campus for FORGE Comms USB-A Gaming Headset.
+PL-LP02,FG-AU02,true,Digital USB-C audio compatible with USB-C host on PULSE Flex 14 Campus.

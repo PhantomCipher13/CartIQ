@@ -1,10 +1,10 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Development Resumption & Innovation Village Prep Sprint (`2026-12-16`)  
+> **Updated By**: Sprint 02 & 03 (Faculty Completion & Product Ecosystem) (`2026-12-16`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (pre-Pass 03 remediation checkpoint)  
-> **Environment Status**: **VERIFIED HEALTHY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`). Note: separate host `python3.15.exe` remains blocked by Windows Application Control — always use `.venv\Scripts\python.exe`.
+> **Repository Branch**: `frontend-redesign` (Stage A committed at `609829d`; preparing Stage B local checkpoint)  
+> **Environment Status**: **VERIFIED HEALTHY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`). Note: Any unapproved secondary host Python installation outside `.venv` may remain restricted by Windows Application Control; always use `.venv\Scripts\python.exe` for project commands.
 
 ---
 
@@ -12,8 +12,11 @@
 
 - **Active Local Workspace**: `CartIQ_Antigravity_Kit/` (repository root)
 - **Active Branch**: `frontend-redesign`
-- **Committed HEAD**: `e8382b7` — *Pass 02: Cinematic Homepage & Product Storytelling — Curated Collection, Goals, Categories, Value Proof, Decision Studio Showcase & Brand Footer*
+- **Latest Verified Commits Prior to Stage B**: `609829d` (Stage A Faculty Completion) & `c066d30` (Recovery & Innovation Village Prep, synced on private `origin/frontend-redesign`)
 - **Recent Commit History**:
+  - Stage B (local checkpoint on `frontend-redesign`): 80-product 8-brand CSV ecosystem, Pandas CSV importer, compatibility refinements, `ASSET_MANIFEST.md`, expanded catalog benchmarks & tests
+  - `609829d` (frontend-redesign): Stage A Faculty Completion (`FR-05` filters/pagination, `FR-07` 5-state budget thresholds, `FR-16` Pillow image validation + `0004`, `FR-13` Plotly.js charts, `DEBUG=False` security hardening, sanitized `e2e_browser.py`)
+  - `c066d30` (frontend-redesign): Recovery & Principal Defect Remediation + `FACULTY_REQUIREMENTS_MATRIX.md` + `INNOVATION_VILLAGE_ROADMAP.md`
   - `e8382b7` (frontend-redesign): Pass 02 Homepage & Footer (15 files changed, 10 studio `.jpg` assets added)
   - `d4eecad` (frontend-redesign): Pass 01 Brand Identity, Design Tokens, Frosted Nav, Cinematic Hero
   - `b98d536` (master): README.md
@@ -24,12 +27,9 @@
   - `7d343af` (master): Phases 01–05 Academic Core (**Tag: `v1.0-academic`**)
 - **Preserved References**:
   - `master` branch and `v1.0-academic` Git tag remain completely untouched. Do **NOT** rebase, force-push, or overwrite them.
-- **Uncommitted Working Tree Files (added during this review)**:
-  - `shop/tests/test_adversarial_verification.py` (untracked; 22/23 passed on `2026-11-30`, line 769 fixed from `'goal_builder_api'` to `'goal_builder_optimize_api'` after session restart; `py_compile` verified; needs full `manage.py test` re-run once Pandas DLLs are permitted).
-  - `GEMINI_HANDOVER.md` (this file).
-  - `NEXT_PROMPTS.md` (ready-to-use continuation prompts).
 - **Runtime Dependencies Installed in `.venv`** (Python `3.11.9` Win64):
-  - `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`, `asgiref==3.13.0`, `sqlparse==0.6.1`, `python-dateutil==4.0.0`, `tzdata==2026.6`.
+  - `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`, `pillow==13.0.0` (plus transitive packages recorded in `requirements.txt`).
+  - Locally vendored frontend bundle: `shop/static/shop/js/vendor/plotly-basic-2.35.2.min.js` + `PLOTLY_LICENSE.txt` (zero CDN requirement for offline academic demos).
 - **Gitignore Policy**: `.venv/`, `db.sqlite3`, `media/`, `staticfiles/`, `.env`, `__pycache__/`, and secrets are excluded from tracking. Verify `git ls-files` before every push.
 
 ---
@@ -41,13 +41,16 @@ CartIQ follows **Django 5.2 LTS MVT** with strict **service-layer isolation** in
 ```text
 CartIQ_Antigravity_Kit/
 ├── AGENTS.md                        # Persistent rules & non-negotiable boundaries
+├── ASSET_MANIFEST.md                # Stage B photography & industrial-design manifest (80 SKUs, 8 brands)
 ├── BLUEPRINT.md                     # Academic specification & worked math examples
 ├── DESIGN_SYSTEM.md                 # Earlier design system spec (superseded in Passes 01+ by cartiq.css tokens)
 ├── HANDOVER.md                      # Earlier Phase 07 handover
 ├── GEMINI_HANDOVER.md               # This master principal handover
-├── FACULTY_REQUIREMENTS_MATRIX.md   # Page-by-page audit of 15-page guidance PDF
+├── FACULTY_REQUIREMENTS_MATRIX.md   # Page-by-page audit of 15-page guidance PDF (all core FRs complete)
 ├── INNOVATION_VILLAGE_ROADMAP.md    # LJ Innovation Village problem/differentiation/plan
 ├── NEXT_PROMPTS.md                  # Ready-to-use prompts for Passes 03-08 + Phases 08-10
+├── datasets/
+│   └── expanded/                    # Stage B CSV ecosystem (7 categories, 8 brands, 80 SKUs, 992 compat pairs, 128 rules)
 ├── KNOWN_ISSUES.md                  # Historical issue log (pre-Pass 02)
 ├── PROGRESS.md                      # Phase-by-phase checkpoint log
 ├── TEST_MATRIX.md                   # T01–T40 formal acceptance matrix
@@ -67,22 +70,26 @@ CartIQ_Antigravity_Kit/
 │   └── VIVA.md
 └── shop/
     ├── formatting.py                # Centralized Indian INR & exact paise formatting helpers
-    ├── models.py                    # Category, Product (+formatted_price), Cart, CartItem, Compatibility, RecommendationRule, Order (per-user UniqueConstraint), OrderItem
-    ├── views.py                     # Catalogue, Cart JSON APIs, Optimizer, Checkout, Analytics, Goal Builder
+    ├── validators.py                # Server-side uploaded_image validation (JPEG/PNG/WebP, 2MB, dims, 16MP limit)
+    ├── models.py                    # Category, Product (+uploaded_image & display_image_url), Cart, CartItem, Compatibility, RecommendationRule, Order (per-user UniqueConstraint), OrderItem
+    ├── migrations/                  # 0001..0004 (0004 adds Product.uploaded_image + safe UUID upload_to)
+    ├── views.py                     # Catalogue (brand/min-max price/pagination), Cart JSON APIs, Optimizer, Checkout, Analytics, Goal Builder
     ├── urls.py                      # All routes (note API URL is /setup/builder/optimize/ named goal_builder_optimize_api)
     ├── forms.py                     # RegistrationForm (unique email validation)
     ├── admin.py                     # Custom ModelAdmin + inlines
     ├── context_processors.py        # Global cart_item_count
     ├── management/commands/
     │   ├── seed_demo.py             # Idempotent seeder: 6 categories, 15 products, 26 compat rows, 18 rules
-    │   └── run_benchmark.py         # 5-scenario greedy vs backtracking benchmark CLI
+    │   ├── import_catalogue.py      # Pandas CSV importer CLI (--csv-dir, --dry-run, atomic idempotent upsert)
+    │   └── run_benchmark.py         # 5-core, --expanded (100 BF-vs-BT), & --expanded-catalog (80-SKU) benchmark CLI
     ├── services/
-    │   ├── compatibility.py         # Default-deny compat + spec rules (dimensions, connectors, PD wattage)
+    │   ├── compatibility.py         # Default-deny compat + spec rules (TB4, DP Alt Mode, PD wattage, dimensions, audio)
     │   ├── recommendation.py        # Pandas hard-gate filter, formula S, and collectively affordable bundles
     │   ├── optimization.py          # Greedy cart repair (min_changes / max_savings) + fingerprint atomic accept
     │   ├── advanced_optimization.py # V2 Goal Builder CSP: Bounded Backtracking, Greedy, Brute-Force ref
-    │   ├── benchmarks.py            # 5 benchmark scenarios + unit-separated strategy metrics
-    │   └── analytics.py             # Cart analytics, category spend, lifetime order stats, potential vs realized savings
+    │   ├── catalog_importer.py      # Pandas CSV validation, referential/range/JSON checks & atomic import
+    │   ├── benchmarks.py            # Core, BF-vs-BT sub-pool, and expanded 80-product catalog benchmark suites
+    │   └── analytics.py             # Exact 5-state budget classification, category spend, Plotly chart specs + order stats
     ├── static/shop/
     │   ├── css/cartiq.css           # Pass 01-02 editorial dark/porcelain design system (1,772 lines)
     │   ├── js/cart.js               # Fetch JSON helpers, CSRF header, Cart DOM updates, Recommendations, Optimizer
@@ -114,20 +121,26 @@ CartIQ_Antigravity_Kit/
         ├── test_checkout_and_analytics.py
         ├── test_views.py
         ├── test_adversarial_verification.py  # 100 BF-vs-BT randomized scenarios, security, monetary
-        └── test_recovery_regressions.py      # Targeted regression suite for recovery/audit fixes
+        ├── test_recovery_regressions.py      # Targeted regression suite for recovery/audit fixes
+        ├── test_stage_a_faculty.py           # FR-05 filters/pagination, FR-07 5 budget states, FR-16 Pillow, FR-13 Plotly
+        ├── test_stage_b_ecosystem.py         # 80-SKU CSV dry-run/atomic import, tech compat rules, expanded suite
+        └── e2e_browser.py                    # Sanitized headless Chromium/Chrome CDP E2E runner (8 full flows)
 ```
 
 ---
 
 ## 3. Completed Functionality
 
-1. **Catalogue & Authentication**:
-   - Search (`Q` across name, brand, description, SKU), category slug filter, role filter (`primary`/`accessory`), sorting (`name`, `price_asc`, `price_desc`, `rating`), idempotent `seed_demo`.
+1. **Catalogue, Image Uploads, Filtering & Authentication**:
+   - Search (`Q` across name, brand, description, SKU), category slug filter, brand filter, validated min/max INR price filtering (`_parse_price_filter_paise`), role filter (`primary`/`accessory`), sorting (`name`, `price_asc`, `price_desc`, `rating`), 12-item `Paginator` preserving active filters, idempotent `seed_demo` (15-SKU fixture), and repeatable Pandas CSV importer (`datasets/expanded/`: 80 SKUs across 8 fictional brands & 7 categories).
+   - Validated `Product.uploaded_image` (`Pillow`: JPEG/PNG/WebP decoded checks, 2 MB max, 16x16–4096x4096 dimensions, 16 MP decompression-bomb limit, UUID filename) with static fallback via `display_image_url`.
    - Built-in Django auth + custom `RegistrationForm`.
-2. **Cart, Budget & Locks**:
+2. **Cart, 5-State Budget Status & Locks**:
    - `OneToOneField` Cart per user, `CartItem` with `unique_together(cart, product)`.
+   - Exact integer-paise 5-state budget classification (`no_budget`, `within_budget < 90%`, `near_limit 90%-99.99%`, `budget_reached == 100%`, `over_budget > 100%`).
    - Over-budget carts permitted as drafts; blocked at checkout.
    - Customer `locked` flag on accessories; `ROLE_PRIMARY` devices permanently protected from substitution.
+   - Atomic checkout + lifetime analytics featuring locally hosted `Plotly.js` interactive charts (`plotly-basic-2.35.2.min.js`) paired with accessible HTML fallback tables.
 3. **Compatibility & Pandas Recommendations**:
    - Default-deny compatibility (`Compatibility` DB table -> attribute specification checks -> reject unknown).
    - Sequential hard gates (`role == 'accessory'`, not in cart, `stock >= 1`, compatible, curated `RecommendationRule`, `price_paise <= remaining_paise`).
@@ -185,27 +198,25 @@ CartIQ_Antigravity_Kit/
 
 ## 6. Environment Notes & Defect Remediation Status (`2026-12-16`)
 
-### 6.1 Python Environment
-- **Active Sanctioned Environment**: `.venv\Scripts\python.exe` (`Python 3.11.9`, `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`) imports cleanly and passes `manage.py check` (`0` issues), `manage.py migrate --check`, `shop.tests`, benchmarks, and WSGI serving.
+### 6.1 Python & Frontend Asset Environment
+- **Active Sanctioned Environment**: `.venv\Scripts\python.exe` (`Python 3.11.9`, `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`, `pillow==13.0.0`) imports cleanly and passes `manage.py check` (`0` issues), `manage.py migrate --check`, `shop.tests`, benchmarks, and WSGI serving.
 - **Note**: Any unapproved secondary host Python installation outside `.venv` may remain restricted by Windows Application Control; always use `.venv\Scripts\python.exe` for project commands.
+- **Offline JS Bundle**: `shop/static/shop/js/vendor/plotly-basic-2.35.2.min.js` + `PLOTLY_LICENSE.txt` serves interactive analytics locally.
 
-### 6.2 Principal Audit Defect Matrix — ALL CRITICAL & HIGH ITEMS RESOLVED
-All critical, high, and medium confirmed defects previously listed on `e8382b7` have been fixed and locked with regression tests (`shop/tests/test_recovery_regressions.py` + `shop/migrations/0003_*`):
-- **Resolved**: Setup Builder 404 route & `budget_paise` API contract, `?goal=` pre-selection, `"Remaining Budget"` terminology, `locked_product_skus` JSON serialization & incompat/OOS checks, Greedy locked-accessory compatibility + SKU tie-breaking, `cart_add_bundle` pre-deletion rollback safety + qty/duplicate validation, `Order` per-user `UniqueConstraint(fields=['user', 'idempotency_key'])`, post-atomic checkout session savings cleanup, `cart.js` comma parsing / null safety / anon `/login/` redirect handling, `base.html` POST footer logout, `product_list.html` slug/query/attribute fixes, `formatting.py` paise precision & Indian grouping, multi-primary detection, live compatibility re-check on proposal acceptance, safe `_safe_float` spec parsing, and removal of unsupported/fictional homepage/detail/analytics copy.
-- **Still Open / Deferred**: See [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) and [`FACULTY_REQUIREMENTS_MATRIX.md`](FACULTY_REQUIREMENTS_MATRIX.md) (SQLite write concurrency limit, 10k node truncation bound, catalogue brand/price filters & 60+ product scale, `ImageField` upload validator, optional Plotly charts, `/favicon.ico` asset, and Passes 03–06 UI redesign).
+### 6.2 Principal Audit, Stage A & Stage B Status
+All critical, high, and medium confirmed defects previously listed on `e8382b7` were fixed in `c066d30`, all remaining academic gaps (`FR-05`, `FR-07`, `FR-13`, `FR-16`, `FR-19`, deploy security toggles) were completed in **Stage A (`609829d`)**, and the **80-product 8-brand dataset + `ASSET_MANIFEST.md` + Pandas importer** were added in **Stage B**:
+- **Resolved (`c066d30` + `609829d`)**: Setup Builder route & `budget_paise` contract, `?goal=` pre-selection, `"Remaining Budget"` terminology, `locked_product_skus` validation, `cart_add_bundle` rollback safety, per-user `Order` `UniqueConstraint`, `cart.js` / `formatting.py` INR fixes, POST logout, multi-primary compat detection, `FR-05` brand/min-max price filters + pagination, `FR-07` exact 5-state budget thresholds (`<90%`, `90%`, `<100%`, `100%`, `>100%`), `FR-16` validated `uploaded_image` (`0004` migration), `FR-13` Plotly.js charts + accessible HTML fallbacks, and conditional `DEBUG=False` HTTPS/cookie flags in `settings.py`.
+- **Completed in Stage B**: `datasets/expanded/` (`7` categories adding `audio`, `8` brands: `NOVA`, `GLYPH`, `FORGE`, `TERRA`, `PULSE`, `ATELIER`, `VOLT`, `ECHO`, `80` products, `992` compat rows [`712` allowed / `280` denied] with intentional `GL-AC02`/`EC-AU08` omissions for Default-Deny verification, `128` rules), `catalog_importer.py` / `manage.py import_catalogue`, protocol/wattage/audio `compatibility.py` rules, `ASSET_MANIFEST.md`, and `--expanded-catalog` benchmark suite. Default `db.sqlite3` stays on the `15`-product `seed_demo` academic fixture until `import_catalogue` is explicitly run.
+- **Still Open / Next Passes**: See [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) and [`FACULTY_REQUIREMENTS_MATRIX.md`](FACULTY_REQUIREMENTS_MATRIX.md) (SQLite write concurrency limit, 10k node / 2.0s truncation bound on unconstrained 80-SKU goals, `GL-AC02`/`EC-AU08` synthetic compatibility showcase rows, `/favicon.ico`, Passes 03–06 UI redesign + CartIQ Canvas, and product photography generation per `ASSET_MANIFEST.md`).
 
 ---
 
 ## 7. Actual Observed Test & Benchmark Results (`2026-12-16`)
 
-| Run Date | Check / Suite | Outcome | Notes |
-|---|---|---|---|
-| `2026-12-16` | `.venv\Scripts\python.exe manage.py test shop.tests -v 2` | **98 / 98 OK** (`66.015s`) | All 8 modules including 23 adversarial & 15 recovery regression tests (`shop.0003` applied). |
-| `2026-12-16` | `.venv\Scripts\python.exe -m unittest exercises/phase00_filter.py -v` | **22 / 22 OK** (`0.002s`) | Pure Python stdlib suite. (**120 / 120 combined tests passing.**) |
-| `2026-12-16` | `.venv\Scripts\python.exe manage.py run_benchmark` | **5 / 5 scenarios OK** | BT `4/5 (80.0%)`, GR `3/5 (60.0%)`, Scenario 2 BT `₹52,300` vs Greedy `NO`. |
-| `2026-12-16` | `.venv\Scripts\python.exe manage.py run_benchmark --expanded --scenarios 100` | **100 / 100 seeded OK** | Seeds `1000..1099`: BT `64/100` == Brute-Force `64/100`, GR `59/100`, **`0` mismatches**, `0` truncated. |
-| `2026-12-16` | Headless Chrome CDP E2E Verification (`390x844` + `1440x900`) | **8 / 8 flows PASS** | Registration, filter, add-to-cart, anon guard, cart lock+optimize+accept (`₹4,000` saved), Setup Builder Greedy vs BT, OOS `replace_cart` rollback, checkout, orders, analytics, POST logout, `0` console errors. |
-| `2026-12-16` | `check` / `check --deploy` / `makemigrations --check --dry-run` / `migrate --check` | **Verified Clean** | `check` 0 issues; `check --deploy` 5 expected `DEBUG=True` dev warnings; 0 pending migrations. |
+See [`TEST_RESULTS.md`](TEST_RESULTS.md) for full detailed tables and command transcripts. Verified post-checkpoint counts:
+- **Django Test Suite**: `manage.py test shop.tests -v 2` (`111 / 111 OK` including Stage A & Stage B regression suites) + `unittest exercises/phase00_filter.py` (`22 / 22 OK`) = **`133 / 133` combined passing tests**.
+- **Benchmarks (`run_benchmark --expanded --expanded-catalog`)**: Core 5 scenarios (`BT 4/5 80.0%` vs `GR 3/5 60.0%`), 100 seeded BF-vs-BT sub-pool comparisons (`BF 64/100 == BT 64/100`, `0` mismatches, `0` truncated), and 80-product catalog (`8` scenarios across all `4` goals & all `3` strategies: `BT 5/8` [`3` truncated unconstrained runs at `2.0s`], `GR 4/8`, `Constraint Violations=0`).
+- **Browser E2E (`shop/tests/e2e_browser.py`) & System Checks**: `8 / 8 PASS` on Chromium (`1440x900` + `390x844`, `0` console errors, `0px` horizontal overflow, rendered Plotly charts); `manage.py check` (`0` issues); `makemigrations --check --dry-run` (`No changes detected`).
 
 ---
 
@@ -314,19 +325,23 @@ cd <path-to-CartIQ_Antigravity_Kit>
 # 2. Check security deployment warnings
 .venv\Scripts\python.exe manage.py check --deploy
 
-# 3. Seed fictional demo data (idempotent)
+# 3. Seed fictional 15-SKU academic baseline (idempotent)
 .venv\Scripts\python.exe manage.py seed_demo
 
-# 4. Run full Django test suite (including adversarial suite once Pandas unblocked)
-.venv\Scripts\python.exe manage.py test shop.tests -v 2
+# 4. Validate or import Stage B 80-SKU 8-brand CSV ecosystem (preserves Orders/OrderItems)
+.venv\Scripts\python.exe manage.py import_catalogue --csv-dir datasets/expanded --dry-run
+# .venv\Scripts\python.exe manage.py import_catalogue --csv-dir datasets/expanded
 
-# 5. Run Phase 00 pure-Python tests (works even without Pandas)
+# 5. Run full Django test suite + Phase 00 tests (133 total)
+.venv\Scripts\python.exe manage.py test shop.tests -v 2
 .venv\Scripts\python.exe -m unittest exercises/phase00_filter.py -v
 
-# 6. Run optimization benchmarks (5 core scenarios + 100 expanded BF-vs-BT scenarios)
-.venv\Scripts\python.exe manage.py run_benchmark
-.venv\Scripts\python.exe manage.py run_benchmark --expanded --scenarios 100
+# 6. Run optimization benchmarks (5 core + 100 BF-vs-BT + 80-SKU catalog)
+.venv\Scripts\python.exe manage.py run_benchmark --expanded --expanded-catalog
 
-# 7. Launch local development server
+# 7. Run headless Chromium/Chrome E2E browser suite (8 flows + desktop/mobile check)
+.venv\Scripts\python.exe shop/tests/e2e_browser.py
+
+# 8. Launch local development server
 .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```

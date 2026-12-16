@@ -20,6 +20,29 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Sprint 02 & 03: Faculty Completion (Stage A) & Expanded 80-Product Ecosystem (Stage B) (`2026-12-16`)
+
+Date: `2026-12-16` / Branch: `frontend-redesign` / Status: **Stage A (`609829d`) & Stage B Complete — 133/133 Tests + 8/8 Browser E2E Passed**
+
+1. **Stage A — Faculty Requirements Completion (`609829d`)**:
+   - **Part 1 & Path Hygiene**: Added sanitized, self-contained headless browser E2E runner [`shop/tests/e2e_browser.py`](shop/tests/e2e_browser.py) and cleaned local username paths from handover/audit docs.
+   - **FR-05**: Added brand dropdown, Decimal-validated `min_price`/`max_price` inputs (rejecting negative, non-finite, malformed, and inverted ranges), clean filter-preserving links, and 12-item `Paginator` to `product_list` + `product_list.html`.
+   - **FR-07**: Added exact integer-paise 5-state `budget_status` (`no_budget`, `within_budget`, `near_limit >= 90%`, `budget_reached 100%`, `over_budget > 100%`) in `analytics.py`, `cart.html`, `cart.js`, and `analytics.html`.
+   - **FR-16**: Installed `pillow==13.0.0`, added validated `Product.uploaded_image` (`shop/validators.py`: JPEG/PNG/WebP, 2 MB limit, pixel decode check, 16x16–4096x4096 dims, 16 MP decompression-bomb guard, safe UUID filenames) + migration `0004` + `display_image_url` static fallback preservation.
+   - **FR-13 & Part 7**: Bundled offline MIT `plotly-basic-2.35.2.min.js` on `/analytics/` with 4 real-data charts + accessible HTML fallbacks; configured production HTTPS security defaults when `DEBUG=False` (`manage.py check --deploy` shows only intentional `W021`).
+2. **Stage B — Expanded Product Ecosystem, CSV Importer & Optimization Scaling**:
+   - Authored maintainable 5-CSV dataset [`datasets/expanded/`](datasets/expanded/README.md): **7 categories** (`+Audio`), **8 fictional brands** (`NOVA`, `GLYPH`, `FORGE`, `TERRA`, `PULSE`, `ATELIER`, `VOLT`, `ECHO`), **80 synthetic products**, **992 protocol/wattage/dimension/audio compatibility pairs** (+ Default-Deny traps `GL-AC02`, `EC-AU08`), and **128 curated rules**.
+   - Built strict Pandas validator & atomic idempotent importer (`shop/services/catalog_importer.py` + `manage.py import_catalogue`) preserving the original 15-product `seed_demo` fixture and historical `Order`/`OrderItem` snapshots.
+   - Enhanced protocol/DP Alt Mode/Thunderbolt 4/wattage/audio compatibility logic in `shop/services/compatibility.py` while keeping Default-Deny strict.
+   - Authored [`ASSET_MANIFEST.md`](ASSET_MANIFEST.md) covering all 80 SKUs and 8 brand design languages.
+3. **Final Verification Evidence**:
+   - `manage.py test shop.tests -v 2`: **111 / 111 OK** (`81.414s`).
+   - `unittest exercises/phase00_filter.py`: **22 / 22 OK** (`0.001s`) -> **133 / 133 automated tests passing**.
+   - `run_benchmark`: **5 / 5 scenarios** (`BT 4/5`, `GR 3/5`); `--expanded --scenarios 100`: **`0` BT/BF mismatches**; `--expanded-catalog`: **BT 5/8 (`truncated=3`), GR 4/8, `0` constraint violations**.
+   - `shop/tests/e2e_browser.py`: **8 / 8 PASS**, `0` console errors, `0` app network errors, live `.js-plotly-plot` SVGs rendered, `0px` mobile overflow (`390x844`).
+
+---
+
 ## Session handoff — Development Resumption, Defect Remediation & Innovation Village Prep (`2026-12-16`)
 
 Date: `2026-12-16` / Branch: `frontend-redesign` / Status: **Verified Clean Baseline Ahead of Pass 03**

@@ -1,0 +1,129 @@
+source_sku,target_sku,priority,reason
+NV-LP01,GL-MS02,93,Precision USB-C wireless mouse matching NOVA lines.
+NV-LP01,GL-MS01,86,Silent Bluetooth compact travel mouse.
+NV-LP01,PL-MS02,72,Lightweight wired USB-C budget backup.
+NV-LP01,TR-BG02,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+NV-LP01,GL-BG01,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+NV-LP01,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+NV-LP01,PL-ST02,82,Reliable portable solid-state expansion.
+NV-LP01,VL-AC02,87,Verified 65W+ USB-C GaN charger for primary power delivery.
+NV-LP02,GL-MS02,93,Precision USB-C wireless mouse matching NOVA lines.
+NV-LP02,GL-MS01,86,Silent Bluetooth compact travel mouse.
+NV-LP02,PL-MS02,72,Lightweight wired USB-C budget backup.
+NV-LP02,TR-BG02,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+NV-LP02,GL-BG01,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+NV-LP02,VL-HB04,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+NV-LP02,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+NV-LP02,PL-ST02,82,Reliable portable solid-state expansion.
+NV-LP03,GL-MS02,93,Precision USB-C wireless mouse matching NOVA lines.
+NV-LP03,GL-MS01,86,Silent Bluetooth compact travel mouse.
+NV-LP03,PL-MS02,72,Lightweight wired USB-C budget backup.
+NV-LP03,TR-BG03,90,"Fitted 15.6-inch carry case verified for 15.6"" chassis."
+NV-LP03,TR-BG04,78,"Fitted 16.0-inch carry case verified for 15.6"" chassis."
+NV-LP03,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+NV-LP03,PL-ST02,82,Reliable portable solid-state expansion.
+NV-LP03,VL-AC03,87,Verified 100W+ USB-C GaN charger for primary power delivery.
+NV-LP04,GL-MS02,93,Precision USB-C wireless mouse matching NOVA lines.
+NV-LP04,GL-MS01,86,Silent Bluetooth compact travel mouse.
+NV-LP04,PL-MS02,72,Lightweight wired USB-C budget backup.
+NV-LP04,TR-BG04,90,"Fitted 16.0-inch carry case verified for 16.0"" chassis."
+NV-LP04,TR-BG05,78,"Fitted 17.3-inch carry case verified for 16.0"" chassis."
+NV-LP04,VL-HB04,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+NV-LP04,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+NV-LP04,AT-ST02,90,3200 MB/s Thunderbolt 4 ProRes scratch SSD.
+NV-LP05,GL-MS02,93,Precision USB-C wireless mouse matching NOVA lines.
+NV-LP05,GL-MS01,86,Silent Bluetooth compact travel mouse.
+NV-LP05,PL-MS02,72,Lightweight wired USB-C budget backup.
+NV-LP05,TR-BG01,90,"Fitted 13.3-inch carry case verified for 13.3"" chassis."
+NV-LP05,TR-BG02,78,"Fitted 14.0-inch carry case verified for 13.3"" chassis."
+NV-LP05,PL-HB02,85,USB-C data hub matching data-only USB-C laptop ports.
+NV-LP05,PL-ST02,82,Reliable portable solid-state expansion.
+NV-LP05,PL-ST01,75,Cost-per-GB 1TB USB-A archival backup drive.
+FG-LP01,FG-MS02,96,"26,000 DPI tri-mode esports mouse tailored to FORGE rigs."
+FG-LP01,FG-MS01,84,Low-latency wired gaming mouse alternative.
+FG-LP01,PL-MS02,70,Budget backup USB-C wired mouse.
+FG-LP01,TR-BG03,90,"Fitted 15.6-inch carry case verified for 15.6"" chassis."
+FG-LP01,TR-BG04,78,"Fitted 16.0-inch carry case verified for 15.6"" chassis."
+FG-LP01,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+FG-LP01,FG-ST01,82,Reliable portable solid-state expansion.
+FG-LP01,GL-AC01,84,Thermal airflow aluminum stand for desktop gaming cooling.
+FG-LP02,FG-MS02,96,"26,000 DPI tri-mode esports mouse tailored to FORGE rigs."
+FG-LP02,FG-MS01,84,Low-latency wired gaming mouse alternative.
+FG-LP02,PL-MS02,70,Budget backup USB-C wired mouse.
+FG-LP02,TR-BG04,90,"Fitted 16.0-inch carry case verified for 16.0"" chassis."
+FG-LP02,TR-BG05,78,"Fitted 17.3-inch carry case verified for 16.0"" chassis."
+FG-LP02,VL-HB04,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+FG-LP02,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+FG-LP02,AT-ST02,90,3200 MB/s Thunderbolt 4 ProRes scratch SSD.
+FG-LP03,FG-MS02,96,"26,000 DPI tri-mode esports mouse tailored to FORGE rigs."
+FG-LP03,FG-MS01,84,Low-latency wired gaming mouse alternative.
+FG-LP03,PL-MS02,70,Budget backup USB-C wired mouse.
+FG-LP03,TR-BG05,90,"Fitted 17.3-inch carry case verified for 17.3"" chassis."
+FG-LP03,VL-HB04,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+FG-LP03,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+FG-LP03,AT-ST02,90,3200 MB/s Thunderbolt 4 ProRes scratch SSD.
+FG-LP03,FG-ST01,82,Reliable portable solid-state expansion.
+FG-LP04,FG-MS02,96,"26,000 DPI tri-mode esports mouse tailored to FORGE rigs."
+FG-LP04,FG-MS01,84,Low-latency wired gaming mouse alternative.
+FG-LP04,PL-MS02,70,Budget backup USB-C wired mouse.
+FG-LP04,TR-BG02,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+FG-LP04,GL-BG01,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+FG-LP04,VL-HB04,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+FG-LP04,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+FG-LP04,FG-ST01,82,Reliable portable solid-state expansion.
+FG-LP05,FG-MS02,96,"26,000 DPI tri-mode esports mouse tailored to FORGE rigs."
+FG-LP05,FG-MS01,84,Low-latency wired gaming mouse alternative.
+FG-LP05,PL-MS02,70,Budget backup USB-C wired mouse.
+FG-LP05,TR-BG03,90,"Fitted 15.6-inch carry case verified for 15.6"" chassis."
+FG-LP05,TR-BG04,78,"Fitted 16.0-inch carry case verified for 15.6"" chassis."
+FG-LP05,PL-HB02,85,USB-C data hub matching data-only USB-C laptop ports.
+FG-LP05,FG-ST01,82,Reliable portable solid-state expansion.
+FG-LP05,PL-ST01,75,Cost-per-GB 1TB USB-A archival backup drive.
+AT-LP01,AT-MS01,95,Machined horizontal-scroll creator mouse.
+AT-LP01,AT-MS02,88,High-precision wired USB-C CAD mouse.
+AT-LP01,GL-MS02,80,Ergonomic USB-C studio mouse.
+AT-LP01,TR-BG02,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+AT-LP01,GL-BG01,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+AT-LP01,AT-HB01,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+AT-LP01,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+AT-LP01,AT-ST02,90,3200 MB/s Thunderbolt 4 ProRes scratch SSD.
+AT-LP02,AT-MS01,95,Machined horizontal-scroll creator mouse.
+AT-LP02,AT-MS02,88,High-precision wired USB-C CAD mouse.
+AT-LP02,GL-MS02,80,Ergonomic USB-C studio mouse.
+AT-LP02,TR-BG04,90,"Fitted 16.0-inch carry case verified for 16.0"" chassis."
+AT-LP02,TR-BG05,78,"Fitted 17.3-inch carry case verified for 16.0"" chassis."
+AT-LP02,AT-HB01,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+AT-LP02,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+AT-LP02,AT-ST02,90,3200 MB/s Thunderbolt 4 ProRes scratch SSD.
+AT-LP03,AT-MS01,95,Machined horizontal-scroll creator mouse.
+AT-LP03,AT-MS02,88,High-precision wired USB-C CAD mouse.
+AT-LP03,GL-MS02,80,Ergonomic USB-C studio mouse.
+AT-LP03,TR-BG01,90,"Fitted 13.3-inch carry case verified for 13.3"" chassis."
+AT-LP03,TR-BG02,78,"Fitted 14.0-inch carry case verified for 13.3"" chassis."
+AT-LP03,AT-HB01,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+AT-LP03,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+AT-LP03,AT-ST01,82,Reliable portable solid-state expansion.
+AT-LP04,AT-MS01,95,Machined horizontal-scroll creator mouse.
+AT-LP04,AT-MS02,88,High-precision wired USB-C CAD mouse.
+AT-LP04,GL-MS02,80,Ergonomic USB-C studio mouse.
+AT-LP04,TR-BG03,90,"Fitted 15.6-inch carry case verified for 15.6"" chassis."
+AT-LP04,TR-BG04,78,"Fitted 16.0-inch carry case verified for 15.6"" chassis."
+AT-LP04,AT-HB01,94,Full 40Gbps Thunderbolt 4 single-cable studio docking.
+AT-LP04,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+AT-LP04,AT-ST02,90,3200 MB/s Thunderbolt 4 ProRes scratch SSD.
+PL-LP01,PL-MS01,92,Affordable wired campus mouse matching StudyBook.
+PL-LP01,PL-MS03,86,Travel wireless USB-A mouse for daily mobility.
+PL-LP01,TR-BG03,90,"Fitted 15.6-inch carry case verified for 15.6"" chassis."
+PL-LP01,TR-BG04,78,"Fitted 16.0-inch carry case verified for 15.6"" chassis."
+PL-LP01,PL-HB02,85,USB-C data hub matching data-only USB-C laptop ports.
+PL-LP01,PL-ST02,82,Reliable portable solid-state expansion.
+PL-LP01,PL-ST01,75,Cost-per-GB 1TB USB-A archival backup drive.
+PL-LP01,VL-AC01,87,Verified 45W+ USB-C GaN charger for primary power delivery.
+PL-LP02,PL-MS01,92,Affordable wired campus mouse matching StudyBook.
+PL-LP02,PL-MS03,86,Travel wireless USB-A mouse for daily mobility.
+PL-LP02,TR-BG02,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+PL-LP02,GL-BG01,90,"Fitted 14.0-inch carry case verified for 14.0"" chassis."
+PL-LP02,VL-HB01,88,Essential 6-in-1 4K HDMI hub with 100W PD passthrough.
+PL-LP02,PL-ST02,82,Reliable portable solid-state expansion.
+PL-LP02,PL-ST01,75,Cost-per-GB 1TB USB-A archival backup drive.
+PL-LP02,VL-AC02,87,Verified 65W+ USB-C GaN charger for primary power delivery.

@@ -12,6 +12,7 @@ from typing import Dict, List, Any
 import random
 import time
 from shop.models import Product
+from shop.services.compatibility import check_compatibility
 from shop.services.advanced_optimization import (
     optimize_goal_setup,
     _solve_backtracking,
@@ -264,7 +265,8 @@ def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000
         pools: Dict[str, List[Product]] = {}
         for slug in chosen:
             cat_prods = sorted(by_cat[slug], key=lambda p: p.sku)
-            k = rng.randint(1, len(cat_prods))
+            # Keep sub-pools bounded for brute-force tractability when >4 items exist per category
+            k = rng.randint(1, min(4, len(cat_prods)))
             pools[slug] = rng.sample(cat_prods, k)
 
         essential = {'laptops'}
@@ -380,3 +382,195 @@ def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000
         },
         'strategy_metrics': strategy_summary,
     }
+
+
+EXPANDED_CATALOG_SCENARIOS = [
+    {
+        'id': 'exp_01_coding_exact_min',
+        'name': 'Expanded Coding Exact Minimum (₹37,099)',
+        'goal': GOAL_CODING,
+        'budget_paise': 3_709_900,  # PL-LP01 (36,500) + PL-MS01 (599)
+        'strategy': STRATEGY_MAX_SAVINGS,
+        'locked_skus': [],
+    },
+    {
+        'id': 'exp_02_coding_one_paise_short',
+        'name': 'Expanded Coding 1 Paise Below Min (₹37,098.99)',
+        'goal': GOAL_CODING,
+        'budget_paise': 3_709_899,
+        'strategy': STRATEGY_MAX_SAVINGS,
+        'locked_skus': [],
+    },
+    {
+        'id': 'exp_03_home_office_squeeze',
+        'name': 'Expanded Home Office Tight Squeeze (NV-LP01 Locked)',
+        'goal': GOAL_HOME_OFFICE,
+        'budget_paise': 6_150_000,  # ₹61,500 (NV-LP01 = 58,900; ₹2,600 for essential mouse + hub)
+        'strategy': STRATEGY_MAX_SUITABILITY,
+        'locked_skus': ['NV-LP01'],
+    },
+    {
+        'id': 'exp_04_gaming_balanced',
+        'name': 'Expanded Gaming Balanced (₹1,25,000)',
+        'goal': GOAL_GAMING,
+        'budget_paise': 12_500_000,
+        'strategy': STRATEGY_BALANCED_VALUE,
+        'locked_skus': [],
+    },
+    {
+        'id': 'exp_05_photo_tb4_locked',
+        'name': 'Expanded Photo Locked TB4 Drive (AT-ST02)',
+        'goal': GOAL_PHOTOGRAPHY,
+        'budget_paise': 11_000_000,
+        'strategy': STRATEGY_MAX_SUITABILITY,
+        'locked_skus': ['AT-ST02'],
+    },
+    {
+        'id': 'exp_06_coding_unconstrained_full_pool',
+        'name': 'Expanded Coding Unconstrained Search (80 Products)',
+        'goal': GOAL_CODING,
+        'budget_paise': 9_500_000,
+        'strategy': STRATEGY_BALANCED_VALUE,
+        'locked_skus': [],
+    },
+    {
+        'id': 'exp_07_gaming_oos_locked',
+        'name': 'Expanded Gaming Out-of-Stock Locked (FG-LP05)',
+        'goal': GOAL_GAMING,
+        'budget_paise': 9_000_000,
+        'strategy': STRATEGY_BALANCED_VALUE,
+        'locked_skus': ['FG-LP05'],
+    },
+    {
+        'id': 'exp_08_impossible_budget',
+        'name': 'Expanded Impossible Budget (₹25,000)',
+        'goal': GOAL_CODING,
+        'budget_paise': 2_500_000,
+        'strategy': STRATEGY_MAX_SAVINGS,
+        'locked_skus': [],
+    },
+]
+
+
+def _verify_solution_constraints(res: Dict[str, Any], budget_paise: int, locked_skus: List[str]) -> int:
+    """Return count of violated hard constraints on a feasible setup response."""
+    if not res.get('feasible'):
+        return 0
+    violations = 0
+    if res.get('total_cost_paise', 0) > budget_paise:
+        violations += 1
+    skus = [p['sku'] for p in res.get('products', [])]
+    for l_sku in locked_skus:
+        if l_sku not in skus:
+            violations += 1
+    prods = list(Product.objects.filter(sku__in=skus).select_related('category'))
+    primaries = [p for p in prods if p.role == Product.ROLE_PRIMARY]
+    accessories = [p for p in prods if p.role == Product.ROLE_ACCESSORY]
+    if len(primaries) != 1:
+        violations += 1
+    for p in prods:
+        if p.stock < 1 or not p.active:
+            violations += 1
+    if primaries:
+        for acc in accessories:
+            allowed, _, _ = check_compatibility(primaries[0], acc)
+            if not allowed:
+                violations += 1
+    return violations
+
+
+def run_expanded_catalog_benchmark_suite() -> Dict[str, Any]:
+    """
+    Evaluate Backtracking vs Greedy across the 80-product ecosystem covering tight budgets,
+    exact boundaries, impossible budgets, OOS locks, protocol-locked accessories, and
+    truncation behavior under 10,000 nodes / 2.0s bounds.
+    """
+    results: Dict[str, Any] = {
+        'scenario_count': len(EXPANDED_CATALOG_SCENARIOS),
+        'scenarios': [],
+        'bt_feasible': 0,
+        'gr_feasible': 0,
+        'bt_truncated': 0,
+        'bt_nodes_total': 0,
+        'gr_nodes_total': 0,
+        'bt_time_ms': 0.0,
+        'gr_time_ms': 0.0,
+        'constraint_violations': 0,
+        'by_strategy': {
+            s: {'bt_scores': [], 'gr_scores': [], 'unit': (
+                '0-100 Balanced Index' if s == STRATEGY_BALANCED_VALUE
+                else ('INR Remaining Budget (₹)' if s == STRATEGY_MAX_SAVINGS else 'Utility Points')
+            )}
+            for s in (STRATEGY_BALANCED_VALUE, STRATEGY_MAX_SAVINGS, STRATEGY_MAX_SUITABILITY)
+        },
+    }
+
+    for sc in EXPANDED_CATALOG_SCENARIOS:
+        bt = optimize_goal_setup(
+            goal_key=sc['goal'],
+            budget_paise=sc['budget_paise'],
+            strategy=sc['strategy'],
+            search_algorithm=SEARCH_ALGO_BACKTRACKING,
+            locked_product_skus=sc['locked_skus'],
+        )
+        gr = optimize_goal_setup(
+            goal_key=sc['goal'],
+            budget_paise=sc['budget_paise'],
+            strategy=sc['strategy'],
+            search_algorithm=SEARCH_ALGO_GREEDY,
+            locked_product_skus=sc['locked_skus'],
+        )
+
+        bt_viol = _verify_solution_constraints(bt, sc['budget_paise'], sc['locked_skus'])
+        gr_viol = _verify_solution_constraints(gr, sc['budget_paise'], sc['locked_skus'])
+        results['constraint_violations'] += bt_viol + gr_viol
+
+        if bt['feasible']:
+            results['bt_feasible'] += 1
+            results['by_strategy'][sc['strategy']]['bt_scores'].append(bt['objective_score'])
+        if gr['feasible']:
+            results['gr_feasible'] += 1
+            results['by_strategy'][sc['strategy']]['gr_scores'].append(gr['objective_score'])
+        if bt.get('is_truncated'):
+            results['bt_truncated'] += 1
+
+        results['bt_nodes_total'] += bt.get('nodes_explored', 0)
+        results['gr_nodes_total'] += gr.get('nodes_explored', 0)
+        results['bt_time_ms'] = round(results['bt_time_ms'] + bt.get('execution_time_ms', 0.0), 2)
+        results['gr_time_ms'] = round(results['gr_time_ms'] + gr.get('execution_time_ms', 0.0), 2)
+
+        results['scenarios'].append({
+            'id': sc['id'],
+            'name': sc['name'],
+            'strategy': sc['strategy'],
+            'budget_inr': sc['budget_paise'] // 100,
+            'bt': {
+                'feasible': bt['feasible'],
+                'status': bt.get('search_status') or bt.get('status'),
+                'is_truncated': bt.get('is_truncated', False),
+                'cost_inr': bt.get('total_cost_inr', 0),
+                'score': bt.get('objective_score', 0.0),
+                'nodes': bt.get('nodes_explored', 0),
+                'time_ms': bt.get('execution_time_ms', 0.0),
+                'skus': [p['sku'] for p in bt.get('products', [])],
+            },
+            'gr': {
+                'feasible': gr['feasible'],
+                'status': gr.get('search_status') or gr.get('status'),
+                'cost_inr': gr.get('total_cost_inr', 0),
+                'score': gr.get('objective_score', 0.0),
+                'nodes': gr.get('nodes_explored', 0),
+                'time_ms': gr.get('execution_time_ms', 0.0),
+                'skus': [p['sku'] for p in gr.get('products', [])],
+            },
+        })
+
+    for strat, bucket in results['by_strategy'].items():
+        b_list = bucket['bt_scores']
+        g_list = bucket['gr_scores']
+        bucket['bt_n'] = len(b_list)
+        bucket['gr_n'] = len(g_list)
+        bucket['bt_avg'] = round(sum(b_list) / len(b_list), 2) if b_list else 0.0
+        bucket['gr_avg'] = round(sum(g_list) / len(g_list), 2) if g_list else 0.0
+
+    return results

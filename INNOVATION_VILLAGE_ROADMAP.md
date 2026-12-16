@@ -131,8 +131,8 @@ Rather than inventing synthetic questionnaire numbers, conduct a structured **10
 
 ## 11. Remaining Development Requirements (Prioritized Sequence)
 
-1. **Pre-Pass 03 Defect Checkpoint (Current Sprint)**: Close all remaining verification/documentation tasks (`test_recovery_regressions.py` + `100`-scenario benchmark + Chrome E2E verification + git checkpoint).
-2. **Catalogue Completeness (`FR-05`, `FR-18`, `FR-19`)**: Add optional brand & price-range filters, optional Pandas CSV seed validator, and expanded seeded product imagery (`B1`, `B2`, `B3`, `CB1`, `NB1`, `S2`, `S3`).
-3. **Frontend Redesign Passes 03–06**: Redesign Catalogue/Detail, Smart Cart + Compatibility Map/Smart Swap, Decision Studio (progressive disclosure + Engineering Lab tab), and Checkout/Orders/Analytics/Auth matching the approved PDF aesthetic blueprint.
-4. **Pass 07 Accessibility, Browser QA & User Study**: Audit across 360px–1920px viewports + keyboard navigation + run genuine 10-user observational usability evaluation.
-5. **Pass 08 Academic Release & Viva Package**: Optional Plotly charts on `/analytics/` (if clean), update `LEARNING.md` & `VIVA.md`, create clean `setup` verification, and tag final academic milestone.
+1. **Pre-Pass 03 Foundation & Expanded Ecosystem (`COMPLETE 2026-12-16`)**: Stage A completed all core Faculty PDF gaps (`FR-05`, `FR-07`, `FR-13` local Plotly.js, `FR-16` Pillow image validation, sanitized browser E2E); Stage B delivered `datasets/expanded/` (**80 products, 8 brands, 7 categories `+Audio`, 992 compatibility rows, 128 rules**), Pandas CSV importer (`FR-19`), protocol-level compatibility intelligence, `ASSET_MANIFEST.md`, and **133 / 133 automated tests**.
+2. **Product Photography Generation (`Next Asset Step`)**: Execute photography generation guided by `ASSET_MANIFEST.md` across the 80 SKUs + hero/campaign assets.
+3. **Frontend Redesign Passes 03–06**: Redesign Catalogue/Detail, Smart Cart + Compatibility Map/Smart Swap, Decision Studio (CartIQ Canvas, 3-cart comparison, progressive disclosure), and Checkout/Orders/Analytics/Auth matching the approved Dec 3 PDF aesthetic blueprints (`Screenshot 2026-12-03 203710.pdf`, `Screenshot 2026-12-03 204752.pdf`).
+4. **Pass 07 Accessibility, Browser QA & User Study**: Audit across 360px–1920px viewports + keyboard navigation + run genuine 10–15 user observational usability evaluation.
+5. **Pass 08 Academic Release & Viva Package**: Final verification, `LEARNING.md` & `VIVA.md` updates, reproducible setup check, and final academic release tag.

@@ -62,12 +62,25 @@ def check_spec_compatibility(primary: Product, accessory: Product) -> Tuple[Opti
     laptop_ports = p_attrs.get('ports', [])
     if isinstance(laptop_ports, str):
         laptop_ports = [laptop_ports]
+    usb_protocols = p_attrs.get('usb_protocols', [])
+    if isinstance(usb_protocols, str):
+        usb_protocols = [usb_protocols]
 
     # Cable / connector check
     connector = a_attrs.get('connector')
     if connector == 'Lightning':
         if 'Lightning' not in laptop_ports:
             return False, "Laptop does not have a Lightning port; requires USB-C or USB-A."
+
+    # Protocol & Display Alt-Mode checks (do NOT assume USB-C physical plug implies TB4/DP!)
+    required_protocol = a_attrs.get('required_protocol', '')
+    if required_protocol == 'Thunderbolt 4' or a_attrs.get('requires_thunderbolt') is True:
+        if 'Thunderbolt 4' not in laptop_ports and 'Thunderbolt 4' not in usb_protocols and 'Thunderbolt' not in laptop_ports:
+            return False, "Accessory requires Thunderbolt 4, which this laptop does not support."
+
+    if a_attrs.get('requires_dp_alt_mode') is True:
+        if 'DP Alt Mode' not in usb_protocols and 'Thunderbolt 4' not in usb_protocols and 'Thunderbolt 4' not in laptop_ports:
+            return False, "Accessory requires USB-C DisplayPort Alt Mode video output, not supported by this laptop."
 
     # Direct connection check
     connection = a_attrs.get('connection') or a_attrs.get('interface')
@@ -78,19 +91,32 @@ def check_spec_compatibility(primary: Product, accessory: Product) -> Tuple[Opti
             if p_attrs.get('connectivity') == 'usb-c-only' or ('USB-A' not in laptop_ports):
                 return False, "Accessory requires USB-A, but laptop has only USB-C/Thunderbolt ports."
 
-        if 'thunderbolt' in conn_lower and 'Thunderbolt 4' not in laptop_ports and 'Thunderbolt' not in laptop_ports:
-            # Not necessarily fatal if USB-C backward compatible, but optimal bandwidth requires Thunderbolt
-            pass
-
-    # 3. Charger power delivery check
-    # Laptop attributes: {"weight_kg": "...", ...}
-    # Charger attributes: {"power_w": 65, "interface": "USB-C"}
+    # 3. Charger power delivery & wattage adequacy check
+    # Laptop attributes: {"min_charge_w": 65, "pd_supported": True, "ports": [...]}
+    # Charger attributes: {"power_w": 45, "interface": "USB-C"}
     if accessory.category.slug == 'accessories' and 'power_w' in a_attrs:
         charger_interface = a_attrs.get('interface')
-        if charger_interface == 'USB-C' and 'USB-C' not in laptop_ports:
-            return False, "Charger uses USB-C, but laptop lacks USB-C charging."
+        charger_w = _safe_float(a_attrs.get('power_w'))
+        if charger_interface == 'USB-C':
+            if 'USB-C' not in laptop_ports:
+                return False, "Charger uses USB-C, but laptop lacks USB-C charging."
+            if p_attrs.get('pd_supported') is False:
+                return False, "Laptop uses proprietary DC power input and does not support USB-C Power Delivery."
+            min_charge_w = _safe_float(p_attrs.get('min_charge_w') or p_attrs.get('pd_input_w'))
+            if charger_w is not None and min_charge_w is not None and charger_w < min_charge_w:
+                return False, f"Charger output ({int(charger_w)}W) is below laptop minimum requirement ({int(min_charge_w)}W)."
 
-    # 4. Printer and cartridge specification rule example
+    # 4. Audio (wired 3.5mm, USB-A, Bluetooth) check
+    if accessory.category.slug == 'audio':
+        audio_conn = str(a_attrs.get('connection') or a_attrs.get('interface') or '').lower()
+        if '3.5mm' in audio_conn and p_attrs.get('has_35mm') is False:
+            return False, "Wired 3.5mm headset is incompatible: laptop omits a 3.5mm audio jack."
+        if 'bluetooth' in audio_conn and 'usb' not in audio_conn and p_attrs.get('bluetooth') in (False, 'none'):
+            return False, "Bluetooth audio accessory cannot pair: laptop lacks Bluetooth support."
+        if 'usb-a' in audio_conn and 'USB-A' not in laptop_ports:
+            return False, "USB-A headset requires a USB-A port."
+
+    # 5. Printer and cartridge specification rule example
     if primary.category.slug == 'printers' and accessory.category.slug == 'cartridges':
         supported_cartridges = p_attrs.get('supported_cartridges', [])
         cartridge_model = a_attrs.get('cartridge_model')

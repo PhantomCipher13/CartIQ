@@ -5,8 +5,17 @@ Usage:
     .venv\\Scripts\\python.exe manage.py run_benchmark
 """
 
+from pathlib import Path
 from django.core.management.base import BaseCommand
-from shop.services.benchmarks import run_benchmark_suite, run_expanded_benchmark_suite
+from django.db import transaction
+
+from shop.models import Product
+from shop.services.benchmarks import (
+    run_benchmark_suite,
+    run_expanded_benchmark_suite,
+    run_expanded_catalog_benchmark_suite,
+)
+from shop.services.catalog_importer import import_csv_catalogue
 
 
 class Command(BaseCommand):
@@ -23,6 +32,11 @@ class Command(BaseCommand):
             type=int,
             default=100,
             help='Number of randomized scenarios when --expanded is enabled (default: 100).',
+        )
+        parser.add_argument(
+            '--expanded-catalog',
+            action='store_true',
+            help='Evaluate the 80-product dataset (temporarily loaded inside a rolled-back savepoint if not in DB).',
         )
 
     def handle(self, *args, **options):
@@ -119,3 +133,44 @@ class Command(BaseCommand):
                     f"GR avg={data['greedy_avg_score']} (n={data['feasible_gr']}) | "
                     f"BF avg={data['brute_force_avg_score']} (n={data['feasible_bf']})"
                 )
+
+        if options.get('expanded_catalog'):
+            self.stdout.write("\n" + self.style.NOTICE("=" * 80))
+            self.stdout.write(self.style.NOTICE("80-Product Expanded Catalog Benchmark (No DB Mutation)"))
+            self.stdout.write(self.style.NOTICE("=" * 80))
+            already_present = Product.objects.filter(sku='NV-LP01').exists()
+            with transaction.atomic():
+                if not already_present:
+                    imp = import_csv_catalogue(Path('datasets/expanded'), dry_run=False)
+                    if not imp['success']:
+                        self.stdout.write(self.style.ERROR(f"Import failed: {imp['errors']}"))
+                        transaction.set_rollback(True)
+                        return
+                ec_rep = run_expanded_catalog_benchmark_suite()
+                if not already_present:
+                    transaction.set_rollback(True)
+
+            self.stdout.write(
+                f"{'Scenario Name':<44} | {'Alg':<3} | {'Status':<19} | {'Cost (₹)':<8} | {'Nodes':<6} | {'Time(ms)'}"
+            )
+            self.stdout.write("-" * 102)
+            for sc in ec_rep['scenarios']:
+                bt = sc['bt']
+                gr = sc['gr']
+                self.stdout.write(
+                    f"{sc['name'][:44]:<44} | BT  | {str(bt['status']):<19} | {bt['cost_inr']:<8} | {bt['nodes']:<6} | {bt['time_ms']}"
+                )
+                self.stdout.write(
+                    f"{'':<44} | GR  | {str(gr['status']):<19} | {gr['cost_inr']:<8} | {gr['nodes']:<6} | {gr['time_ms']}"
+                )
+                self.stdout.write("-" * 102)
+            self.stdout.write(
+                f"Summary: BT feasible={ec_rep['bt_feasible']}/{ec_rep['scenario_count']} "
+                f"(truncated={ec_rep['bt_truncated']}, nodes={ec_rep['bt_nodes_total']}, ms={ec_rep['bt_time_ms']}) | "
+                f"GR feasible={ec_rep['gr_feasible']}/{ec_rep['scenario_count']} "
+                f"(nodes={ec_rep['gr_nodes_total']}, ms={ec_rep['gr_time_ms']}) | "
+                f"Constraint Violations={ec_rep['constraint_violations']}"
+            )
+            self.stdout.write("=== EXPANDED CATALOG STRATEGY METRICS ===")
+            for strat, data in ec_rep['by_strategy'].items():
+                self.stdout.write(f"• {strat:<16} [{data['unit']}]: BT avg={data['bt_avg']} (n={data['bt_n']}) | GR avg={data['gr_avg']} (n={data['gr_n']})")

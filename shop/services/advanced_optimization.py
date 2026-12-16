@@ -54,7 +54,7 @@ GOAL_PROFILES = {
         'description': 'Optimized for high-productivity coding, dual-display workflows, and reliable peripherals.',
         'essential_categories': ['laptops', 'mice'],
         'preferred_categories': ['hubs-adapters', 'storage'],
-        'optional_categories': ['bags-cases', 'accessories'],
+        'optional_categories': ['bags-cases', 'accessories', 'audio'],
         'min_specs': {'ports': ['USB-C']},
     },
     GOAL_GAMING: {
@@ -62,7 +62,7 @@ GOAL_PROFILES = {
         'description': 'High-refresh display, responsive pointing, high-bandwidth hubs, and fast charging.',
         'essential_categories': ['laptops', 'mice'],
         'preferred_categories': ['hubs-adapters', 'accessories'],
-        'optional_categories': ['bags-cases', 'storage'],
+        'optional_categories': ['bags-cases', 'storage', 'audio'],
         'min_specs': {},
     },
     GOAL_HOME_OFFICE: {
@@ -70,7 +70,7 @@ GOAL_PROFILES = {
         'description': 'All-day comfort, multi-port docking, and protective carry for hybrid work.',
         'essential_categories': ['laptops', 'mice', 'hubs-adapters'],
         'preferred_categories': ['bags-cases'],
-        'optional_categories': ['storage', 'accessories'],
+        'optional_categories': ['storage', 'accessories', 'audio'],
         'min_specs': {},
     },
     GOAL_PHOTOGRAPHY: {
@@ -78,7 +78,7 @@ GOAL_PROFILES = {
         'description': 'Large high-speed external storage, card expansion, and protective field transport.',
         'essential_categories': ['laptops', 'storage'],
         'preferred_categories': ['hubs-adapters', 'bags-cases'],
-        'optional_categories': ['mice', 'accessories'],
+        'optional_categories': ['mice', 'accessories', 'audio'],
         'min_specs': {},
     },
 }
