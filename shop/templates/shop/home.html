@@ -22,7 +22,7 @@
         </h1>
 
         <p class="hero-editorial-lead">
-          Stop guessing port compatibility and overpaying for adapters. CartIQ recommends complete, certified electronics setups tailored to your work and strictly bounded by your spending ceiling.
+          Stop guessing port compatibility and overpaying for adapters. CartIQ recommends complete electronics setups with verified hardware compatibility and strictly bounded by your spending ceiling.
         </p>
 
         <div class="hero-actions">
@@ -64,7 +64,7 @@
               <div class="hero-chip-label">Verified Device Match</div>
               <div class="hero-chip-value">
                 <span class="text-success">&bull;</span>
-                <span>SwiftBook Air 13.3 + ProConnect Hub</span>
+                <span>NovaBook Pro 15.6 + ConnectAll Hub + 4 Accessories</span>
               </div>
             </div>
 
@@ -73,7 +73,7 @@
               <div class="hero-chip-label">Example Curated Setup</div>
               <div class="hero-chip-value">
                 <span class="text-info">&#8377; 58,600</span>
-                <span class="text-secondary small fw-normal ms-1">(Within &#8377; 60,000 Budget)</span>
+                <span class="text-secondary small fw-normal ms-1">(Within &#8377; 80,000 Example Cap)</span>
               </div>
             </div>
           </div>
@@ -96,7 +96,7 @@
           Precision tools. Designed to interlock.
         </h2>
         <p class="editorial-section-lead">
-          Individual hardware pieces engineered for standalone performance and certified physical compatibility.
+          Individual hardware pieces engineered for standalone performance and verified physical compatibility.
         </p>
       </div>
       <a href="{% url 'product_list' %}" class="btn-curated-detail align-self-start align-self-md-auto">
@@ -131,8 +131,14 @@
               {% elif product.sku == 'S1' or product.sku == 'S2' or product.sku == 'S3' %}
                 <img src="{% static 'shop/img/products/prod-speeddrive-ssd.jpg' %}"
                      alt="{{ product.name }}" class="curated-card-img">
+              {% elif product.sku == 'NB1' %}
+                <img src="{% static 'shop/img/charger.svg' %}"
+                     alt="{{ product.name }}" class="curated-card-img">
+              {% elif product.category.slug == 'bags-cases' %}
+                <img src="{% static 'shop/img/bag.svg' %}"
+                     alt="{{ product.name }}" class="curated-card-img">
               {% else %}
-                <img src="{% static 'shop/img/products/prod-connectall-hub.jpg' %}"
+                <img src="{% static 'shop/img/cable.svg' %}"
                      alt="{{ product.name }}" class="curated-card-img">
               {% endif %}
             </div>
@@ -216,7 +222,7 @@
             <span class="goal-spec-pill">Precision 2.4GHz Mouse</span>
           </div>
           <div class="goal-card-footer">
-            <span class="text-secondary small font-monospace">Essential: Laptop + Mouse + Hub</span>
+            <span class="text-secondary small font-monospace">Essential: Laptop + Mouse</span>
             <a href="{% url 'goal_builder' %}?goal=coding" class="btn-goal-launch">
               <span>Configure Setup</span>
               <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -338,10 +344,10 @@
       <!-- Left: Featured Hero Category (Laptops) -->
       <a href="{% url 'product_list' %}?category=laptops" class="cat-hero-tile">
         <div>
-          <span class="cat-tile-count text-light" style="background: rgba(255, 255, 255, 0.1);">Primary Systems &bull; 2 Models</span>
+          <span class="cat-tile-count text-light" style="background: rgba(255, 255, 255, 0.1);">Primary Systems &bull; {{ categories_by_slug.laptops.product_count|default:0 }} Model{{ categories_by_slug.laptops.product_count|default:0|pluralize }}</span>
           <h3 class="cat-tile-name text-white fs-2 mt-2 mb-2">Laptops &amp; Ultrabooks</h3>
           <p class="text-secondary small mb-0" style="max-width: 340px;">
-            Precision CNC aluminum and titanium chassis with verified Thunderbolt 4 and USB-C port architectures.
+            Aluminum and titanium chassis with verified Thunderbolt 4 and USB-C port specifications.
           </p>
         </div>
         <img src="{% static 'shop/img/products/prod-swiftbook-air.jpg' %}"
@@ -352,11 +358,11 @@
         </div>
       </a>
 
-      <!-- Right: Compact 2x2 Grid for Accessories, Storage, Hubs, Mice -->
+      <!-- Right: Compact Grid for Accessories, Storage, Hubs, Mice -->
       <div class="cat-compact-grid">
         <a href="{% url 'product_list' %}?category=hubs-adapters" class="cat-compact-tile">
           <div>
-            <span class="cat-tile-count">2 Docking Models</span>
+            <span class="cat-tile-count">{% for c in categories %}{% if c.slug == 'hubs-adapters' %}{{ c.product_count }}{% endif %}{% endfor %} Docking Models</span>
             <h4 class="cat-tile-name">Hubs &amp; Docks</h4>
             <p class="cat-tile-desc">7-in-1 multi-port hubs and 40 Gbps Thunderbolt desktop docks with 100W PD.</p>
           </div>
@@ -365,16 +371,16 @@
 
         <a href="{% url 'product_list' %}?category=mice" class="cat-compact-tile">
           <div>
-            <span class="cat-tile-count">3 Input Models</span>
+            <span class="cat-tile-count">{% for c in categories %}{% if c.slug == 'mice' %}{{ c.product_count }}{% endif %}{% endfor %} Input Models</span>
             <h4 class="cat-tile-name">Precision Mice</h4>
-            <p class="cat-tile-desc">Ergonomic wireless 2.4GHz and USB-C optical mice with aluminum scroll wheels.</p>
+            <p class="cat-tile-desc">Ergonomic wireless 2.4GHz and USB-C optical mice compatible across setups.</p>
           </div>
           <span class="cat-tile-arrow">View Mice &rarr;</span>
         </a>
 
         <a href="{% url 'product_list' %}?category=storage" class="cat-compact-tile">
           <div>
-            <span class="cat-tile-count">3 Storage Models</span>
+            <span class="cat-tile-count">{% for c in categories %}{% if c.slug == 'storage' %}{{ c.product_count }}{% endif %}{% endfor %} Storage Models</span>
             <h4 class="cat-tile-name">SSD &amp; Storage</h4>
             <p class="cat-tile-desc">High-speed 1050 MB/s portable SSDs, high-capacity HDDs, and MicroSD expansion.</p>
           </div>
@@ -383,7 +389,7 @@
 
         <a href="{% url 'product_list' %}?category=bags-cases" class="cat-compact-tile">
           <div>
-            <span class="cat-tile-count">3 Carry Models</span>
+            <span class="cat-tile-count">{% for c in categories %}{% if c.slug == 'bags-cases' %}{{ c.product_count }}{% endif %}{% endfor %} Carry Models</span>
             <h4 class="cat-tile-name">Protection &amp; Bags</h4>
             <p class="cat-tile-desc">Tailored 13.3" and 15.6" neoprene sleeves, shoulder bags, and commuter backpacks.</p>
           </div>
@@ -406,7 +412,7 @@
         Why intelligent cart matching matters.
       </h2>
       <p class="editorial-section-lead editorial-section-lead-dark mx-auto">
-        A transparent comparison of an unguided shopping attempt versus a CartIQ certified setup using actual catalogue items.
+        A side-by-side illustrative scenario comparing an unguided cart against a CartIQ verified setup using real database products and prices.
       </p>
     </div>
 
@@ -423,7 +429,7 @@
 
         <div class="comparison-item-row comparison-item-bad">
           <div>
-            <div class="comparison-item-title">NovaBook Pro 15.6 USB-C</div>
+            <div class="comparison-item-title">NovaBook Pro 15.6 USB-C (L1)</div>
             <div class="comparison-item-sub">Primary 15.6" Laptop</div>
           </div>
           <span class="comparison-item-price">&#8377; 50,000</span>
@@ -431,7 +437,7 @@
 
         <div class="comparison-item-row comparison-item-bad">
           <div>
-            <div class="comparison-item-title">LightPath Lightning Cable 2m</div>
+            <div class="comparison-item-title">LightPath Lightning Cable 2m (CB1)</div>
             <div class="comparison-item-sub text-danger">&times; Incompatible connector: Lightning cannot plug into USB-C laptop</div>
           </div>
           <span class="comparison-item-price">&#8377; 500</span>
@@ -439,7 +445,7 @@
 
         <div class="comparison-item-row comparison-item-bad">
           <div>
-            <div class="comparison-item-title">CompactCase 13.3 Sleeve</div>
+            <div class="comparison-item-title">CompactCase 13.3 Sleeve (B3)</div>
             <div class="comparison-item-sub text-danger">&times; Dimensional mismatch: 15.6" laptop cannot fit into 13.3" sleeve</div>
           </div>
           <span class="comparison-item-price">&#8377; 1,800</span>
@@ -447,18 +453,18 @@
 
         <div class="comparison-item-row comparison-item-bad">
           <div>
-            <div class="comparison-item-title">3 Redundant Single-Port Dongles</div>
-            <div class="comparison-item-sub text-danger">&times; Redundant costs &amp; messy desk dongle-chains</div>
+            <div class="comparison-item-title">ProConnect Thunderbolt Hub (H2)</div>
+            <div class="comparison-item-sub text-danger">&times; High-cost overshoot: leaves cart with mismatched cable &amp; sleeve</div>
           </div>
-          <span class="comparison-item-price">&#8377; 6,500</span>
+          <span class="comparison-item-price">&#8377; 5,500</span>
         </div>
 
         <div class="comparison-total-box">
           <div>
             <div class="text-secondary small font-monospace">Unguided Total</div>
-            <div class="fs-4 fw-bold text-white font-monospace">&#8377; 58,800</div>
+            <div class="fs-4 fw-bold text-white font-monospace">&#8377; 57,800</div>
           </div>
-          <span class="text-danger small font-monospace">2 Return Trips Required</span>
+          <span class="text-danger small font-monospace">2 Incompatible Items Present</span>
         </div>
       </div>
 
@@ -466,16 +472,16 @@
       <div class="comparison-column-card comparison-good">
         <div class="comparison-header">
           <div>
-            <h3 class="h5 fw-bold text-white mb-1">CartIQ Certified Setup</h3>
+            <h3 class="h5 fw-bold text-white mb-1">CartIQ Verified Setup</h3>
             <span class="text-secondary small">Hard-gated compatibility &amp; budget defense</span>
           </div>
-          <span class="comparison-pill-good">&check; 100% Certified Match</span>
+          <span class="comparison-pill-good">&check; Rule-Verified Match</span>
         </div>
 
         <div class="comparison-item-row comparison-item-good">
           <div>
             <div class="comparison-item-title">NovaBook Pro 15.6 USB-C (L1)</div>
-            <div class="comparison-item-sub text-success">&check; Primary System &bull; Locked Core Device</div>
+            <div class="comparison-item-sub text-success">&check; Primary System &bull; Protected Core Device</div>
           </div>
           <span class="comparison-item-price">&#8377; 50,000</span>
         </div>
@@ -483,7 +489,7 @@
         <div class="comparison-item-row comparison-item-good">
           <div>
             <div class="comparison-item-title">ConnectAll 7-in-1 Hub (H1)</div>
-            <div class="comparison-item-sub text-success">&check; 100W PD single-cable dock replaces 3 separate dongles</div>
+            <div class="comparison-item-sub text-success">&check; USB-C compatible &bull; Saves &#8377;4,000 vs H2</div>
           </div>
           <span class="comparison-item-price">&#8377; 1,500</span>
         </div>
@@ -491,7 +497,7 @@
         <div class="comparison-item-row comparison-item-good">
           <div>
             <div class="comparison-item-title">ErgoSlide Wireless Mouse (M2)</div>
-            <div class="comparison-item-sub text-success">&check; 2.4GHz wireless certified for USB-A hub receiver</div>
+            <div class="comparison-item-sub text-success">&check; Wireless receiver verified compatible with L1</div>
           </div>
           <span class="comparison-item-price">&#8377; 3,000</span>
         </div>
@@ -499,7 +505,7 @@
         <div class="comparison-item-row comparison-item-good">
           <div>
             <div class="comparison-item-title">SlimCarry 15.6 Bag (B1)</div>
-            <div class="comparison-item-sub text-success">&check; Exact dimensional fit verified for 15.6" chassis</div>
+            <div class="comparison-item-sub text-success">&check; Exact 15.6" fit replacing incompatible 13.3" B3</div>
           </div>
           <span class="comparison-item-price">&#8377; 1,200</span>
         </div>
@@ -509,14 +515,14 @@
             <div class="text-secondary small font-monospace">CartIQ Total</div>
             <div class="fs-4 fw-bold text-white font-monospace text-success">&#8377; 55,700</div>
           </div>
-          <span class="text-success small font-monospace">&check; &#8377; 4,300 Under &#8377; 60k Budget &bull; Zero Returns</span>
+          <span class="text-success small font-monospace">&check; &#8377; 4,300 Remaining Below &#8377; 60k Cap</span>
         </div>
       </div>
     </div>
 
     <div class="text-center mt-4">
       <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25 font-monospace" style="font-size: 11px;">
-        Verified Comparative Case Study &bull; Real Database Products &amp; Prices
+        Illustrative Example &bull; Using Real Seeded Catalogue SKUs (L1, CB1, B3, H2, H1, M2, B1) &amp; Prices
       </span>
     </div>
   </div>

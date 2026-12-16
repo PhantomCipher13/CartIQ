@@ -6,11 +6,24 @@ Usage:
 """
 
 from django.core.management.base import BaseCommand
-from shop.services.benchmarks import run_benchmark_suite
+from shop.services.benchmarks import run_benchmark_suite, run_expanded_benchmark_suite
 
 
 class Command(BaseCommand):
     help = 'Run reproducible benchmarks comparing Bounded Backtracking vs Greedy optimization.'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--expanded',
+            action='store_true',
+            help='Also run the 100-scenario randomized adversarial brute-force comparison suite.',
+        )
+        parser.add_argument(
+            '--scenarios',
+            type=int,
+            default=100,
+            help='Number of randomized scenarios when --expanded is enabled (default: 100).',
+        )
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("=" * 80))
@@ -64,3 +77,45 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(f"• [{case['scenario_id']}] {case['name']}"))
                 self.stdout.write(f"  {case['detail']}")
         self.stdout.write("\n" + self.style.SUCCESS("Benchmark execution completed successfully!"))
+
+        if options.get('expanded'):
+            n_scen = max(1, options.get('scenarios', 100))
+            self.stdout.write("\n" + self.style.NOTICE("=" * 80))
+            self.stdout.write(self.style.NOTICE(f"Expanded Seeded Benchmark Suite ({n_scen} Scenarios vs Brute-Force)"))
+            self.stdout.write(self.style.NOTICE("=" * 80))
+            exp = run_expanded_benchmark_suite(num_scenarios=n_scen)
+            if 'error' in exp:
+                self.stdout.write(self.style.ERROR(exp['error']))
+                return
+            feas = exp['feasibility']
+            opt = exp['optimality_verification']
+            gr_lim = exp['greedy_limitations']
+            perf = exp['performance']
+            self.stdout.write(f"Seeds Evaluated : {exp['seed_range']} ({exp['scenario_count']} scenarios)")
+            self.stdout.write(
+                f"Feasibility     : Brute-Force {feas['brute_force_exact']}/{exp['scenario_count']} | "
+                f"Backtracking {feas['backtracking']}/{exp['scenario_count']} | "
+                f"Greedy {feas['greedy']}/{exp['scenario_count']}"
+            )
+            self.stdout.write(
+                f"Exact Optimality: {opt['untruncated_feasible_matches']} feasible matches, "
+                f"{opt['untruncated_infeasible_matches']} infeasible matches, "
+                f"{opt['truncated_count']} truncated, {opt['mismatches']} mismatches"
+            )
+            self.stdout.write(
+                f"Greedy Deficits : {gr_lim['failed_feasible_scenarios']} failed feasible budgets, "
+                f"{gr_lim['suboptimal_feasible_scenarios']} suboptimal score/cost"
+            )
+            self.stdout.write(
+                f"Runtime Totals  : BT {perf['backtracking_total_ms']} ms ({perf['backtracking_total_nodes']} nodes) | "
+                f"GR {perf['greedy_total_ms']} ms ({perf['greedy_total_nodes']} nodes) | "
+                f"BF {perf['brute_force_total_ms']} ms"
+            )
+            self.stdout.write("\n=== EXPANDED STRATEGY METRICS (Separated by Physical Unit) ===")
+            for strat, data in exp['strategy_metrics'].items():
+                self.stdout.write(
+                    f"• {strat:<16} [{data['unit']}]: "
+                    f"BT avg={data['backtracking_avg_score']} (n={data['feasible_bt']}) | "
+                    f"GR avg={data['greedy_avg_score']} (n={data['feasible_gr']}) | "
+                    f"BF avg={data['brute_force_avg_score']} (n={data['feasible_bf']})"
+                )

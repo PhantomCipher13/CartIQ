@@ -35,7 +35,7 @@
           <label for="goal-select" class="form-label small fw-bold text-dark">1. Target Workstation Profile</label>
           <select id="goal-select" class="form-select form-select-sm" onchange="updateGoalDescription()" aria-label="Select shopping goal">
             {% for key, prof in profiles.items %}
-              <option value="{{ key }}" data-desc="{{ prof.description }}" data-ess="{{ prof.essential_categories|join:', ' }}" data-pref="{{ prof.preferred_categories|join:', ' }}">
+              <option value="{{ key }}" {% if key == selected_goal %}selected{% endif %} data-desc="{{ prof.description }}" data-ess="{{ prof.essential_categories|join:', ' }}" data-pref="{{ prof.preferred_categories|join:', ' }}">
                 {{ prof.name }}
               </option>
             {% endfor %}
@@ -148,7 +148,7 @@
         <div class="cartiq-card bg-white p-4 mb-4">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 pb-3 border-bottom">
             <div>
-              <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">
+              <span id="solution-status-badge" class="badge bg-success-subtle text-success border border-success-subtle mb-1">
                 <i class="bi bi-check-circle-fill me-1"></i>Feasible Solution Discovered
               </span>
               <h3 class="h5 fw-bold text-dark mb-0" id="solution-goal-title">Coding Setup (BALANCED VALUE)</h3>
@@ -169,8 +169,8 @@
             </div>
             <div class="col-3">
               <div class="p-2 bg-light rounded border">
-                <div class="text-secondary small">Cash Savings</div>
-                <div class="fw-bold text-success text-tabular">₹<span id="sol-savings">0</span></div>
+                <div class="text-secondary small">Remaining Budget</div>
+                <div class="fw-bold text-success text-tabular">₹<span id="sol-remaining">0</span></div>
               </div>
             </div>
             <div class="col-3">
@@ -265,10 +265,19 @@ async function runSetupOptimizer() {
   solution.classList.add('d-none');
   loading.classList.remove('d-none');
 
-  const budgetPaise = parseInt(budgetInr, 10) * 100;
+  const parsedInr = parseInt(budgetInr, 10);
+  if (!Number.isInteger(parsedInr) || parsedInr < 100) {
+    loading.classList.add('d-none');
+    document.getElementById('infeasible-status-badge').textContent = 'Invalid Budget';
+    document.getElementById('infeasible-status-badge').className = 'badge bg-danger text-white';
+    document.getElementById('infeasible-reason').textContent = 'Please enter a valid whole-rupee budget of at least ₹100.';
+    infeasible.classList.remove('d-none');
+    return;
+  }
+  const budgetPaise = parsedInr * 100;
 
   try {
-    const data = await postJSON('/setup/optimize/', {
+    const data = await postJSON("{% url 'goal_builder_optimize_api' %}", {
       goal: goal,
       budget_paise: budgetPaise,
       strategy: strategy,
@@ -298,13 +307,28 @@ async function runSetupOptimizer() {
       return;
     }
 
-    // Render Solution
+    // Render Solution with exact search status badge (never overstate optimality when truncated/greedy)
+    const statusBadge = document.getElementById('solution-status-badge');
+    if (statusBadge) {
+      if (data.search_status === 'truncated_feasible' || data.is_truncated) {
+        statusBadge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1';
+        statusBadge.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i>Feasible (Search Truncated — Suboptimality Possible)';
+      } else if (data.search_status === 'greedy_feasible') {
+        statusBadge.className = 'badge bg-info-subtle text-info-emphasis border border-info-subtle mb-1';
+        statusBadge.innerHTML = '<i class="bi bi-lightning-fill me-1"></i>Greedy Heuristic Solution';
+      } else {
+        statusBadge.className = 'badge bg-success-subtle text-success border border-success-subtle mb-1';
+        statusBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Exact Optimal Setup (Search Completed)';
+      }
+    }
+
     document.getElementById('solution-goal-title').textContent = `${data.goal} (${data.strategy.replace('_', ' ').toUpperCase()})`;
     document.getElementById('solution-algorithm-badge').textContent = `${data.algorithm.toUpperCase()} • ${data.nodes_explored} states in ${data.execution_time_ms} ms`;
-    document.getElementById('solution-cost-badge').textContent = `Total: ₹${formatInr(data.total_cost_inr)}`;
+    document.getElementById('solution-cost-badge').textContent = `Total: ₹${formatInr(data.total_cost_paise / 100)}`;
 
-    document.getElementById('sol-cost').textContent = formatInr(data.total_cost_inr);
-    document.getElementById('sol-savings').textContent = formatInr(data.savings_inr);
+    document.getElementById('sol-cost').textContent = formatInr(data.total_cost_paise / 100);
+    const remBudget = data.remaining_budget_paise !== undefined ? data.remaining_budget_paise / 100 : (data.savings_paise !== undefined ? data.savings_paise / 100 : data.savings_inr);
+    document.getElementById('sol-remaining').textContent = formatInr(remBudget);
     document.getElementById('sol-nodes').textContent = data.nodes_explored;
     document.getElementById('sol-time').textContent = data.execution_time_ms;
 
@@ -321,9 +345,9 @@ async function runSetupOptimizer() {
             <strong class="text-dark">${escapeHtml(p.name)}</strong>
             ${isPrimary ? '<span class="badge-role-primary ms-1">Primary Device</span>' : ''}
           </td>
-          <td><span class="badge bg-light text-secondary border font-monospace small">${p.sku}</span></td>
+          <td><span class="badge bg-light text-secondary border font-monospace small">${escapeHtml(p.sku)}</span></td>
           <td>⭐ ${p.rating.toFixed(1)}</td>
-          <td class="text-end fw-bold text-dark text-tabular pe-3">₹${formatInr(p.price_inr)}</td>
+          <td class="text-end fw-bold text-dark text-tabular pe-3">₹${formatInr(p.price_paise / 100)}</td>
         </tr>
       `);
     });
@@ -346,18 +370,22 @@ async function addSetupToCart() {
   {% endif %}
 
   if (!window.currentSetupProducts || window.currentSetupProducts.length === 0) return;
-  const budgetInr = document.getElementById('builder-budget-input').value;
-  const budgetPaise = parseInt(budgetInr, 10) * 100;
+  const budgetInr = parseInt(document.getElementById('builder-budget-input').value, 10);
+  if (!Number.isInteger(budgetInr) || budgetInr < 100) {
+    showToast('Please enter a valid whole-rupee budget of at least ₹100.', true);
+    return;
+  }
+  const budgetPaise = budgetInr * 100;
   const replaceCart = document.getElementById('builder-replace-cart')?.checked || false;
 
   try {
-    const data = await postJSON('/cart/bundle/add/', {
+    const data = await postJSON("{% url 'cart_add_bundle' %}", {
       bundle_items: window.currentSetupProducts,
       budget_paise: budgetPaise,
       replace_cart: replaceCart,
     });
     showToast('Setup imported to cart!');
-    window.location.href = '/cart/';
+    window.location.href = "{% url 'cart' %}";
   } catch (err) {
     showToast(err.message, true);
   }

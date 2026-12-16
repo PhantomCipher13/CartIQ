@@ -13,6 +13,7 @@ Monetary values:
 from decimal import Decimal
 from typing import Dict, List, Any, Optional
 
+from shop.formatting import format_inr_paise
 from shop.models import Cart, Order, OrderItem, Product
 
 
@@ -62,10 +63,8 @@ def compute_cart_analytics(cart) -> dict:
 
 
 def _fmt(paise: int) -> str:
-    """Format integer paise as a human-readable INR string with commas."""
-    sign = '-' if paise < 0 else ''
-    val = abs(paise) // 100
-    return f'{sign}{val:,}'
+    """Format integer paise as an Indian INR string without truncating fractional paise."""
+    return format_inr_paise(paise)
 
 
 def compute_cart_category_spend(cart: Cart) -> List[Dict[str, Any]]:
@@ -98,6 +97,7 @@ def compute_cart_category_spend(cart: Cart) -> List[Dict[str, Any]]:
             'slug': data['slug'],
             'total_paise': data['total_paise'],
             'total_inr': data['total_paise'] // 100,
+            'total_inr_formatted': _fmt(data['total_paise']),
             'pct_of_total': pct,
             'item_count': data['item_count'],
         })
@@ -133,6 +133,7 @@ def compute_user_order_analytics(user) -> Dict[str, Any]:
             'category_name': cat_name,
             'total_paise': amt_paise,
             'total_inr': amt_paise // 100,
+            'total_inr_formatted': _fmt(amt_paise),
             'pct': pct,
         })
 
@@ -140,10 +141,13 @@ def compute_user_order_analytics(user) -> Dict[str, Any]:
         'total_orders': total_orders,
         'lifetime_total_paise': lifetime_total_paise,
         'lifetime_total_inr': lifetime_total_paise // 100,
+        'lifetime_total_inr_formatted': _fmt(lifetime_total_paise),
         'lifetime_savings_paise': lifetime_savings_paise,
         'lifetime_savings_inr': lifetime_savings_paise // 100,
+        'lifetime_savings_inr_formatted': _fmt(lifetime_savings_paise),
         'avg_order_paise': avg_order_paise,
         'avg_order_inr': avg_order_paise // 100,
+        'avg_order_inr_formatted': _fmt(avg_order_paise),
         'category_history': category_history,
         'recent_orders': orders[:5],
     }
@@ -178,4 +182,5 @@ def compute_full_dashboard_analytics(user) -> Dict[str, Any]:
         'order_analytics': order_analytics,
         'potential_savings_paise': potential_savings_paise,
         'potential_savings_inr': potential_savings_inr,
+        'potential_savings_inr_formatted': _fmt(potential_savings_paise),
     }

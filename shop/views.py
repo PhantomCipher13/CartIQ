@@ -38,13 +38,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_GET
 
 from .forms import RegistrationForm
+from .formatting import format_inr_paise
 from .models import Cart, CartItem, Category, Order, OrderItem, Product
 from .services.analytics import compute_cart_analytics, compute_full_dashboard_analytics
 from .services.recommendation import get_recommendations
 from .services.advanced_optimization import (
     optimize_goal_setup,
+    GOAL_CODING,
     GOAL_PROFILES,
-    STRATEGY_MAX_SAVINGS,
+    STRATEGY_MAX_SAVINGS as SETUP_STRATEGY_MAX_SAVINGS,
     STRATEGY_BALANCED_VALUE,
     STRATEGY_MAX_SUITABILITY,
     SEARCH_ALGO_BACKTRACKING,
@@ -72,17 +74,36 @@ def _get_or_create_cart(user) -> Cart:
 
 def _parse_json_body(request):
     """
-    Parse JSON from request body. Returns (data, error_response).
-    If body is not valid JSON, returns (None, JsonResponse with 400).
+    Parse JSON object from request body. Returns (data_dict, error_response).
+    If body is not valid JSON or not a JSON object, returns (None, JsonResponse with 400).
     """
     try:
         data = json.loads(request.body)
-        return data, None
-    except (json.JSONDecodeError, ValueError):
+    except (json.JSONDecodeError, ValueError, UnicodeDecodeError):
         return None, JsonResponse(
             {'status': 'error', 'message': 'Request body must be valid JSON.'},
             status=400,
         )
+    if not isinstance(data, dict):
+        return None, JsonResponse(
+            {'status': 'error', 'message': 'Request body must be a JSON object.'},
+            status=400,
+        )
+    return data, None
+
+
+def _parse_strict_int(value):
+    """Parse an integer strictly (rejecting booleans, floats, and non-numeric values)."""
+    if isinstance(value, (bool, float)) or value is None:
+        raise ValueError('Value must be an integer.')
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError('Value cannot be empty.')
+        return int(stripped)
+    raise ValueError('Value must be an integer.')
 
 
 def _cart_response(cart) -> JsonResponse:
@@ -142,6 +163,7 @@ def home(request):
         'featured': featured,
         'curated_products': curated_products,
         'categories': categories,
+        'categories_by_slug': {c.slug: c for c in categories},
     })
 
 
@@ -188,6 +210,7 @@ def product_list(request):
         'sort': sort,
         'role': role,
         'selected_category': selected_category,
+        'selected_category_slug': category_slug if selected_category else '',
         'total_count': products.count(),
     })
 
@@ -243,8 +266,10 @@ def cart_add(request):
         return err
 
     try:
-        product_id = int(data['product_id'])
-        quantity = int(data.get('quantity', 1))
+        if 'product_id' not in data:
+            raise KeyError('product_id')
+        product_id = _parse_strict_int(data['product_id'])
+        quantity = _parse_strict_int(data.get('quantity', 1))
     except (KeyError, TypeError, ValueError):
         return JsonResponse(
             {'status': 'error', 'message': 'product_id (int) and quantity (int) are required.'},
@@ -307,8 +332,8 @@ def cart_update(request):
         return err
 
     try:
-        item_id = int(data['item_id'])
-        quantity = int(data['quantity'])
+        item_id = _parse_strict_int(data['item_id'])
+        quantity = _parse_strict_int(data['quantity'])
     except (KeyError, TypeError, ValueError):
         return JsonResponse(
             {'status': 'error', 'message': 'item_id (int) and quantity (int) are required.'},
@@ -320,6 +345,8 @@ def cart_update(request):
 
     if quantity < 1:
         item.delete()
+        if not cart.items.exists():
+            request.session.pop('last_accepted_savings_paise', None)
     else:
         if quantity > item.product.stock:
             return JsonResponse(
@@ -341,7 +368,7 @@ def cart_remove(request):
         return err
 
     try:
-        item_id = int(data['item_id'])
+        item_id = _parse_strict_int(data['item_id'])
     except (KeyError, TypeError, ValueError):
         return JsonResponse(
             {'status': 'error', 'message': 'item_id (int) is required.'},
@@ -351,6 +378,8 @@ def cart_remove(request):
     item = get_object_or_404(CartItem, pk=item_id, cart__user=request.user)
     cart = item.cart
     item.delete()
+    if not cart.items.exists():
+        request.session.pop('last_accepted_savings_paise', None)
 
     return _cart_response(cart)
 
@@ -364,16 +393,16 @@ def cart_set_budget(request):
         return err
 
     try:
-        budget_paise = int(data['budget_paise'])
+        budget_paise = _parse_strict_int(data['budget_paise'])
     except (KeyError, TypeError, ValueError):
         return JsonResponse(
             {'status': 'error', 'message': 'budget_paise (positive int) is required.'},
             status=400,
         )
 
-    if budget_paise < 100:
+    if budget_paise < 100 or budget_paise > 10_000_000_00:
         return JsonResponse(
-            {'status': 'error', 'message': 'Budget must be at least ₹1 (100 paise).'},
+            {'status': 'error', 'message': 'Budget must be between ₹1 (100 paise) and ₹10,000,000.'},
             status=400,
         )
 
@@ -393,7 +422,7 @@ def cart_toggle_lock(request):
         return err
 
     try:
-        item_id = int(data['item_id'])
+        item_id = _parse_strict_int(data['item_id'])
     except (KeyError, TypeError, ValueError):
         return JsonResponse(
             {'status': 'error', 'message': 'item_id (int) is required.'},
@@ -447,10 +476,17 @@ def cart_optimize_preview(request):
     Stores proposal in session for atomic acceptance.
     """
     cart = _get_or_create_cart(request.user)
-    data, err = _parse_json_body(request)
     strategy = STRATEGY_MIN_CHANGES
-    if data and 'strategy' in data:
-        if data['strategy'] in (STRATEGY_MIN_CHANGES, STRATEGY_MAX_SAVINGS):
+    if request.body:
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        if 'strategy' in data:
+            if data['strategy'] not in (STRATEGY_MIN_CHANGES, STRATEGY_MAX_SAVINGS):
+                return JsonResponse(
+                    {'status': 'error', 'message': 'Invalid optimization strategy.'},
+                    status=400,
+                )
             strategy = data['strategy']
 
     proposal = preview_optimization(cart, strategy=strategy)
@@ -468,12 +504,19 @@ def cart_optimize_accept(request):
     """
     POST /cart/optimize/accept/
     Request JSON: {"proposal_id": str}
-    Atomically verifies live stock, price, locks and applies the substitution.
+    Atomically verifies live stock, price, compatibility, locks and applies the substitution.
     Returns HTTP 409 Conflict if proposal is stale.
     """
     cart = _get_or_create_cart(request.user)
     data, err = _parse_json_body(request)
-    proposal_id = data.get('proposal_id') if data else None
+    if err:
+        return err
+    proposal_id = data.get('proposal_id')
+    if not proposal_id or not isinstance(proposal_id, str):
+        return JsonResponse(
+            {'status': 'error', 'message': 'proposal_id (string) is required.'},
+            status=400,
+        )
 
     cached_proposal = request.session.get('active_proposal')
     if not cached_proposal:
@@ -482,7 +525,7 @@ def cart_optimize_accept(request):
             status=400,
         )
 
-    if proposal_id and cached_proposal.get('proposal_id') != proposal_id:
+    if cached_proposal.get('proposal_id') != proposal_id:
         return JsonResponse(
             {'status': 'error', 'message': 'Proposal ID does not match the active preview.'},
             status=400,
@@ -494,7 +537,8 @@ def cart_optimize_accept(request):
         return JsonResponse({'status': 'conflict', 'message': message}, status=409)
 
     # Clear active proposal from session upon successful acceptance and record realized savings
-    request.session['last_accepted_savings_paise'] = cached_proposal.get('total_savings_paise', 0)
+    savings_paise = cached_proposal.get('total_savings_paise', 0)
+    request.session['last_accepted_savings_paise'] = savings_paise if isinstance(savings_paise, int) and savings_paise > 0 else 0
     request.session.pop('active_proposal', None)
     request.session.modified = True
 
@@ -510,8 +554,12 @@ def cart_optimize_accept(request):
 def cart_add_bundle(request):
     """
     POST /cart/bundle/add/
-    Request JSON: {"bundle_items": [{"product_id": int, "quantity": int}, ...]}
-    Validates collective affordability against current remaining budget and adds items atomically.
+    Request JSON: {
+        "bundle_items": [{"product_id": int, "quantity": int}, ...],
+        "budget_paise": int (optional),
+        "replace_cart": bool (optional)
+    }
+    Validates every item, quantity, stock limit, and collective budget BEFORE mutating any cart rows.
     """
     data, err = _parse_json_body(request)
     if err:
@@ -524,41 +572,96 @@ def cart_add_bundle(request):
             status=400,
         )
 
-    cart = _get_or_create_cart(request.user)
-    if cart.budget is None:
-        budget_paise = data.get('budget_paise')
-        if budget_paise and isinstance(budget_paise, (int, float)) and int(budget_paise) >= 100:
-            cart.budget = Decimal(int(budget_paise)) / 100
-            cart.save()
-        else:
+    replace_cart = bool(data.get('replace_cart', False))
+
+    parsed_budget_paise = None
+    if 'budget_paise' in data and data['budget_paise'] is not None:
+        try:
+            parsed_budget_paise = _parse_strict_int(data['budget_paise'])
+        except ValueError:
             return JsonResponse(
-                {'status': 'error', 'message': 'Please set a budget before adding a bundle.'},
+                {'status': 'error', 'message': 'budget_paise must be a valid integer.'},
+                status=400,
+            )
+        if parsed_budget_paise < 100 or parsed_budget_paise > 10_000_000_00:
+            return JsonResponse(
+                {'status': 'error', 'message': 'budget_paise must be between ₹1 (100 paise) and ₹10,000,000.'},
                 status=400,
             )
 
-    # Pre-validation inside atomic transaction
+    # Validate entry schemas and aggregate duplicate product IDs cleanly before touching DB
+    aggregated_qty_by_id = {}
+    ordered_product_ids = []
+    for entry in items_to_add:
+        if not isinstance(entry, dict):
+            return JsonResponse(
+                {'status': 'error', 'message': 'Each bundle item must be an object with product_id and quantity.'},
+                status=400,
+            )
+        try:
+            if 'product_id' not in entry:
+                raise KeyError('product_id')
+            prod_id = _parse_strict_int(entry['product_id'])
+            qty = _parse_strict_int(entry.get('quantity', 1))
+        except (KeyError, TypeError, ValueError):
+            return JsonResponse(
+                {'status': 'error', 'message': 'Each bundle item requires integer product_id and quantity.'},
+                status=400,
+            )
+        if qty < 1:
+            return JsonResponse(
+                {'status': 'error', 'message': 'Quantity for every bundle item must be at least 1.'},
+                status=400,
+            )
+        if prod_id not in aggregated_qty_by_id:
+            aggregated_qty_by_id[prod_id] = 0
+            ordered_product_ids.append(prod_id)
+        aggregated_qty_by_id[prod_id] += qty
+
+    cart = _get_or_create_cart(request.user)
+    if cart.budget is None and parsed_budget_paise is None:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Please set a budget before adding a bundle.'},
+            status=400,
+        )
+
+    # Lock & validate completely BEFORE mutating or deleting any cart items
     with transaction.atomic():
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
+        existing_items = list(cart.items.select_for_update().all())
+
+        # Determine effective budget (initialize if None, or update on explicit replace_cart)
+        if parsed_budget_paise is not None and (cart.budget is None or replace_cart):
+            effective_budget_paise = parsed_budget_paise
+        elif cart.budget is not None:
+            effective_budget_paise = int(cart.budget * 100)
+        else:
+            effective_budget_paise = None
+
+        if replace_cart:
+            projected_qtys = {}
+            remaining_for_check = effective_budget_paise
+        else:
+            projected_qtys = {item.product_id: item.quantity for item in existing_items}
+            existing_total_paise = sum(item.subtotal_paise for item in existing_items)
+            remaining_for_check = (effective_budget_paise - existing_total_paise) if effective_budget_paise is not None else None
+
+        locked_products = {
+            p.id: p
+            for p in Product.objects.select_for_update().filter(pk__in=ordered_product_ids, active=True)
+        }
+
         total_bundle_cost_paise = 0
         products_to_add = []
-
-        replace_cart = bool(data.get('replace_cart', False))
-        if replace_cart:
-            cart.items.all().delete()
-            existing_qtys = {}
-            remaining_for_check = int(cart.budget * 100) if cart.budget else None
-        else:
-            existing_qtys = {
-                item.product_id: item.quantity
-                for item in cart.items.select_for_update()
-            }
-            remaining_for_check = cart.remaining_paise
-
-        for entry in items_to_add:
-            prod_id = entry.get('product_id')
-            qty = entry.get('quantity', 1)
-            prod = get_object_or_404(Product, pk=prod_id, active=True)
-
-            current_qty = existing_qtys.get(prod.id, 0)
+        for prod_id in ordered_product_ids:
+            prod = locked_products.get(prod_id)
+            if not prod:
+                return JsonResponse(
+                    {'status': 'error', 'message': f'Product #{prod_id} is unavailable or inactive.'},
+                    status=404,
+                )
+            qty = aggregated_qty_by_id[prod_id]
+            current_qty = projected_qtys.get(prod.id, 0)
             if prod.stock < (current_qty + qty):
                 return JsonResponse(
                     {
@@ -570,25 +673,32 @@ def cart_add_bundle(request):
                     },
                     status=400,
                 )
-
             total_bundle_cost_paise += prod.price_paise * qty
             products_to_add.append((prod, qty))
-            existing_qtys[prod.id] = current_qty + qty
+            projected_qtys[prod.id] = current_qty + qty
 
-        # Check collective budget limit!
         if remaining_for_check is not None and total_bundle_cost_paise > remaining_for_check:
+            rem_display = format_inr_paise(remaining_for_check) if remaining_for_check >= 0 else f'-{format_inr_paise(abs(remaining_for_check))}'
             return JsonResponse(
                 {
                     'status': 'error',
                     'message': (
-                        f"Collective bundle cost (₹{total_bundle_cost_paise // 100:,}) "
-                        f"exceeds your remaining budget (₹{remaining_for_check // 100:,})."
+                        f"Collective bundle cost (₹{format_inr_paise(total_bundle_cost_paise)}) "
+                        f"exceeds your remaining budget (₹{rem_display})."
                     ),
                 },
                 status=400,
             )
 
-        # Add items
+        # All validations passed -> now commit budget update, optional replace, and item additions atomically
+        if parsed_budget_paise is not None and (cart.budget is None or replace_cart):
+            cart.budget = Decimal(parsed_budget_paise) / 100
+            cart.save()
+
+        if replace_cart:
+            cart.items.all().delete()
+            request.session.pop('last_accepted_savings_paise', None)
+
         for prod, qty in products_to_add:
             item, created = CartItem.objects.get_or_create(
                 cart=cart,
@@ -678,9 +788,12 @@ def checkout_confirm(request):
         messages.error(request, "Invalid or malformed checkout idempotency token. Please review your order.")
         return redirect('checkout')
 
-    # Protection against duplicate order submission
-    if Order.objects.filter(idempotency_key=idempotency_token).exists():
-        existing_order = Order.objects.get(idempotency_key=idempotency_token)
+    # Protection against duplicate order submission (strictly scoped to authenticated user)
+    existing_order = Order.objects.filter(
+        user=request.user,
+        idempotency_key=idempotency_token,
+    ).first()
+    if existing_order:
         messages.info(request, f"Order #{existing_order.id} was already placed.")
         return redirect('checkout_success', order_id=existing_order.id)
 
@@ -729,9 +842,13 @@ def checkout_confirm(request):
                         f"Insufficient stock for {prod.name}. Requested {it.quantity}, but only {prod.stock} units remain available. Order rolled back."
                     )
 
-            # Step 2: Attribute realized optimization savings from this session if present
-            last_accepted = request.session.pop('last_accepted_savings_paise', 0)
-            savings_realized = Decimal(last_accepted) / 100 if last_accepted > 0 else Decimal('0.00')
+            # Step 2: Read (do NOT pop before commit!) realized optimization savings from session
+            last_accepted = request.session.get('last_accepted_savings_paise', 0)
+            savings_realized = (
+                Decimal(last_accepted) / 100
+                if isinstance(last_accepted, int) and not isinstance(last_accepted, bool) and last_accepted > 0
+                else Decimal('0.00')
+            )
 
             # Step 3: Create confirmed Order snapshot
             order = Order.objects.create(
@@ -758,16 +875,18 @@ def checkout_confirm(request):
                 ))
             OrderItem.objects.bulk_create(order_items)
 
-            # Step 5: Clear cart only after order and lines are successfully committed
+            # Step 5: Clear cart only after order and lines are successfully created
             cart.items.all().delete()
-
-            # Invalidate session checkout token
-            request.session.pop('checkout_token', None)
 
     except IntegrityError:
         # Handles concurrent duplicate checkout collision where two requests pass the pre-check
-        existing_order = Order.objects.filter(idempotency_key=idempotency_token).first()
+        existing_order = Order.objects.filter(
+            user=request.user,
+            idempotency_key=idempotency_token,
+        ).first()
         if existing_order:
+            request.session.pop('checkout_token', None)
+            request.session.pop('last_accepted_savings_paise', None)
             messages.info(request, f"Order #{existing_order.id} was already placed.")
             return redirect('checkout_success', order_id=existing_order.id)
         messages.error(request, "A database conflict occurred during order processing. Please check your order history.")
@@ -775,6 +894,10 @@ def checkout_confirm(request):
     except ValidationError as err:
         messages.error(request, str(err.message if hasattr(err, 'message') else err))
         return redirect('checkout')
+
+    # Clear session tokens ONLY after atomic order commit succeeds (preserves savings attribution on rollback)
+    request.session.pop('checkout_token', None)
+    request.session.pop('last_accepted_savings_paise', None)
 
     messages.success(request, f"Order #{order.id} placed successfully! Thank you for shopping with CartIQ.")
     return redirect('checkout_success', order_id=order.id)
@@ -827,12 +950,17 @@ def analytics_dashboard_view(request):
 def goal_builder_view(request):
     """
     Renders the interactive Goal-based Setup Optimizer page (V2 Lab).
+    Respects optional '?goal=<key>' query parameter for pre-selection.
     """
+    requested_goal = request.GET.get('goal', '').strip()
+    selected_goal = requested_goal if requested_goal in GOAL_PROFILES else GOAL_CODING
+
     return render(request, 'shop/goal_builder.html', {
         'profiles': GOAL_PROFILES,
+        'selected_goal': selected_goal,
         'strategies': [
             {'key': STRATEGY_BALANCED_VALUE, 'label': 'Balanced Value (Pareto Trade-off)'},
-            {'key': STRATEGY_MAX_SAVINGS, 'label': 'Maximum Savings (Cost Minimization)'},
+            {'key': SETUP_STRATEGY_MAX_SAVINGS, 'label': 'Lowest Cost Within Constraints'},
             {'key': STRATEGY_MAX_SUITABILITY, 'label': 'Maximum Suitability (Performance Priority)'},
         ],
         'algorithms': [
@@ -848,9 +976,10 @@ def goal_builder_optimize_api(request):
     POST /setup/builder/optimize/
     Request JSON: {
         "goal": "coding" | "gaming" | "home_office" | "photography",
-        "budget_inr": int,
+        "budget_paise": int,  (primary integer-paise contract; optional "budget_inr" fallback if omitted)
         "strategy": "balanced_value" | "max_savings" | "max_suitability",
-        "algorithm": "backtracking" | "greedy"
+        "algorithm": "backtracking" | "greedy",
+        "locked_product_skus": [str, ...] (optional)
     }
     Returns structured optimization solution with trade-off explanations.
     """
@@ -858,23 +987,60 @@ def goal_builder_optimize_api(request):
     if err:
         return err
 
-    goal = data.get('goal', 'coding')
-    budget_inr = data.get('budget_inr', 65000)
+    goal = data.get('goal', GOAL_CODING)
+    if not isinstance(goal, str) or goal not in GOAL_PROFILES:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Invalid setup goal specified.'},
+            status=400,
+        )
+
     strategy = data.get('strategy', STRATEGY_BALANCED_VALUE)
+    if strategy not in (STRATEGY_BALANCED_VALUE, SETUP_STRATEGY_MAX_SAVINGS, STRATEGY_MAX_SUITABILITY):
+        return JsonResponse(
+            {'status': 'error', 'message': 'Invalid optimization strategy specified.'},
+            status=400,
+        )
+
     algorithm = data.get('algorithm', SEARCH_ALGO_BACKTRACKING)
+    if algorithm not in (SEARCH_ALGO_BACKTRACKING, SEARCH_ALGO_GREEDY):
+        return JsonResponse(
+            {'status': 'error', 'message': 'Invalid search algorithm specified.'},
+            status=400,
+        )
 
-    try:
-        budget_paise = int(budget_inr) * 100
-    except (ValueError, TypeError):
-        return JsonResponse({'status': 'error', 'message': 'Invalid budget amount.'}, status=400)
+    if 'budget_paise' in data:
+        try:
+            budget_paise = _parse_strict_int(data['budget_paise'])
+        except ValueError:
+            return JsonResponse({'status': 'error', 'message': 'budget_paise must be an integer.'}, status=400)
+    elif 'budget_inr' in data:
+        try:
+            budget_inr = _parse_strict_int(data['budget_inr'])
+        except ValueError:
+            return JsonResponse({'status': 'error', 'message': 'budget_inr must be an integer.'}, status=400)
+        budget_paise = budget_inr * 100
+    else:
+        budget_paise = 65000 * 100
 
-    if budget_paise < 10000:
-        return JsonResponse({'status': 'error', 'message': 'Budget must be at least ₹100.'}, status=400)
+    if budget_paise < 10000 or budget_paise > 10_000_000_00:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Budget must be between ₹100 and ₹10,000,000.'},
+            status=400,
+        )
+
+    locked_skus = data.get('locked_product_skus')
+    if locked_skus is not None:
+        if not isinstance(locked_skus, list) or not all(isinstance(s, str) and s.strip() for s in locked_skus):
+            return JsonResponse(
+                {'status': 'error', 'message': 'locked_product_skus must be a list of non-empty SKU strings.'},
+                status=400,
+            )
 
     result = optimize_goal_setup(
         goal_key=goal,
         budget_paise=budget_paise,
         strategy=strategy,
         search_algorithm=algorithm,
+        locked_product_skus=locked_skus,
     )
     return JsonResponse(result)

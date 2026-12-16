@@ -273,7 +273,7 @@
             <div class="d-flex justify-content-between small mb-1">
               <span class="text-secondary">Utilization Progress</span>
               <span class="fw-bold text-dark text-tabular">
-                ₹<span id="display-total">{{ analytics.cart_total_inr }}</span> of ₹<span id="display-budget">{{ analytics.budget_inr|default:"Not set" }}</span>
+                ₹<span id="display-total">{{ analytics.cart_total_inr }}</span> of <span id="display-budget">{% if analytics.budget_inr %}₹{{ analytics.budget_inr }}{% else %}Not set{% endif %}</span>
               </span>
             </div>
 
@@ -341,7 +341,10 @@
 
           <!-- Checkout Action -->
           <div class="d-grid">
-            <a href="{% url 'checkout' %}" class="btn btn-cartiq-success btn-lg fw-bold d-flex align-items-center justify-content-center gap-2 {% if analytics.is_over_budget or not items %}disabled aria-disabled="true"{% endif %}" id="checkout-btn">
+            <a href="{% url 'checkout' %}"
+               class="btn btn-cartiq-success btn-lg fw-bold d-flex align-items-center justify-content-center gap-2 {% if analytics.is_over_budget or not items %}disabled{% endif %}"
+               {% if analytics.is_over_budget or not items %}aria-disabled="true" tabindex="-1"{% endif %}
+               id="checkout-btn">
               <i class="bi bi-lock-fill"></i>
               <span>{% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}</span>
             </a>

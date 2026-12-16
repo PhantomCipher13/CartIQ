@@ -23,6 +23,16 @@ STATUS_INCOMPATIBLE = 'incompatible'
 STATUS_UNKNOWN = 'unknown'
 
 
+def _safe_float(value: Any) -> Optional[float]:
+    """Safely parse numeric attribute values, returning None for malformed strings."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def check_spec_compatibility(primary: Product, accessory: Product) -> Tuple[Optional[bool], str]:
     """
     Evaluate specification-based rules from product attributes JSON.
@@ -36,8 +46,8 @@ def check_spec_compatibility(primary: Product, accessory: Product) -> Tuple[Opti
     # Bag attributes: {"fits_inch": "15.6", "type": "sleeve"|"backpack"}
     # Laptop attributes: {"display_inch": "15.6"}
     if primary.category.slug == 'laptops' and accessory.category.slug == 'bags-cases':
-        laptop_inch = float(p_attrs.get('display_inch', 0)) if p_attrs.get('display_inch') else None
-        bag_inch = float(a_attrs.get('fits_inch', 0)) if a_attrs.get('fits_inch') else None
+        laptop_inch = _safe_float(p_attrs.get('display_inch'))
+        bag_inch = _safe_float(a_attrs.get('fits_inch'))
 
         if laptop_inch and bag_inch:
             if bag_inch < laptop_inch:

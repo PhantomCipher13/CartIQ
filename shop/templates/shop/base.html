@@ -190,7 +190,7 @@
         <div class="d-flex flex-wrap gap-2 mb-3">
           <div class="footer-status-pill">
             <span class="live-pulse-dot" style="width: 6px; height: 6px;"></span>
-            <span>82 Automated Verifications Active</span>
+            <span>Rule-Based Compatibility &amp; Budget Engine</span>
           </div>
         </div>
       </div>
@@ -228,7 +228,14 @@
           <li><a href="{% url 'cart' %}">Active Cart</a></li>
           <li><a href="{% url 'order_list' %}">Order History</a></li>
           {% if user.is_authenticated %}
-            <li><a href="{% url 'logout' %}">Sign Out ({{ user.username }})</a></li>
+            <li>
+              <form method="post" action="{% url 'logout' %}" class="d-inline m-0 p-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link p-0 text-decoration-none text-start" style="color: var(--text-light-secondary); font-size: inherit; font-weight: inherit;">
+                  Sign Out ({{ user.username }})
+                </button>
+              </form>
+            </li>
           {% else %}
             <li><a href="{% url 'login' %}">Sign In / Register</a></li>
           {% endif %}

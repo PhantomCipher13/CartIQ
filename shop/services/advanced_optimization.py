@@ -200,6 +200,58 @@ def evaluate_combination(
 # Core Optimization Algorithms: Backtracking vs Greedy
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _serialize_product(product: Product) -> Dict[str, Any]:
+    """Serialize a Product model instance into a JSON-safe setup item dictionary."""
+    return {
+        'product_id': product.id,
+        'sku': product.sku,
+        'name': product.name,
+        'category': product.category.name,
+        'category_slug': product.category.slug,
+        'price_paise': product.price_paise,
+        'price_inr': product.price_paise // 100,
+        'rating': float(product.rating),
+        'role': product.role,
+    }
+
+
+def _infeasible_response(
+    *,
+    goal_name: str,
+    reason: str,
+    budget_paise: int,
+    strategy: str,
+    search_algorithm: str,
+    start_time: float,
+    products: Optional[List[Dict[str, Any]]] = None,
+    total_cost_paise: int = 0,
+    nodes_explored: int = 0,
+    is_truncated: bool = False,
+    search_status: str = STATUS_PROVEN_INFEASIBLE,
+) -> Dict[str, Any]:
+    """Construct a consistent JSON-serializable infeasibility response."""
+    return {
+        'status': search_status,
+        'search_status': search_status,
+        'feasible': False,
+        'reason': reason,
+        'products': products or [],
+        'item_count': len(products) if products else 0,
+        'total_cost_paise': total_cost_paise,
+        'total_cost_inr': total_cost_paise // 100,
+        'remaining_budget_paise': budget_paise - total_cost_paise,
+        'remaining_budget_inr': (budget_paise - total_cost_paise) // 100,
+        'budget_paise': budget_paise,
+        'budget_inr': budget_paise // 100,
+        'execution_time_ms': round((time.perf_counter() - start_time) * 1000, 2),
+        'nodes_explored': nodes_explored,
+        'is_truncated': is_truncated,
+        'goal': goal_name,
+        'strategy': strategy,
+        'algorithm': search_algorithm,
+    }
+
+
 def optimize_goal_setup(
     goal_key: str,
     budget_paise: int,
@@ -226,6 +278,7 @@ def optimize_goal_setup(
     """
     start_time = time.perf_counter()
     profile = GOAL_PROFILES.get(goal_key, GOAL_PROFILES[GOAL_CODING])
+    goal_name = profile['name']
 
     essential_slugs = set(profile['essential_categories'])
     preferred_slugs = set(profile['preferred_categories'])
@@ -234,7 +287,6 @@ def optimize_goal_setup(
 
     # 1. Candidate Filtering & Categorization
     all_target_categories = profile['essential_categories'] + profile['preferred_categories'] + profile['optional_categories']
-    categories_by_slug = {c.slug: c for c in Category.objects.filter(slug__in=all_target_categories)}
 
     # Fetch active products in stock
     candidate_products = list(
@@ -245,37 +297,110 @@ def optimize_goal_setup(
         ).select_related('category')
     )
 
-    # Handle locked products
-    locked_products = []
+    # Validate locked products strictly before search
+    locked_products: List[Product] = []
     if locked_product_skus:
-        locked_products = [p for p in candidate_products if p.sku in locked_product_skus]
+        unique_locked_skus = list(dict.fromkeys(str(s).strip() for s in locked_product_skus if str(s).strip()))
+        locked_lookup = {
+            p.sku: p
+            for p in Product.objects.filter(sku__in=unique_locked_skus).select_related('category')
+        }
+        missing_or_unusable = []
+        for sku in unique_locked_skus:
+            prod = locked_lookup.get(sku)
+            if not prod:
+                missing_or_unusable.append(f"{sku} (not found)")
+            elif not prod.active:
+                missing_or_unusable.append(f"{sku} (inactive)")
+            elif prod.stock < 1:
+                missing_or_unusable.append(f"{sku} (out of stock)")
+            elif prod.category.slug not in all_target_categories:
+                missing_or_unusable.append(f"{sku} (unsupported category '{prod.category.slug}')")
+            else:
+                locked_products.append(prod)
+
+        if missing_or_unusable:
+            return _infeasible_response(
+                goal_name=goal_name,
+                reason=f"Locked product constraints cannot be satisfied: {', '.join(missing_or_unusable)}.",
+                budget_paise=budget_paise,
+                strategy=strategy,
+                search_algorithm=search_algorithm,
+                start_time=start_time,
+                search_status=STATUS_PROVEN_INFEASIBLE,
+            )
+
+        locked_primaries = [p for p in locked_products if p.role == Product.ROLE_PRIMARY]
+        if len(locked_primaries) > 1:
+            return _infeasible_response(
+                goal_name=goal_name,
+                reason="Cannot lock multiple primary devices in a single setup.",
+                budget_paise=budget_paise,
+                strategy=strategy,
+                search_algorithm=search_algorithm,
+                start_time=start_time,
+                products=[_serialize_product(p) for p in locked_products],
+                total_cost_paise=sum(p.price_paise for p in locked_products),
+                search_status=STATUS_PROVEN_INFEASIBLE,
+            )
+
+        seen_locked_cats: Set[str] = set()
+        for p in locked_products:
+            if p.category.slug in seen_locked_cats:
+                return _infeasible_response(
+                    goal_name=goal_name,
+                    reason=f"Cannot lock multiple items from the same category ('{p.category.slug}').",
+                    budget_paise=budget_paise,
+                    strategy=strategy,
+                    search_algorithm=search_algorithm,
+                    start_time=start_time,
+                    products=[_serialize_product(p) for p in locked_products],
+                    total_cost_paise=sum(p.price_paise for p in locked_products),
+                    search_status=STATUS_PROVEN_INFEASIBLE,
+                )
+            seen_locked_cats.add(p.category.slug)
+
+        if len(locked_primaries) == 1:
+            primary_locked = locked_primaries[0]
+            for acc in locked_products:
+                if acc.role == Product.ROLE_ACCESSORY:
+                    is_compat, _, compat_reason = check_compatibility(primary_locked, acc)
+                    if not is_compat:
+                        return _infeasible_response(
+                            goal_name=goal_name,
+                            reason=f"Locked product conflict: {acc.sku} is incompatible with {primary_locked.sku} ({compat_reason}).",
+                            budget_paise=budget_paise,
+                            strategy=strategy,
+                            search_algorithm=search_algorithm,
+                            start_time=start_time,
+                            products=[_serialize_product(p) for p in locked_products],
+                            total_cost_paise=sum(p.price_paise for p in locked_products),
+                            search_status=STATUS_PROVEN_INFEASIBLE,
+                        )
 
     locked_cost = sum(p.price_paise for p in locked_products)
     if locked_cost > budget_paise:
-        return {
-            'status': 'infeasible',
-            'feasible': False,
-            'reason': f"Locked products alone (₹{locked_cost // 100:,}) exceed the maximum budget (₹{budget_paise // 100:,}).",
-            'products': locked_products,
-            'total_cost_paise': locked_cost,
-            'total_cost_inr': locked_cost // 100,
-            'budget_paise': budget_paise,
-            'budget_inr': budget_paise // 100,
-            'execution_time_ms': round((time.perf_counter() - start_time) * 1000, 2),
-            'nodes_explored': 0,
-            'is_truncated': False,
-            'strategy': strategy,
-            'algorithm': search_algorithm,
-        }
+        return _infeasible_response(
+            goal_name=goal_name,
+            reason=f"Locked products alone (₹{locked_cost // 100:,}) exceed the maximum budget (₹{budget_paise // 100:,}).",
+            budget_paise=budget_paise,
+            strategy=strategy,
+            search_algorithm=search_algorithm,
+            start_time=start_time,
+            products=[_serialize_product(p) for p in locked_products],
+            total_cost_paise=locked_cost,
+            search_status=STATUS_PROVEN_INFEASIBLE,
+        )
 
     # Group candidates by category slug (excluding already locked categories)
     locked_categories = {p.category.slug for p in locked_products}
+    locked_ids = {p.id for p in locked_products}
     pools_by_category: Dict[str, List[Product]] = {}
 
     for cat_slug in all_target_categories:
         if cat_slug in locked_categories:
             continue
-        items = [p for p in candidate_products if p.category.slug == cat_slug and p not in locked_products]
+        items = [p for p in candidate_products if p.category.slug == cat_slug and p.id not in locked_ids]
         if items:
             # Sort candidates by price ascending (cheaper first helps pruning)
             items.sort(key=lambda x: (x.price_paise, -float(x.rating), x.sku))
@@ -284,22 +409,15 @@ def optimize_goal_setup(
     # Verify essential categories have candidates
     missing_essential = [slug for slug in essential_slugs if slug not in locked_categories and slug not in pools_by_category]
     if missing_essential:
-        return {
-            'status': STATUS_PROVEN_INFEASIBLE,
-            'search_status': STATUS_PROVEN_INFEASIBLE,
-            'feasible': False,
-            'reason': f"No in-stock candidates available for essential categories: {', '.join(missing_essential)}.",
-            'products': [],
-            'total_cost_paise': 0,
-            'total_cost_inr': 0,
-            'budget_paise': budget_paise,
-            'budget_inr': budget_paise // 100,
-            'execution_time_ms': round((time.perf_counter() - start_time) * 1000, 2),
-            'nodes_explored': 0,
-            'is_truncated': False,
-            'strategy': strategy,
-            'algorithm': search_algorithm,
-        }
+        return _infeasible_response(
+            goal_name=goal_name,
+            reason=f"No in-stock candidates available for essential categories: {', '.join(missing_essential)}.",
+            budget_paise=budget_paise,
+            strategy=strategy,
+            search_algorithm=search_algorithm,
+            start_time=start_time,
+            search_status=STATUS_PROVEN_INFEASIBLE,
+        )
 
     # 2. Execute Chosen Search Algorithm
     if search_algorithm == SEARCH_ALGO_GREEDY:
@@ -500,20 +618,7 @@ def _solve_backtracking(
     search_status = STATUS_TRUNCATED_FEASIBLE if is_truncated else STATUS_EXACT_OPTIMAL
 
     # Format output items and trade-offs
-    formatted_items = [
-        {
-            'product_id': p.id,
-            'sku': p.sku,
-            'name': p.name,
-            'category': p.category.name,
-            'category_slug': p.category.slug,
-            'price_paise': p.price_paise,
-            'price_inr': p.price_paise // 100,
-            'rating': float(p.rating),
-            'role': p.role,
-        }
-        for p in best_combination
-    ]
+    formatted_items = [_serialize_product(p) for p in best_combination]
 
     covered = {p.category.slug for p in best_combination}
     uncovered_preferred = [s for s in preferred_slugs if s not in covered]
@@ -523,6 +628,7 @@ def _solve_backtracking(
         best_combination, best_cost, budget_paise, strategy, uncovered_preferred, uncovered_optional, is_truncated
     )
 
+    remaining_paise = budget_paise - best_cost
     return {
         'status': search_status,
         'search_status': search_status,
@@ -531,8 +637,10 @@ def _solve_backtracking(
         'item_count': len(formatted_items),
         'total_cost_paise': best_cost,
         'total_cost_inr': best_cost // 100,
-        'savings_paise': budget_paise - best_cost,
-        'savings_inr': (budget_paise - best_cost) // 100,
+        'remaining_budget_paise': remaining_paise,
+        'remaining_budget_inr': remaining_paise // 100,
+        'savings_paise': remaining_paise,
+        'savings_inr': remaining_paise // 100,
         'objective_score': round(best_score, 2),
         'total_utility': round(best_utility, 2),
         'nodes_explored': nodes_explored,
@@ -591,11 +699,21 @@ def _solve_greedy(
             if current_cost + cand.price_paise > budget_paise:
                 continue
 
-            # Compatibility check
+            # Compatibility check (symmetric: primary->acc AND cand primary vs existing locked accessories)
             primary = next((p for p in selected_items if p.role == Product.ROLE_PRIMARY), None)
-            if cand.role == Product.ROLE_PRIMARY and primary is not None:
-                continue
-            if primary and cand.role == Product.ROLE_ACCESSORY:
+            if cand.role == Product.ROLE_PRIMARY:
+                if primary is not None:
+                    continue
+                compat_ok = True
+                for item in selected_items:
+                    if item.role == Product.ROLE_ACCESSORY:
+                        is_compat, _, _ = check_compatibility(cand, item)
+                        if not is_compat:
+                            compat_ok = False
+                            break
+                if not compat_ok:
+                    continue
+            elif primary and cand.role == Product.ROLE_ACCESSORY:
                 is_compat, _, _ = check_compatibility(primary, cand)
                 if not is_compat:
                     continue
@@ -611,7 +729,14 @@ def _solve_greedy(
             else:  # balanced
                 local_score = u + (budget_paise - cand.price_paise) / 10000.0
 
-            if local_score > best_local_score or (local_score == best_local_score and cand.price_paise < (best_candidate.price_paise if best_candidate else 1e9)):
+            if (
+                local_score > best_local_score
+                or (
+                    local_score == best_local_score
+                    and best_candidate is not None
+                    and (cand.price_paise, cand.sku) < (best_candidate.price_paise, best_candidate.sku)
+                )
+            ):
                 best_local_score = local_score
                 best_candidate = cand
 
@@ -655,20 +780,7 @@ def _solve_greedy(
             'is_truncated': False,
         }
 
-    formatted_items = [
-        {
-            'product_id': p.id,
-            'sku': p.sku,
-            'name': p.name,
-            'category': p.category.name,
-            'category_slug': p.category.slug,
-            'price_paise': p.price_paise,
-            'price_inr': p.price_paise // 100,
-            'rating': float(p.rating),
-            'role': p.role,
-        }
-        for p in selected_items
-    ]
+    formatted_items = [_serialize_product(p) for p in selected_items]
 
     covered = {p.category.slug for p in selected_items}
     uncovered_preferred = [s for s in preferred_slugs if s not in covered]
@@ -678,6 +790,7 @@ def _solve_greedy(
         selected_items, cost, budget_paise, strategy, uncovered_preferred, uncovered_optional, False
     )
 
+    remaining_paise = budget_paise - cost
     return {
         'status': STATUS_GREEDY_FEASIBLE,
         'search_status': STATUS_GREEDY_FEASIBLE,
@@ -686,8 +799,10 @@ def _solve_greedy(
         'item_count': len(formatted_items),
         'total_cost_paise': cost,
         'total_cost_inr': cost // 100,
-        'savings_paise': budget_paise - cost,
-        'savings_inr': (budget_paise - cost) // 100,
+        'remaining_budget_paise': remaining_paise,
+        'remaining_budget_inr': remaining_paise // 100,
+        'savings_paise': remaining_paise,
+        'savings_inr': remaining_paise // 100,
         'objective_score': round(score, 2),
         'total_utility': round(utility, 2),
         'nodes_explored': nodes_explored,
@@ -709,7 +824,7 @@ def _generate_setup_explanation(
     is_truncated: bool,
 ) -> Dict[str, Any]:
     """Generate explainable trade-off information for the user."""
-    savings_inr = (budget_paise - total_cost_paise) // 100
+    remaining_inr = (budget_paise - total_cost_paise) // 100
     strat_text = {
         STRATEGY_MAX_SAVINGS: "minimized total monetary expenditure while satisfying all essential requirements",
         STRATEGY_MAX_SUITABILITY: "maximized cumulative product performance and customer ratings within budget",
@@ -717,20 +832,21 @@ def _generate_setup_explanation(
     }.get(strategy, "balanced trade-offs")
 
     notes = [
-        f"This combination {strat_text}, preserving a budget cushion of ₹{savings_inr:,}.",
-        f"Selected {len(items)} items across distinct categories with full hardware compatibility verified.",
+        f"This combination {strat_text}, keeping ₹{remaining_inr:,} of your budget unspent.",
+        f"Selected {len(items)} items across distinct categories with verified hardware compatibility.",
     ]
 
     if uncovered_preferred:
-        notes.append(f"Preferred categories omitted to prevent budget overflow: {', '.join(uncovered_preferred)}.")
+        notes.append(f"Preferred categories omitted to stay within budget: {', '.join(uncovered_preferred)}.")
 
     if is_truncated:
-        notes.append("Search exploration reached the bounded threshold (10,000 nodes). Solution is feasible and high-quality, but global optimality is not mathematically guaranteed.")
+        notes.append("Search exploration reached the bounded threshold (10,000 nodes). Solution is feasible, but global optimality is not mathematically guaranteed.")
 
     return {
         'summary': " ".join(notes),
         'strategy_applied': strategy,
-        'savings_inr': savings_inr,
+        'remaining_budget_inr': remaining_inr,
+        'savings_inr': remaining_inr,
         'omitted_preferred': uncovered_preferred,
         'omitted_optional': uncovered_optional,
     }

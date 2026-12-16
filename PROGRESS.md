@@ -20,6 +20,29 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Development Resumption, Defect Remediation & Innovation Village Prep (`2026-12-16`)
+
+Date: `2026-12-16` / Branch: `frontend-redesign` / Status: **Verified Clean Baseline Ahead of Pass 03**
+
+1. **Environment & Baseline Verification**:
+   - Verified `.venv\Scripts\python.exe` (Python `3.11.9`, `Django 5.2.19`, `Pandas 3.1.1`, `NumPy 2.4.6`) imports cleanly without OS Application Control errors (`manage.py check` -> 0 issues, `makemigrations --check --dry-run` -> clean).
+2. **Confirmed Critical & High Defects Fixed**:
+   - Setup Builder `/setup/builder/optimize/` route & `budget_paise` contract, `?goal=` pre-selection, locked SKU JSON serialization/compatibility/OOS validation, `_solve_greedy` locked accessory symmetry + SKU tie-breaking, `"Remaining Budget"` label cleanup.
+   - `cart_add_bundle` pre-deletion `replace_cart=True` rollback safety, positive non-bool quantity validation, and duplicate product ID stock aggregation.
+   - `Order` per-user `UniqueConstraint(fields=['user', 'idempotency_key'])` (`shop/migrations/0003_*`), post-atomic session realized-savings preservation on stock rollback.
+   - Multi-primary explicit detection in `recommendation.py` & `optimization.py`, live compatibility revalidation on `accept_optimization_proposal`, safe numeric parsing in `compatibility.py`.
+   - `shop/formatting.py` Indian grouping with `.XX` paise preservation; `cart.js` comma stripping, null budget safety, `.progress-*` class syncing, `NaN` guards, and anonymous `/login/` redirect handling; `base.html` POST logout form; `product_list.html` slug/query/attribute fixes; `home.html` / `product_detail.html` / `analytics.html` copy & asset fixes.
+3. **Faculty Audit & Innovation Village Planning**:
+   - Produced [`FACULTY_REQUIREMENTS_MATRIX.md`](FACULTY_REQUIREMENTS_MATRIX.md) (auditing every page/section of the 15-page guidance PDF honestly).
+   - Produced [`INNOVATION_VILLAGE_ROADMAP.md`](INNOVATION_VILLAGE_ROADMAP.md).
+4. **Full Verification Evidence**:
+   - `manage.py test shop.tests -v 2`: **98 / 98 OK** (`66.015s`).
+   - `unittest exercises/phase00_filter.py -v`: **22 / 22 OK** (`0.002s`) — **120 / 120 automated tests passing**.
+   - `manage.py run_benchmark`: **5 / 5 scenarios** (`BT 4/5`, `GR 3/5`); `run_benchmark --expanded --scenarios 100`: **100 / 100 seeded scenarios (`0` BT vs Brute-Force mismatches)**.
+   - Headless Chrome CDP E2E check: **8 / 8 workflows PASSED**, `0` console errors, `0` app network errors, `0px` horizontal overflow at `390x844`.
+
+---
+
 ## Session handoff — Phase 07: Premium Product Experience & Frontend Engineering
 
 Date: 2026-11-30 / Branch: master / Status: Phase 07 Complete & All Tests Passing

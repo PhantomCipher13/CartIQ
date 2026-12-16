@@ -53,7 +53,7 @@
       <div class="cartiq-card bg-white p-3 h-100">
         <span class="text-secondary small fw-bold text-uppercase tracking-wider">Potential Savings</span>
         <div class="h3 fw-bold text-primary my-1 text-tabular">
-          {% if potential_savings_inr > 0 %}₹{{ potential_savings_inr|floatformat:0 }}{% else %}₹0{% endif %}
+          {% if potential_savings_paise > 0 %}₹{{ potential_savings_inr_formatted }}{% else %}₹0{% endif %}
         </div>
         <span class="small text-secondary">Available via Cart Optimizer substitutions</span>
       </div>
@@ -63,7 +63,7 @@
     <div class="col-sm-6 col-lg-3">
       <div class="cartiq-card bg-white p-3 h-100">
         <span class="text-secondary small fw-bold text-uppercase tracking-wider">Actual Realized Savings</span>
-        <div class="h3 fw-bold text-success my-1 text-tabular">₹{{ order_analytics.lifetime_savings_inr }}</div>
+        <div class="h3 fw-bold text-success my-1 text-tabular">₹{{ order_analytics.lifetime_savings_inr_formatted }}</div>
         <span class="small text-secondary">Attributable from accepted past orders</span>
       </div>
     </div>
@@ -117,7 +117,7 @@
               <div class="mb-3">
                 <div class="d-flex justify-content-between small mb-1">
                   <span class="fw-semibold text-dark">{{ cat.category_name }} ({{ cat.item_count }} unit{{ cat.item_count|pluralize }})</span>
-                  <span class="text-tabular"><strong>₹{{ cat.total_inr }}</strong> ({{ cat.pct_of_total }}%)</span>
+                  <span class="text-tabular"><strong>₹{{ cat.total_inr_formatted }}</strong> ({{ cat.pct_of_total }}%)</span>
                 </div>
                 <div class="progress" style="height: 8px;">
                   <div class="progress-bar bg-primary" role="progressbar" style="width: {{ cat.pct_of_total }}%;" aria-valuenow="{{ cat.pct_of_total }}" aria-valuemin="0" aria-valuemax="100"></div>
@@ -151,11 +151,11 @@
             </div>
             <div class="col-4">
               <span class="text-secondary small">Lifetime Spend</span>
-              <div class="fw-bold fs-5 text-dark text-tabular">₹{{ order_analytics.lifetime_total_inr }}</div>
+              <div class="fw-bold fs-5 text-dark text-tabular">₹{{ order_analytics.lifetime_total_inr_formatted }}</div>
             </div>
             <div class="col-4">
               <span class="text-secondary small">Avg Order Value</span>
-              <div class="fw-bold fs-5 text-secondary text-tabular">₹{{ order_analytics.avg_order_inr }}</div>
+              <div class="fw-bold fs-5 text-secondary text-tabular">₹{{ order_analytics.avg_order_inr_formatted }}</div>
             </div>
           </div>
 
@@ -166,7 +166,7 @@
               <div class="mb-3">
                 <div class="d-flex justify-content-between small mb-1">
                   <span class="fw-semibold text-dark">{{ ch.category_name }}</span>
-                  <span class="text-tabular"><strong>₹{{ ch.total_inr }}</strong> ({{ ch.pct }}%)</span>
+                  <span class="text-tabular"><strong>₹{{ ch.total_inr_formatted }}</strong> ({{ ch.pct }}%)</span>
                 </div>
                 <div class="progress" style="height: 8px;">
                   <div class="progress-bar bg-success" role="progressbar" style="width: {{ ch.pct }}%;" aria-valuenow="{{ ch.pct }}" aria-valuemin="0" aria-valuemax="100"></div>
@@ -190,7 +190,7 @@
       <h2 class="h6 fw-bold text-dark mb-0">Recommendation Ranking Formula Mechanics</h2>
     </div>
     <p class="small text-secondary mb-3">
-      CartIQ scores already-eligible candidate accessories using a deterministic, transparent formula $S \in [0, 100]$:
+      CartIQ scores already-eligible candidate accessories using a deterministic, transparent formula <code>S &isin; [0, 100]</code>:
     </p>
     <div class="p-3 bg-light rounded-3 border text-center font-monospace fw-bold text-dark small mb-3">
       Score S = 0.40 × C + 0.25 × P + 0.20 × B + 0.15 × R

@@ -22,6 +22,8 @@ from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 
+from .formatting import format_inr_decimal
+
 
 class Category(models.Model):
     """
@@ -131,8 +133,8 @@ class Product(models.Model):
 
     @property
     def formatted_price(self) -> str:
-        """Formatted rupee string with thousands commas, e.g. '50,000'."""
-        return f"{int(self.price):,}"
+        """Formatted INR string with Indian grouping, preserving non-zero paise."""
+        return format_inr_decimal(self.price)
 
 
 class Cart(models.Model):
@@ -388,14 +390,20 @@ class Order(models.Model):
         max_length=64,
         blank=True,
         null=True,
-        unique=True,
-        help_text='Unique submission token to prevent duplicate order placement',
+        help_text='Per-user unique submission token to prevent duplicate order placement',
     )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'idempotency_key'],
+                condition=models.Q(idempotency_key__isnull=False),
+                name='unique_order_idempotency_per_user',
+            ),
+        ]
 
     def __str__(self):
         return f'Order #{self.pk} by {self.user.username} — ₹{self.total:,.2f}'

@@ -81,9 +81,9 @@ def get_recommendations(
             'message': 'Your cart is empty. Add a laptop or primary product to see recommendations.',
         }
 
-    # Find the primary product in the cart (e.g. laptop)
-    primary_item = next((item for item in cart_items if item.product.role == Product.ROLE_PRIMARY), None)
-    if not primary_item:
+    # Find primary products in the cart (initial scope supports one primary laptop at a time)
+    primary_items = [item for item in cart_items if item.product.role == Product.ROLE_PRIMARY]
+    if not primary_items:
         return {
             'status': 'no_primary',
             'cart_total_paise': cart.total_paise,
@@ -96,7 +96,20 @@ def get_recommendations(
             'message': 'Add a primary device (such as a laptop) to receive tailored accessory recommendations.',
         }
 
-    primary_product = primary_item.product
+    if len(primary_items) > 1:
+        return {
+            'status': 'multiple_primaries',
+            'cart_total_paise': cart.total_paise,
+            'budget_paise': int(cart.budget * 100) if cart.budget else None,
+            'remaining_paise': cart.remaining_paise,
+            'recommendations': [],
+            'rejected_counts': {},
+            'rejected_details': [],
+            'bundles': {},
+            'message': 'Multiple primary devices in cart are not supported for single-primary recommendations. Keep one primary device.',
+        }
+
+    primary_product = primary_items[0].product
 
     if cart.budget is None:
         return {

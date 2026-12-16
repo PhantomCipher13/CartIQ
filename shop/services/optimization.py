@@ -102,16 +102,23 @@ def preview_optimization(
             'message': 'Your cart is already within budget! No substitution required.',
         }
 
-    # Locate primary product
-    primary_item = next((item for item in cart_items if item.product.role == Product.ROLE_PRIMARY), None)
-    if not primary_item:
+    # Locate primary products (initial scope restricts optimization to single primary device)
+    primary_items = [item for item in cart_items if item.product.role == Product.ROLE_PRIMARY]
+    if not primary_items:
         return {
             'status': 'no_primary',
             'feasible': False,
             'message': 'No primary device found in cart to evaluate compatibility for alternatives.',
             'changes': [],
         }
-    primary_product = primary_item.product
+    if len(primary_items) > 1:
+        return {
+            'status': 'multiple_primaries',
+            'feasible': False,
+            'message': 'Multiple primary devices in cart are not supported for optimization. Keep one primary device in cart.',
+            'changes': [],
+        }
+    primary_product = primary_items[0].product
 
     # Collect set of all current product IDs in cart
     existing_product_ids = {item.product_id for item in cart_items}
@@ -343,35 +350,62 @@ def accept_optimization_proposal(
         # Lock cart rows for update
         locked_cart_items = {
             item.id: item
-            for item in CartItem.objects.select_for_update().filter(cart=cart)
+            for item in CartItem.objects.select_for_update().select_related('product').filter(cart=cart)
         }
 
-        # Validate every change against fresh database state
+        primary_lines = [it for it in locked_cart_items.values() if it.product.role == Product.ROLE_PRIMARY]
+        if len(primary_lines) != 1:
+            return False, "Cart must contain exactly one primary device to apply compatibility-verified substitutions.", {}
+        primary_product = primary_lines[0].product
+        projected_product_ids = {it.product_id for it in locked_cart_items.values()}
+
+        # Validate every change against fresh database state before mutating
+        validated_updates = []
         for ch in changes:
-            item_id = ch['item_id']
-            prop_prod_id = ch['proposed_product_id']
-            qty = ch['quantity']
+            item_id = ch.get('item_id')
+            prop_prod_id = ch.get('proposed_product_id')
+            qty = ch.get('quantity')
 
             cart_item = locked_cart_items.get(item_id)
             if not cart_item:
-                return False, f"Item {ch['original_sku']} no longer in cart.", {}
+                return False, f"Item {ch.get('original_sku', '')} no longer in cart.", {}
+
+            if cart_item.product.role == Product.ROLE_PRIMARY:
+                return False, "Primary devices are protected and cannot be substituted.", {}
 
             if cart_item.locked:
                 return False, f"Item {cart_item.product.name} was locked after proposal generation.", {}
+
+            if cart_item.quantity != qty:
+                return False, f"Quantity for {cart_item.product.name} changed since preview.", {}
 
             # Verify proposed product in fresh DB
             try:
                 fresh_proposed_prod = Product.objects.select_for_update().get(pk=prop_prod_id, active=True)
             except Product.DoesNotExist:
-                return False, f"Proposed product {ch['proposed_sku']} is no longer active.", {}
+                return False, f"Proposed product {ch.get('proposed_sku', '')} is no longer active.", {}
+
+            if fresh_proposed_prod.category_id != cart_item.product.category_id:
+                return False, f"Category mismatch for substitute {fresh_proposed_prod.name}. Please preview again.", {}
+
+            projected_product_ids.discard(cart_item.product_id)
+            if fresh_proposed_prod.id in projected_product_ids:
+                return False, f"{fresh_proposed_prod.name} is already present in your cart. Please preview again.", {}
+            projected_product_ids.add(fresh_proposed_prod.id)
 
             if fresh_proposed_prod.stock < qty:
                 return False, f"Insufficient stock for {fresh_proposed_prod.name} (need {qty}, available {fresh_proposed_prod.stock}).", {}
 
-            if fresh_proposed_prod.price_paise != ch['proposed_unit_price_paise']:
+            if fresh_proposed_prod.price_paise != ch.get('proposed_unit_price_paise'):
                 return False, f"Price for {fresh_proposed_prod.name} has changed. Please preview again.", {}
 
-            # Apply substitution
+            is_compat, _, compat_reason = check_compatibility(primary_product, fresh_proposed_prod)
+            if not is_compat:
+                return False, f"{fresh_proposed_prod.name} is no longer compatible ({compat_reason}). Please preview again.", {}
+
+            validated_updates.append((cart_item, fresh_proposed_prod))
+
+        for cart_item, fresh_proposed_prod in validated_updates:
             cart_item.product = fresh_proposed_prod
             cart_item.save()
 

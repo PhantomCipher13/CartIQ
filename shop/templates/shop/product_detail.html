@@ -1,7 +1,7 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}{{ product.name }} — CartIQ Certified Hardware{% endblock %}
+{% block title %}{{ product.name }} — CartIQ Hardware{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -70,7 +70,7 @@
           <div class="d-flex align-items-center gap-1 text-warning">
             <span>★</span>
             <span class="text-dark fw-bold">{{ product.rating }}</span>
-            <span class="text-secondary small">/ 5.0 (Certified)</span>
+            <span class="text-secondary small">/ 5.0 (Demo Rating)</span>
           </div>
           <span class="text-secondary">&bull;</span>
           <div>
@@ -88,8 +88,8 @@
 
         <!-- Price Callout -->
         <div class="p-3 bg-light rounded-3 mb-4 d-flex align-items-baseline gap-2">
-          <span class="display-6 fw-bold text-dark text-tabular">₹{{ product.price|floatformat:0 }}</span>
-          <span class="text-secondary small">INR (Inclusive of all simulated taxes)</span>
+          <span class="display-6 fw-bold text-dark text-tabular">₹{{ product.formatted_price }}</span>
+          <span class="text-secondary small">INR (Synthetic demo price)</span>
         </div>
 
         <!-- Description -->

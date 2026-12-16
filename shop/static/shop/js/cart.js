@@ -21,15 +21,25 @@ function getCsrfToken() {
 /* ===================================================================
    postJSON & getJSON helpers
    =================================================================== */
-async function postJSON(url, data) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCsrfToken(),
-    },
-    body: JSON.stringify(data),
-  });
+async function _parseApiResponse(response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (response.redirected && response.url && response.url.includes('/login/')) {
+    const authErr = new Error('Please sign in to continue.');
+    authErr.status = 401;
+    authErr.requiresLogin = true;
+    authErr.redirectUrl = response.url;
+    throw authErr;
+  }
+  if (!contentType.includes('application/json')) {
+    const nonJsonErr = new Error(
+      response.status >= 400
+        ? `Request failed (${response.status}). Please try again.`
+        : 'Session expired. Please sign in to continue.'
+    );
+    nonJsonErr.status = response.status || 401;
+    nonJsonErr.requiresLogin = response.status === 200 || response.status === 401 || response.status === 403;
+    throw nonJsonErr;
+  }
 
   let json;
   try {
@@ -48,6 +58,18 @@ async function postJSON(url, data) {
   return json;
 }
 
+async function postJSON(url, data) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCsrfToken(),
+    },
+    body: JSON.stringify(data),
+  });
+  return _parseApiResponse(response);
+}
+
 async function getJSON(url) {
   const response = await fetch(url, {
     method: 'GET',
@@ -55,27 +77,17 @@ async function getJSON(url) {
       'Accept': 'application/json',
     },
   });
-
-  let json;
-  try {
-    json = await response.json();
-  } catch {
-    json = {};
-  }
-
-  if (!response.ok) {
-    const errorObj = new Error(json.message || `Server error (${response.status})`);
-    errorObj.status = response.status;
-    throw errorObj;
-  }
-
-  return json;
+  return _parseApiResponse(response);
 }
 
 /* ===================================================================
    Cart Actions: Add, Update, Remove, Budget, Lock
    =================================================================== */
 async function addToCart(productId, quantity = 1) {
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    showToast('Quantity must be a positive integer.', true);
+    return;
+  }
   try {
     const data = await postJSON('/cart/add/', { product_id: productId, quantity: quantity });
     updateCartUI(data);
@@ -83,10 +95,20 @@ async function addToCart(productId, quantity = 1) {
     loadRecommendations();
   } catch (err) {
     showToast(err.message, true);
+    if (err.requiresLogin) {
+      const nextUrl = encodeURIComponent(window.location.pathname + window.location.search);
+      window.setTimeout(() => {
+        window.location.href = `/login/?next=${nextUrl}`;
+      }, 900);
+    }
   }
 }
 
 async function updateCartItem(itemId, quantity) {
+  if (!Number.isInteger(quantity)) {
+    showToast('Please enter a valid whole-number quantity.', true);
+    return;
+  }
   if (quantity <= 0) {
     await removeCartItem(itemId);
     return;
@@ -321,6 +343,7 @@ async function triggerOptimizationPreview() {
   const summaryAlert = document.getElementById('proposal-summary-alert');
   const tbody = document.getElementById('proposal-lines-tbody');
   const stratBadge = document.getElementById('proposal-strategy-badge');
+  const acceptBtn = document.getElementById('btn-accept-proposal');
 
   try {
     showToast('Running greedy optimization engine...');
@@ -330,50 +353,76 @@ async function triggerOptimizationPreview() {
     if (previewCard) previewCard.classList.remove('d-none');
     if (stratBadge) stratBadge.textContent = strategy.replace('_', ' ');
 
+    const changes = Array.isArray(data.changes) ? data.changes : [];
+    const hasChanges = changes.length > 0;
+    if (acceptBtn) {
+      acceptBtn.disabled = !hasChanges;
+      acceptBtn.classList.toggle('d-none', !hasChanges);
+    }
+
     // Alert status
     if (summaryAlert) {
-      if (data.feasible) {
+      if (!hasChanges && !data.feasible) {
+        summaryAlert.className = 'alert alert-warning py-2 small mb-3';
+        summaryAlert.textContent = data.message || 'Optimization could not produce a valid proposal for the current cart.';
+        if (previewCard) previewCard.classList.remove('feasible');
+      } else if (!hasChanges && data.feasible) {
+        summaryAlert.className = 'alert alert-info py-2 small mb-3';
+        summaryAlert.textContent = data.message || 'Your cart is already within budget. No substitutions needed.';
+        if (previewCard) previewCard.classList.add('feasible');
+      } else if (data.feasible) {
         summaryAlert.className = 'alert alert-success py-2 small mb-3';
-        summaryAlert.innerHTML = `<strong>Feasible within budget!</strong> Total savings of <strong>₹${formatInr(data.total_savings_inr)}</strong> found.`;
+        summaryAlert.innerHTML = `<strong>Feasible within budget!</strong> Estimated savings of <strong>₹${formatInr(data.total_savings_paise !== undefined ? data.total_savings_paise / 100 : data.total_savings_inr)}</strong> found.`;
         if (previewCard) previewCard.classList.add('feasible');
       } else {
+        const shortfallVal = data.residual_shortfall_paise !== undefined
+          ? data.residual_shortfall_paise / 100
+          : (data.residual_shortfall_inr || 0);
         summaryAlert.className = 'alert alert-warning py-2 small mb-3';
-        summaryAlert.innerHTML = `<strong>Partial optimization:</strong> Shortfall of <strong>₹${formatInr(data.residual_shortfall_inr)}</strong> remains under budget.`;
+        summaryAlert.innerHTML = `<strong>Partial optimization:</strong> Shortfall of <strong>₹${formatInr(shortfallVal)}</strong> remains under budget.`;
         if (previewCard) previewCard.classList.remove('feasible');
       }
     }
 
     // Populate lines
-    if (tbody && data.before_after_lines) {
+    if (tbody) {
       tbody.innerHTML = '';
-      data.before_after_lines.forEach(line => {
-        const isSub = line.status === 'substituted';
-        const rowHtml = `
-          <tr class="${isSub ? 'table-warning' : ''}">
-            <td>
-              <span class="fw-semibold">${escapeHtml(line.name_before)}</span>
-              <div class="small text-muted">${line.sku_before} (qty: ${line.quantity})</div>
-            </td>
-            <td>₹${formatInr(line.price_before_inr)}</td>
-            <td>
-              ${isSub ? `<span class="fw-bold text-success">${escapeHtml(line.name_after)}</span> <span class="badge bg-secondary small">${line.sku_after}</span>` : `<span class="text-muted">${escapeHtml(line.note || 'Retained')}</span>`}
-            </td>
-            <td>
-              ${isSub ? `<span class="badge bg-warning text-dark">Substitute</span>` : `<span class="badge bg-light text-dark border">Keep</span>`}
-            </td>
-            <td class="text-end fw-bold ${line.savings_inr > 0 ? 'text-success' : 'text-muted'}">
-              ${line.savings_inr > 0 ? `+₹${formatInr(line.savings_inr)}` : '—'}
-            </td>
-          </tr>
-        `;
-        tbody.insertAdjacentHTML('beforeend', rowHtml);
-      });
+      if (data.before_after_lines && data.before_after_lines.length > 0) {
+        data.before_after_lines.forEach(line => {
+          const isSub = line.status === 'substituted';
+          const rowHtml = `
+            <tr class="${isSub ? 'table-warning' : ''}">
+              <td>
+                <span class="fw-semibold">${escapeHtml(line.name_before)}</span>
+                <div class="small text-muted">${escapeHtml(line.sku_before)} (qty: ${line.quantity})</div>
+              </td>
+              <td>₹${formatInr(line.price_before_inr)}</td>
+              <td>
+                ${isSub ? `<span class="fw-bold text-success">${escapeHtml(line.name_after)}</span> <span class="badge bg-secondary small">${escapeHtml(line.sku_after)}</span>` : `<span class="text-muted">${escapeHtml(line.note || 'Retained')}</span>`}
+              </td>
+              <td>
+                ${isSub ? `<span class="badge bg-warning text-dark">Substitute</span>` : `<span class="badge bg-light text-dark border">Keep</span>`}
+              </td>
+              <td class="text-end fw-bold ${line.savings_inr > 0 ? 'text-success' : 'text-muted'}">
+                ${line.savings_inr > 0 ? `+₹${formatInr(line.savings_inr)}` : '—'}
+              </td>
+            </tr>
+          `;
+          tbody.insertAdjacentHTML('beforeend', rowHtml);
+        });
+      } else {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-secondary small py-3">${escapeHtml(data.message || 'No substitutions applicable.')}</td></tr>`;
+      }
     }
 
-    // Financial totals
-    _setText('prop-orig-total', formatInr(data.original_total_inr));
-    _setText('prop-total-savings', formatInr(data.total_savings_inr));
-    _setText('prop-new-total', formatInr(data.proposed_total_inr));
+    // Financial totals (guard missing fields when no_budget / no_primary / multiple_primaries)
+    const origTotal = data.original_total_paise !== undefined ? data.original_total_paise / 100 : (data.original_total_inr ?? 0);
+    const totalSav = data.total_savings_paise !== undefined ? data.total_savings_paise / 100 : (data.total_savings_inr ?? 0);
+    const newTotal = data.proposed_total_paise !== undefined ? data.proposed_total_paise / 100 : (data.proposed_total_inr ?? origTotal);
+
+    _setText('prop-orig-total', formatInr(origTotal));
+    _setText('prop-total-savings', formatInr(totalSav));
+    _setText('prop-new-total', formatInr(newTotal));
 
     // Scroll to preview card
     if (previewCard) {
@@ -449,33 +498,48 @@ function updateCartUI(data) {
     }
   }
 
-  _setText('display-total', data.cart_total_inr !== undefined ? formatInr(data.cart_total_inr) : null);
-  _setText('display-budget', data.budget_inr !== undefined ? formatInr(data.budget_inr) : 'Not set');
+  _setText('display-total', data.cart_total_paise !== undefined ? formatInr(data.cart_total_paise / 100) : (data.cart_total_inr !== undefined ? formatInr(data.cart_total_inr) : null));
+  _setText(
+    'display-budget',
+    (data.budget_paise !== undefined && data.budget_paise !== null)
+      ? '₹' + formatInr(data.budget_paise / 100)
+      : ((data.budget_inr !== undefined && data.budget_inr !== null) ? '₹' + formatInr(data.budget_inr) : 'Not set')
+  );
 
   const remainEl = document.getElementById('display-remaining');
-  if (remainEl && data.remaining_inr !== undefined) {
-    if (data.is_over_budget) {
-      remainEl.textContent = `−₹${formatInr(data.remaining_inr)} (Over Budget)`;
-      remainEl.className = 'fw-bold text-danger';
+  if (remainEl && (data.remaining_paise !== undefined || data.remaining_inr !== undefined)) {
+    const hasPaise = data.remaining_paise !== undefined;
+    const isNull = hasPaise ? data.remaining_paise === null : data.remaining_inr === null;
+    if (isNull) {
+      remainEl.textContent = 'No budget limit set';
+      remainEl.className = 'fw-bold text-secondary';
     } else {
-      remainEl.textContent = `₹${formatInr(data.remaining_inr)}`;
-      remainEl.className = 'fw-bold text-success';
+      const formattedRemain = hasPaise
+        ? formatInr(Math.abs(data.remaining_paise) / 100)
+        : formatInr(data.remaining_inr);
+      if (data.is_over_budget) {
+        remainEl.textContent = `−₹${formattedRemain} (Over Budget)`;
+        remainEl.className = 'fw-bold text-danger';
+      } else {
+        remainEl.textContent = `₹${formattedRemain} Available`;
+        remainEl.className = 'fw-bold text-success';
+      }
     }
   }
 
   const meter = document.getElementById('budget-meter');
   if (meter && data.utilization_pct !== undefined) {
-    const pct = Math.min(data.utilization_pct, 100);
+    const pct = data.utilization_pct === null ? 0 : Math.min(data.utilization_pct, 100);
     meter.style.width = `${pct}%`;
-    meter.setAttribute('aria-valuenow', data.utilization_pct);
+    meter.setAttribute('aria-valuenow', data.utilization_pct ?? 0);
 
-    meter.classList.remove('bg-success', 'bg-warning', 'bg-danger');
-    if (data.is_over_budget || data.utilization_pct > 100) {
-      meter.classList.add('bg-danger');
-    } else if (data.utilization_pct >= 80) {
-      meter.classList.add('bg-warning');
+    meter.classList.remove('bg-success', 'bg-warning', 'bg-danger', 'progress-safe', 'progress-caution', 'progress-danger');
+    if (data.is_over_budget || (data.utilization_pct !== null && data.utilization_pct > 100)) {
+      meter.classList.add('progress-danger');
+    } else if (data.utilization_pct !== null && data.utilization_pct >= 80) {
+      meter.classList.add('progress-caution');
     } else {
-      meter.classList.add('bg-success');
+      meter.classList.add('progress-safe');
     }
   }
 }
@@ -503,9 +567,15 @@ function _setText(id, value) {
 }
 
 function formatInr(value) {
-  const num = parseFloat(value);
-  if (isNaN(num)) return value;
-  return num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  if (value === null || value === undefined || value === '') return '';
+  const cleaned = typeof value === 'string' ? value.replace(/,/g, '').trim() : value;
+  const num = Number(cleaned);
+  if (!Number.isFinite(num)) return String(value);
+  const hasFraction = Math.round(Math.abs(num) * 100) % 100 !== 0;
+  return num.toLocaleString('en-IN', {
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0,
+  });
 }
 
 function escapeHtml(str) {

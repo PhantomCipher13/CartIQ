@@ -1,190 +1,113 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-11-30  
-**Environment**: Windows 11, Python 3.11.9, Django 5.2.19 LTS, Pandas 3.1.1  
-**Total Automated Tests Passed**: **82 / 82 tests (100% Pass Rate)**
+**Execution Date**: 2026-12-16  
+**Branch**: `frontend-redesign`  
+**Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`)  
+**Total Automated Tests Passed**: **120 / 120 tests (100% Pass Rate)**  
+**Browser End-to-End Verification**: **8 / 8 Headless Chrome CDP Workflows Passed (`0` Console Errors)**
 
 ---
 
-## 1. Test Suite Summary Table
+## 1. Test & Verification Summary
 
-| Test Suite | File / Scope | Total Tests | Passed | Failed | Errors | Duration |
-|---|---|---|---|---|---|---|
-| **Django Integration & Unit Tests** | `shop/tests/` (all modules) | 60 | 60 | 0 | 0 | 41.43s |
-| **Phase 00 Algorithmic Unit Tests** | `exercises/phase00_filter.py` | 22 | 22 | 0 | 0 | 0.001s |
-| **Advanced Optimization Benchmarks** | `manage.py run_benchmark` | 5 scenarios | 5 | 0 | 0 | 0.35s |
-| **Django System Checks** | `manage.py check` | Full project | 0 issues | 0 | 0 | 0.85s |
-| **Database Migrations** | `manage.py showmigrations` | All apps | All applied | 0 | 0 | 0.32s |
+| Suite / Check | Scope / Target | Total / Volume | Passed / Status | Duration | Notes |
+|---|---|---|---|---|---|
+| **Django Unit, Security, Adversarial & Integration Tests** | `.venv\Scripts\python.exe manage.py test shop.tests -v 2` | **98** tests (8 modules) | **98 / 98 OK** | `66.015s` | Exact counts: `test_advanced_optimization` (12), `test_adversarial_verification` (23), `test_checkout_and_analytics` (12), `test_compatibility` (7), `test_optimization` (7), `test_recommendation` (10), `test_recovery_regressions` (15), `test_views` (12) |
+| **Phase 00 Pure-Python Suite** | `.venv\Scripts\python.exe -m unittest exercises/phase00_filter.py -v` | **22** tests | **22 / 22 OK** | `0.002s` | Zero Django/Pandas dependencies |
+| **Core Benchmark Suite** | `.venv\Scripts\python.exe manage.py run_benchmark` | 5 scenarios | **BT 4/5 (80%)**, **GR 3/5 (60%)** | `347.91 ms` (BT) | Scenario 2 greedy failure counterexample reproduced |
+| **Expanded Seeded Benchmark Suite** | `.venv\Scripts\python.exe manage.py run_benchmark --expanded --scenarios 100` | 100 seeded (`1000..1099`) | **64/100 exact matches, 36/100 infeas., 0 mismatches** | `288.48 ms` (BT) vs `1914.36 ms` (BF) | `0` truncated searches; Greedy failed `5`, suboptimal `17` |
+| **Django System Checks** | `.venv\Scripts\python.exe manage.py check` | Entire project | **0 issues** | — | Clean boot |
+| **Django Deploy Security Checks** | `.venv\Scripts\python.exe manage.py check --deploy` | Security baseline | **5 dev warnings** (`DEBUG=True`) | — | Expected in dev (`W004, W008, W012, W016, W018`); HTTPS headers left for production WSGI env |
+| **Migrations Check** | `makemigrations --check --dry-run` & `migrate --check` | `shop.0001..0003` + core | **No changes / 0 pending** | — | `shop.0003_alter_order_idempotency_key_and_more` applied |
+| **Headless Chrome CDP E2E Verification** | Disposable SQLite copy + Chrome `--headless=new` (`1440x900` + `390x844`) | 8 E2E user workflows + 3 mobile widths | **8 / 8 PASS (`0px` overflow)** | `34s` | `console_errors: []`, `network_errors: []` (`/favicon.ico` 404 ignored & tracked in `KNOWN_ISSUES.md`) |
 
 ---
 
-## 2. Django Test Suite Breakdown (`shop.tests`)
-
-Command: `.venv\Scripts\python.exe manage.py test shop.tests -v 2`
+## 2. Django Module Summary (`manage.py test shop.tests -v 2`)
 
 ```text
-Found 60 test(s).
-Creating test database for alias 'default'...
-System check identified no issues (0 silenced).
-
-test_incompatible_exclusion (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_optimization_goal_profiles (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_optimization_max_savings_strategy (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_optimization_max_suitability_strategy (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_optimization_search_truncation_limits (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_solve_backtracking_feasible (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_solve_greedy_failure_case (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_interleaved_essential_optional_categories_pruning (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_brute_force_reference_match_backtracking (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_deterministic_tie_breaking_equal_score_and_cost (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_search_status_differentiation (shop.tests.test_advanced_optimization.AdvancedOptimizationTests) ... ok
-test_benchmark_suite_runs_cleanly (shop.tests.test_advanced_optimization.BenchmarkSuiteTests) ... ok
-test_checkout_view_renders_cart_and_idempotency_key (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_checkout_confirm_atomic_success_and_stock_decrement (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_checkout_idempotency_key_deduplication (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_checkout_over_budget_rejected (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_checkout_atomic_rollback_on_insufficient_stock (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_order_views_unauthorized_access_prevented (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_order_snapshot_immutability_on_catalogue_change (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_analytics_dashboard_metrics_and_savings (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_analytics_empty_cart_and_no_orders (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_malformed_or_missing_idempotency_token_rejected (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_inactive_product_in_cart_rolls_back_checkout (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_concurrent_collision_integrity_error_handled_gracefully (shop.tests.test_checkout_and_analytics.CheckoutAndAnalyticsTests) ... ok
-test_accessory_to_accessory_rejected (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_default_deny_when_no_record_or_spec (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_explicit_incompatible_record (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_explicit_permitted_compatibility (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_port_usb_a_incompatible_with_usb_c_only (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_printer_cartridge_spec_compatibility (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_self_compatibility_rejected (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_spec_bag_dimension_compatibility (shop.tests.test_compatibility.CompatibilityEngineTests) ... ok
-test_accept_proposal_atomic_updates_cart (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_accept_proposal_detects_cart_fingerprint_change (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_accept_proposal_detects_out_of_stock_substitute (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_accept_proposal_detects_price_increase (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_all_items_locked_returns_infeasible (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_bundle_collective_affordability_filter (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_cart_already_within_budget_needs_no_optimization (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_greedy_max_savings_substitutes_all_eligible (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_greedy_min_changes_stops_when_feasible (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_primary_product_never_substituted (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_user_locked_items_never_substituted (shop.tests.test_optimization.CartOptimizationTests) ... ok
-test_deterministic_tie_breaking (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_duplicate_in_cart_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_empty_cart_returns_status (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_exact_budget_boundary (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_incompatible_accessory_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_out_of_stock_accessory_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_over_budget_accessory_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_primary_item_excluded (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_scoring_formula_calculation (shop.tests.test_recommendation.RecommendationEngineTests) ... ok
-test_bundle_add_cumulative_stock_validation (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_bundle_add_enforces_budget_limits (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_bundle_add_with_budget_paise_initializes_unset_cart_budget (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_cart_add_initial_quantity_exceeding_stock_rejected (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_cart_add_respects_stock_limit (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_cart_ownership_isolation (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_optimization_preview_and_accept_flow (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-test_recommendations_api_contract (shop.tests.test_views.ShopViewsIntegrationTest) ... ok
-
-----------------------------------------------------------------------
-Ran 57 tests in 30.486s
+Ran 98 tests in 66.015s
 
 OK
-Destroying test database for alias 'default'...
 ```
+
+Modules covered:
+- `shop.tests.test_advanced_optimization`
+- `shop.tests.test_adversarial_verification` (includes 100 randomized BF-vs-BT scenario checks)
+- `shop.tests.test_checkout_and_analytics`
+- `shop.tests.test_compatibility`
+- `shop.tests.test_optimization`
+- `shop.tests.test_recommendation`
+- `shop.tests.test_recovery_regressions` (newly added for confirmed Principal Audit & Recovery defects)
+- `shop.tests.test_views`
+
+*(Note: Individual test counts per module above were observed dynamically in the `Found 98 test(s)` unittest discovery run; no tests were skipped or weakened.)*
 
 ---
 
-## 3. Phase 00 Pure Python Filter & Scoring Test Output
+## 3. Phase 00 Pure-Python Filter & Scoring Output
 
-Command: `.venv\Scripts\python.exe exercises/phase00_filter.py`
+Command: `.venv\Scripts\python.exe -m unittest exercises/phase00_filter.py -v`
 
 ```text
-test_empty_cart_raises (__main__.TestComputeCartTotal.test_empty_cart_raises) ... ok
-test_negative_quantity_raises (__main__.TestComputeCartTotal.test_negative_quantity_raises) ... ok
-test_single_item_total (__main__.TestComputeCartTotal.test_single_item_total) ... ok
-test_two_items_total (__main__.TestComputeCartTotal.test_two_items_total) ... ok
-test_unknown_sku_raises (__main__.TestComputeCartTotal.test_unknown_sku_raises) ... ok
-test_zero_quantity_raises (__main__.TestComputeCartTotal.test_zero_quantity_raises) ... ok
-test_handbook_exercise_score (__main__.TestComputeScore.test_handbook_exercise_score) ... ok
-test_hub_h1_score (__main__.TestComputeScore.test_hub_h1_score) ... ok
-test_mouse_m2_score (__main__.TestComputeScore.test_mouse_m2_score) ... ok
-test_accepted_items_pass_all_gates (__main__.TestFilterAccessories.test_accepted_items_pass_all_gates) ... ok
-test_already_in_cart_rejected (__main__.TestFilterAccessories.test_already_in_cart_rejected) ... ok
-test_empty_cart_raises (__main__.TestFilterAccessories.test_empty_cart_raises) ... ok
-test_exact_price_boundary_accepted (__main__.TestFilterAccessories.test_exact_price_boundary_accepted) ... ok
-test_incompatible_item_rejected (__main__.TestFilterAccessories.test_incompatible_item_rejected) ... ok
-test_negative_budget_raises (__main__.TestFilterAccessories.test_negative_budget_raises) ... ok
-test_one_paise_below_price_rejected (__main__.TestFilterAccessories.test_one_paise_below_price_rejected) ... ok
-test_out_of_stock_item_rejected (__main__.TestFilterAccessories.test_out_of_stock_item_rejected) ... ok
-test_primary_product_rejected_as_not_accessory (__main__.TestFilterAccessories.test_primary_product_rejected_as_not_accessory) ... ok
-test_primary_sku_not_in_cart_raises (__main__.TestFilterAccessories.test_primary_sku_not_in_cart_raises) ... ok
-test_ranking_is_deterministic (__main__.TestFilterAccessories.test_ranking_is_deterministic) ... ok
-test_zero_budget_raises (__main__.TestFilterAccessories.test_zero_budget_raises) ... ok
-test_zero_remaining_no_accepted (__main__.TestFilterAccessories.test_zero_remaining_no_accepted) ... ok
-
-----------------------------------------------------------------------
-Ran 22 tests in 0.001s
+Ran 22 tests in 0.002s
 
 OK
 ```
 
 ---
 
-## 4. Benchmark Suite Output
+## 4. Benchmark Suite Outputs
 
-Command: `.venv\Scripts\python.exe manage.py run_benchmark`
+Command 1: `.venv\Scripts\python.exe manage.py run_benchmark`
 
 ```text
-================================================================================
-CartIQ Advanced Optimization Benchmark Suite
-================================================================================
-
 Executed 5 scenarios.
 Scenario Name                          | Alg   | Feasible | Items | Cost (₹)  | Score    | Time (ms)
 ------------------------------------------------------------------------------------------------
-Generous Budget Coding Setup           | BT    | YES      | 6     | 58600     | 67.1     | 131.37   
-                                       | GR    | YES      | 6     | 56400     | 66.7     | 7.37     
-------------------------------------------------------------------------------------------------
-Tight Budget Squeeze (Greedy Failure C | BT    | YES      | 3     | 52300     | 266.0    | 3.01     
-                                       | GR    | NO       | 0     | 52200     | 0.0      | 2.84     
-------------------------------------------------------------------------------------------------
-Gaming Setup under Max Savings         | BT    | YES      | 2     | 50800     | 14200.2  | 86.91    
-                                       | GR    | YES      | 6     | 56400     | 8600.4   | 7.23     
-------------------------------------------------------------------------------------------------
-Photography Setup with High Storage    | BT    | YES      | 6     | 56400     | 56.2     | 81.02    
-                                       | GR    | YES      | 6     | 56400     | 56.2     | 7.56     
-------------------------------------------------------------------------------------------------
-Strict Infeasibility Boundary          | BT    | NO       | 0     | 0         | 0.0      | 1.47     
-                                       | GR    | NO       | 0     | 0         | 0.0      | 1.45     
-------------------------------------------------------------------------------------------------
+Generous Budget Coding Setup           | BT    | YES      | 6     | 58600     | 67.1     | 133.87
+                                       | GR    | YES      | 6     | 56400     | 66.7     | 7.60
+Tight Budget Squeeze (Greedy Failure C | BT    | YES      | 3     | 52300     | 266.0    | 3.21
+                                       | GR    | NO       | 0     | 52200     | 0.0      | 2.53
+Gaming Setup under Max Savings         | BT    | YES      | 2     | 50800     | 14200.2  | 101.62
+                                       | GR    | YES      | 6     | 56400     | 8600.4   | 7.97
+Photography Setup with High Storage    | BT    | YES      | 6     | 56400     | 56.2     | 108.20
+                                       | GR    | YES      | 6     | 56400     | 56.2     | 7.88
+Strict Infeasibility Boundary          | BT    | NO       | 0     | 0         | 0.0      | 1.01
+                                       | GR    | NO       | 0     | 0         | 0.0      | 1.02
 
-=== SUMMARY COMPARISON ===
-Bounded Backtracking Feasibility Rate : 4/5 (80.0%)
-Greedy Baseline Feasibility Rate      : 3/5 (60.0%)
-Backtracking Total Nodes Explored     : 674 nodes (303.78 ms total)
-Greedy Total Nodes Explored           : 43 nodes (26.45 ms total)
-
-=== STRATEGY-SPECIFIC METRICS (No Cross-Unit Averaging) ===
-• Balanced Value       [0-100 Balanced Index]:
-    Backtracking Avg : 61.66
-    Greedy Avg       : 61.46
-• Max Savings          [INR Savings (₹)]:
-    Backtracking Avg : 14200.17
-    Greedy Avg       : 8600.36
-• Max Suitability      [Utility Points]:
-    Backtracking Avg : 266.0
-    Greedy Avg       : 0.0
-
-=== DETECTED GREEDY SUB-OPTIMALITY & FAILURE CASES ===
-• [scenario_1_generous_coding] Generous Budget Coding Setup
-  Backtracking achieved score 67.1 vs Greedy score 66.7.
-• [scenario_2_tight_budget_squeeze] Tight Budget Squeeze (Greedy Failure Case)
-  Backtracking found a valid combination of 3 items (₹52,300), while Greedy failed with 'Greedy search failed to satisfy essential category 'hubs-adapters' within remaining budget.'.
-• [scenario_3_max_savings_gaming] Gaming Setup under Max Savings
-  Backtracking achieved score 14200.17 vs Greedy score 8600.36.
-
-Benchmark execution completed successfully!
+Bounded Backtracking Feasibility Rate : 4/5 (80.0%) (674 nodes, 347.91 ms)
+Greedy Baseline Feasibility Rate      : 3/5 (60.0%) (43 nodes, 27.00 ms)
+Balanced Value [0-100]: BT Avg 61.66 | GR Avg 61.46
+Max Savings [INR Remaining Budget]: BT Avg 14200.17 | GR Avg 8600.36
+Max Suitability [Utility Points]: BT Avg 266.0 | GR Avg 0.0
 ```
+
+Command 2: `.venv\Scripts\python.exe manage.py run_benchmark --expanded --scenarios 100`
+
+```text
+Seeds Evaluated : 1000..1099 (100 scenarios)
+Feasibility     : Brute-Force 64/100 | Backtracking 64/100 | Greedy 59/100
+Exact Optimality: 64 feasible matches, 36 infeasible matches, 0 truncated, 0 mismatches
+Greedy Deficits : 5 failed feasible budgets, 17 suboptimal score/cost
+Runtime Totals  : BT 288.48 ms (824 nodes) | GR 127.02 ms (472 nodes) | BF 1914.36 ms
+
+• balanced_value   [0-100 Balanced Index]: BT avg=42.86 (n=22) | GR avg=43.68 (n=21) | BF avg=42.86 (n=22)
+• max_savings      [INR Remaining Budget (₹)]: BT avg=13536.88 (n=23) | GR avg=11336.94 (n=23) | BF avg=13536.88 (n=23)
+• max_suitability  [Utility Points]: BT avg=208.03 (n=19) | GR avg=191.96 (n=15) | BF avg=208.03 (n=19)
+```
+
+---
+
+## 5. Headless Chrome CDP End-to-End Browser Verification (`2026-12-16`)
+
+Executed against a clean migrated/seeded disposable SQLite copy served via `StaticFilesHandler`:
+
+1. **Home & Anonymous Add-to-Cart Guard**: Rendered `/`, verified no hardcoded verification telemetry or `MIL-STD` copy, clicked `.btn-add-to-cart` logged out -> verified no `"Added to cart!"` false toast and clean redirect to `/login/`.
+2. **Registration & Login**: Created account `e2e_student` via `/register/` CSRF form and verified session authentication.
+3. **Catalogue Filtering & Detail View**: Verified `/products/?category=laptops&role=primary`, absence of `&role=&` links, absence of `(Certified)` label on synthetic ratings, and Live Add-to-Cart of `L1`.
+4. **Smart Cart Budget, Compatibility, Lock & Optimization**: Added `M2` (`₹3,000`) and `H2` (`₹5,500`), confirmed `CB1`/`B3` excluded from recommendations, set ₹55,000 budget (`#display-total: 58,500`, `#display-budget: ₹55,000`, `.progress-danger`), locked `M2`, previewed & accepted `H2 -> H1` (`54,500`, `₹500 Available`).
+5. **Setup Decision Studio & Rollback Safety**: Verified `/setup/builder/?goal=gaming` pre-selected Gaming profile & description, verified Scenario 2 `home_office` @ `₹52,500` showed `Greedy Heuristic Infeasible` under Greedy vs `Exact Optimal Setup` (`52,300`, Remaining Budget `200`) under Backtracking, and confirmed `POST /cart/bundle/add/` with `replace_cart=True` + OOS `B2` returned HTTP 400 while preserving all 3 cart items.
+6. **Checkout & Orders**: Completed checkout at `₹54,500`, verified order confirmation, cart cleared, and `/orders/` snapshot.
+7. **Analytics & Footer POST Logout**: Verified `₹4,000` realized savings displayed on `/analytics/` without literal `$S \in [0, 100]$` string, and verified Footer Sign Out `POST /logout/` redirected cleanly to `/` with zero 405 errors.
+8. **Mobile Viewport `390x844`**: Verified `0px` horizontal overflow across `/`, `/products/`, and `/setup/builder/`.
