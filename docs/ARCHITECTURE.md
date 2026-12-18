@@ -38,7 +38,8 @@ CartIQ separates concerns cleanly into distinct tiers:
 │  - shop/services/optimization.py       (Greedy Heuristic Substitution) │
 │  - shop/services/advanced_optimization.py (CSP & Bounded Backtracking) │
 │  - shop/services/benchmarks.py         (Comparative Benchmark Suite)   │
-│  - shop/services/analytics.py          (Cart Metrics & Utilization)    │
+│  - shop/services/analytics.py          (Cart Metrics & 5 Budget States)│
+│  - shop/services/canvas.py             (Interactive Canvas Adapters)   │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │ Django ORM QuerySets / Atomic Tx
                                    ▼
@@ -124,7 +125,15 @@ Under no circumstances is Python `float` used for monetary storage, summation, o
 - **Immutable Order Snapshots**:
   `OrderItem` records static snapshots (`price_at_purchase`, `product_name`, `product_sku`, `category_name`), completely decoupling historical financial records from catalogue mutations.
 - **Analytics Service (`shop/services/analytics.py`)**:
-  Computes cart budget utilization, potential savings (Cart Total $-$ Optimizer Proposed Total), realized savings ($\sum \text{order.savings\_realized}$), category spend allocation across active cart and past orders, and lifetime order metrics.
+  Computes cart budget utilization, canonical integer-paise 5-state classification (`classify_budget_status`), potential savings (Cart Total $-$ Optimizer Proposed Total), realized savings ($\sum \text{order.savings\_realized}$), category spend allocation across active cart and past orders, and lifetime order metrics.
+
+### 3.6. Interactive CartIQ Canvas V1 (`shop/services/canvas.py`, `/canvas/`)
+- **Stateless Read-Only Evaluation (`POST /canvas/evaluate/`)**:
+  Evaluates an independent client-side Canvas draft (up to 20 items, 32 KB max payload) using live database prices, stock, Default-Deny `RequestCompatibilityChecker`, shared `classify_budget_status`, goal essentials coverage, and Pandas-scored compatible additions (`score_eligible_recommendations`) in **`4` bounded SQLite queries**, without mutating `Cart` or `CartItem`.
+- **Non-Mutating Optimization Preview (`POST /canvas/optimize/`)**:
+  Delegates cleanly to `optimize_goal_setup` while respecting explicit item locks, optional `preserve_primary` protection, and multi-quantity lock budgets (`node_limit=6,000 / 1.5s` for anonymous booth guests; `10,000 / 2.0s` for signed-in users), emitting exact integer-paise `retained`, `substituted`, `added`, and `removed` diffs alongside explicit `search_status` and `is_truncated` badges.
+- **Kiosk Isolation & Atomic Cart Handoff (`POST /cart/bundle/add/`)**:
+  Local drafts are isolated per `user_key` (`anon` vs `user_<id>`) and wiped on logout or user switches. Explicit **Apply Setup to Cart** triggers hardened atomic bundle validation inside `transaction.atomic()` checking `expected_unit_price_paise` (`409` on price drift), `expected_cart_fingerprint` (`409` on concurrent cart edits), stock, single-primary integrity, live compatibility, and collective budget before deleting/modifying any existing cart row.
 
 ---
 

@@ -20,6 +20,21 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage D: Interactive CartIQ Canvas V1 (`2026-12-18`)
+
+Date: `2026-12-18` / Branch: `frontend-redesign` / Status: **Stage D Verified — 154/154 Automated Tests + Offline Academic & Exhibition Chrome E2E Passed**
+
+1. **Interactive Canvas Workspace & Stateless Services (`canvas.py`, `canvas.html`, `canvas.js`, `cartiq.css`)**:
+   - Implemented dedicated `/canvas/`, `/canvas/evaluate/`, and `/canvas/optimize/` routes matching the dark dot-matrix CartIQ aesthetic across desktop (`1440px`), tablet (`768px`), and mobile (`390px`) with keyboard/ARIA navigation, Undo/Redo history, two-step Reset confirmation, and SVG compatibility edges (`compatible`, `incompatible`, `unknown` Default-Deny).
+   - Shared `analytics.classify_budget_status` and `recommendation.score_eligible_recommendations` (Pandas Formula `S`) cleanly without duplicating ranking/compatibility/optimization business logic; added `RequestCompatibilityChecker` bulk evaluation inside `4` SQL queries per draft eval.
+   - Provided dataset-aware booth presets adapting transparently between the 15-SKU academic fixture and 80-SKU exhibition database.
+2. **Draft Isolation & Atomic Cart Handoff (`shop/views.py`)**:
+   - Enforced user-scoped `cartiq_canvas_draft_v1_<user_key>` client isolation with automatic cleanup on logout/user switches, anonymous `node_limit=6000 / 1.5s` optimization caps, and debounced fetch sequence guards.
+   - Hardened `cart_add_bundle` (`expected_cart_fingerprint`, `expected_unit_price_paise` `409` conflict guards, multi-primary invariant, live compatibility check, atomic lock persistence, and non-destructive rollback on failures).
+3. **Verification**: `132 / 132` Django tests + `22 / 22` Phase 00 tests (`154/154`), `run_benchmark --expanded --expanded-catalog` (`0` mismatches, `0` truncated), and `--offline` Chromium E2E across both Academic and Exhibition datasets (`0` console/network errors, `0px` horizontal overflow).
+
+---
+
 ## Session handoff — Stage C: Performance Engineering & Exhibition Environment (`2026-12-18`)
 
 Date: `2026-12-18` / Branch: `frontend-redesign` / Status: **Stage C Verified — 142/142 Automated Tests + Offline Academic & Exhibition Chrome E2E Passed**

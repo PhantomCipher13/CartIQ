@@ -37,12 +37,23 @@ from django.db import transaction, IntegrityError
 from django.db.models import Q, F, Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST, require_GET
 
 from .forms import RegistrationForm
 from .formatting import format_inr_paise
 from .models import Cart, CartItem, Category, Order, OrderItem, Product
 from .services.analytics import compute_cart_analytics, compute_full_dashboard_analytics
+from .services.canvas import (
+    DEFAULT_CANVAS_BUDGET_PAISE,
+    GOAL_PROFILES as CANVAS_GOAL_PROFILES,
+    build_canvas_optimization_preview,
+    evaluate_canvas_draft,
+    get_canvas_catalogue_payload,
+    serialize_user_cart_snapshot,
+    validate_canvas_inputs,
+)
+from .services.compatibility import RequestCompatibilityChecker
 from .services.recommendation import get_recommendations
 from .services.advanced_optimization import (
     optimize_goal_setup,
@@ -57,6 +68,7 @@ from .services.advanced_optimization import (
 from .services.optimization import (
     preview_optimization,
     accept_optimization_proposal,
+    generate_cart_fingerprint,
     STRATEGY_MIN_CHANGES,
     STRATEGY_MAX_SAVINGS,
 )
@@ -111,7 +123,11 @@ def _parse_strict_int(value):
 def _cart_response(cart) -> JsonResponse:
     """Build a standard JSON response for cart state after a mutation."""
     analytics = compute_cart_analytics(cart)
-    return JsonResponse({'status': 'ok', **analytics})
+    return JsonResponse({
+        'status': 'ok',
+        'cart_fingerprint': generate_cart_fingerprint(cart),
+        **analytics,
+    })
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -673,12 +689,19 @@ def cart_add_bundle(request):
     """
     POST /cart/bundle/add/
     Request JSON: {
-        "bundle_items": [{"product_id": int, "quantity": int}, ...],
+        "bundle_items": [{"product_id": int, "quantity": int, "locked": bool (opt), "expected_unit_price_paise": int (opt)}, ...],
         "budget_paise": int (optional),
-        "replace_cart": bool (optional)
+        "replace_cart": bool (optional),
+        "expected_total_paise": int (optional),
+        "expected_cart_fingerprint": str (optional)
     }
-    Validates every item, quantity, stock limit, and collective budget BEFORE mutating any cart rows.
+    Validates schema, locks, live prices, stock limits, multi-primary invariant,
+    live hardware compatibility, stale cart fingerprint, and collective budget BEFORE
+    mutating any cart rows inside transaction.atomic().
     """
+    if len(request.body) > 32768:
+        return JsonResponse({'status': 'error', 'message': 'Bundle payload exceeds maximum allowed size.'}, status=400)
+
     data, err = _parse_json_body(request)
     if err:
         return err
@@ -689,8 +712,27 @@ def cart_add_bundle(request):
             {'status': 'error', 'message': 'bundle_items list is required.'},
             status=400,
         )
+    if len(items_to_add) > 50:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Too many items in a single bundle submission (max 50).'},
+            status=400,
+        )
 
-    replace_cart = bool(data.get('replace_cart', False))
+    raw_replace = data.get('replace_cart', False)
+    if not isinstance(raw_replace, bool):
+        return JsonResponse({'status': 'error', 'message': 'replace_cart must be a boolean.'}, status=400)
+    replace_cart = raw_replace
+
+    expected_cart_fingerprint = data.get('expected_cart_fingerprint')
+    if expected_cart_fingerprint is not None and not isinstance(expected_cart_fingerprint, str):
+        return JsonResponse({'status': 'error', 'message': 'expected_cart_fingerprint must be a string.'}, status=400)
+
+    expected_total_paise = None
+    if 'expected_total_paise' in data and data['expected_total_paise'] is not None:
+        try:
+            expected_total_paise = _parse_strict_int(data['expected_total_paise'])
+        except ValueError:
+            return JsonResponse({'status': 'error', 'message': 'expected_total_paise must be an integer.'}, status=400)
 
     parsed_budget_paise = None
     if 'budget_paise' in data and data['budget_paise'] is not None:
@@ -710,6 +752,8 @@ def cart_add_bundle(request):
     # Validate entry schemas and aggregate duplicate product IDs cleanly before touching DB
     aggregated_qty_by_id = {}
     ordered_product_ids = []
+    explicit_locked_by_id = {}
+    expected_price_by_id = {}
     for entry in items_to_add:
         if not isinstance(entry, dict):
             return JsonResponse(
@@ -726,11 +770,34 @@ def cart_add_bundle(request):
                 {'status': 'error', 'message': 'Each bundle item requires integer product_id and quantity.'},
                 status=400,
             )
-        if qty < 1:
+        if qty < 1 or qty > 100:
             return JsonResponse(
-                {'status': 'error', 'message': 'Quantity for every bundle item must be at least 1.'},
+                {'status': 'error', 'message': 'Quantity for every bundle item must be between 1 and 100.'},
                 status=400,
             )
+        if 'locked' in entry and entry['locked'] is not None:
+            if not isinstance(entry['locked'], bool):
+                return JsonResponse(
+                    {'status': 'error', 'message': 'Item locked flag must be a boolean.'},
+                    status=400,
+                )
+            explicit_locked_by_id[prod_id] = explicit_locked_by_id.get(prod_id, False) or entry['locked']
+
+        if 'expected_unit_price_paise' in entry and entry['expected_unit_price_paise'] is not None:
+            try:
+                exp_price = _parse_strict_int(entry['expected_unit_price_paise'])
+            except ValueError:
+                return JsonResponse(
+                    {'status': 'error', 'message': 'expected_unit_price_paise must be an integer.'},
+                    status=400,
+                )
+            if prod_id in expected_price_by_id and expected_price_by_id[prod_id] != exp_price:
+                return JsonResponse(
+                    {'status': 'error', 'message': 'Conflicting expected prices for duplicate product rows.'},
+                    status=400,
+                )
+            expected_price_by_id[prod_id] = exp_price
+
         if prod_id not in aggregated_qty_by_id:
             aggregated_qty_by_id[prod_id] = 0
             ordered_product_ids.append(prod_id)
@@ -746,7 +813,18 @@ def cart_add_bundle(request):
     # Lock & validate completely BEFORE mutating or deleting any cart items
     with transaction.atomic():
         cart = Cart.objects.select_for_update().get(pk=cart.pk)
-        existing_items = list(cart.items.select_for_update().all())
+        existing_items = list(cart.items.select_related('product', 'product__category').select_for_update().all())
+
+        if expected_cart_fingerprint is not None:
+            live_fp = generate_cart_fingerprint(cart)
+            if live_fp != expected_cart_fingerprint:
+                return JsonResponse(
+                    {
+                        'status': 'conflict',
+                        'message': 'Your cart changed since this setup was loaded. Please reload your cart on Canvas before applying.',
+                    },
+                    status=409,
+                )
 
         # Determine effective budget (initialize if None, or update on explicit replace_cart)
         if parsed_budget_paise is not None and (cart.budget is None or replace_cart):
@@ -766,7 +844,7 @@ def cart_add_bundle(request):
 
         locked_products = {
             p.id: p
-            for p in Product.objects.select_for_update().filter(pk__in=ordered_product_ids, active=True)
+            for p in Product.objects.select_for_update().filter(pk__in=ordered_product_ids, active=True).select_related('category')
         }
 
         total_bundle_cost_paise = 0
@@ -777,6 +855,14 @@ def cart_add_bundle(request):
                 return JsonResponse(
                     {'status': 'error', 'message': f'Product #{prod_id} is unavailable or inactive.'},
                     status=404,
+                )
+            if prod_id in expected_price_by_id and prod.price_paise != expected_price_by_id[prod_id]:
+                return JsonResponse(
+                    {
+                        'status': 'conflict',
+                        'message': f'Price for {prod.name} changed in the catalogue. Re-evaluate setup before applying.',
+                    },
+                    status=409,
                 )
             qty = aggregated_qty_by_id[prod_id]
             current_qty = projected_qtys.get(prod.id, 0)
@@ -795,6 +881,15 @@ def cart_add_bundle(request):
             products_to_add.append((prod, qty))
             projected_qtys[prod.id] = current_qty + qty
 
+        if expected_total_paise is not None and total_bundle_cost_paise != expected_total_paise:
+            return JsonResponse(
+                {
+                    'status': 'conflict',
+                    'message': 'Bundle total shifted due to live catalogue updates. Re-evaluate setup before applying.',
+                },
+                status=409,
+            )
+
         if remaining_for_check is not None and total_bundle_cost_paise > remaining_for_check:
             rem_display = format_inr_paise(remaining_for_check) if remaining_for_check >= 0 else f'-{format_inr_paise(abs(remaining_for_check))}'
             return JsonResponse(
@@ -808,6 +903,45 @@ def cart_add_bundle(request):
                 status=400,
             )
 
+        # Hardware integrity validation: at most 1 primary unit, and verified compatibility
+        projected_prod_map = {}
+        if not replace_cart:
+            for item in existing_items:
+                projected_prod_map[item.product_id] = (item.product, item.quantity)
+        for prod, qty in products_to_add:
+            prev_qty = projected_prod_map.get(prod.id, (prod, 0))[1]
+            projected_prod_map[prod.id] = (prod, prev_qty + qty)
+
+        projected_primaries = [(p, q) for p, q in projected_prod_map.values() if p.role == Product.ROLE_PRIMARY]
+        if len(projected_primaries) > 1 or any(q > 1 for _, q in projected_primaries):
+            return JsonResponse(
+                {
+                    'status': 'error',
+                    'message': 'A cart setup can contain at most one primary device (quantity 1).',
+                },
+                status=400,
+            )
+
+        if len(projected_primaries) == 1:
+            primary_prod = projected_primaries[0][0]
+            added_ids = {p.id for p, _ in products_to_add}
+            all_projected_prods = [p for p, _ in projected_prod_map.values()]
+            checker = RequestCompatibilityChecker(all_projected_prods)
+            for prod, _ in projected_prod_map.values():
+                if prod.role != Product.ROLE_ACCESSORY:
+                    continue
+                # On replace_cart verify all accessories; on merge verify newly added items (or any if primary was added)
+                if replace_cart or prod.id in added_ids or primary_prod.id in added_ids:
+                    is_ok, _, compat_reason = checker.check(primary_prod, prod)
+                    if not is_ok:
+                        return JsonResponse(
+                            {
+                                'status': 'error',
+                                'message': f'{prod.name} is not compatible with {primary_prod.name}: {compat_reason}',
+                            },
+                            status=400,
+                        )
+
         # All validations passed -> now commit budget update, optional replace, and item additions atomically
         if parsed_budget_paise is not None and (cart.budget is None or replace_cart):
             cart.budget = Decimal(parsed_budget_paise) / 100
@@ -818,13 +952,17 @@ def cart_add_bundle(request):
             request.session.pop('last_accepted_savings_paise', None)
 
         for prod, qty in products_to_add:
+            has_explicit_lock = prod.id in explicit_locked_by_id
+            lock_val = bool(explicit_locked_by_id.get(prod.id, False))
             item, created = CartItem.objects.get_or_create(
                 cart=cart,
                 product=prod,
-                defaults={'quantity': qty},
+                defaults={'quantity': qty, 'locked': lock_val},
             )
             if not created:
                 item.quantity += qty
+                if has_explicit_lock:
+                    item.locked = lock_val
                 item.save()
 
     return _cart_response(cart)
@@ -1162,3 +1300,134 @@ def goal_builder_optimize_api(request):
         locked_product_skus=locked_skus,
     )
     return JsonResponse(result)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage D: Interactive CartIQ Canvas V1
+# ─────────────────────────────────────────────────────────────────────────────
+
+MAX_CANVAS_PAYLOAD_BYTES = 32768
+CANVAS_ANON_NODE_LIMIT = 6000
+CANVAS_ANON_TIMEOUT_SECONDS = 1.5
+CANVAS_AUTH_NODE_LIMIT = 10000
+CANVAS_AUTH_TIMEOUT_SECONDS = 2.0
+
+
+@require_GET
+@ensure_csrf_cookie
+def canvas_view(request):
+    """
+    Render the interactive CartIQ Canvas workspace.
+    Allows anonymous exploration without mutating Cart/CartItem.
+    Scopes bootstrap cart snapshots strictly to request.user when authenticated.
+    """
+    bootstrap_payload = get_canvas_catalogue_payload()
+
+    requested_goal = request.GET.get('goal', '').strip()
+    initial_goal = requested_goal if requested_goal in CANVAS_GOAL_PROFILES else GOAL_CODING
+
+    requested_preset = request.GET.get('preset', '').strip()
+
+    if request.user.is_authenticated:
+        user_key = f'user_{request.user.id}'
+        user_cart = Cart.objects.filter(user=request.user).first()
+        initial_cart_snapshot = serialize_user_cart_snapshot(user_cart)
+    else:
+        user_key = 'anon'
+        initial_cart_snapshot = {
+            'has_items': False,
+            'items': [],
+            'budget_paise': DEFAULT_CANVAS_BUDGET_PAISE,
+            'cart_fingerprint': '',
+        }
+
+    context = {
+        'canvas_bootstrap': bootstrap_payload,
+        'canvas_user_snapshot': initial_cart_snapshot,
+        'canvas_config': {
+            'user_key': user_key,
+            'is_authenticated': request.user.is_authenticated,
+            'username': request.user.username if request.user.is_authenticated else '',
+            'initial_goal': initial_goal,
+            'initial_preset': requested_preset,
+        },
+        'dataset_mode': bootstrap_payload['dataset_mode'],
+        'product_count': bootstrap_payload['product_count'],
+    }
+    return render(request, 'shop/canvas.html', context)
+
+
+@require_POST
+def canvas_evaluate_api(request):
+    """
+    Evaluate an independent Canvas draft against live DB stock, prices,
+    compatibility rules, budget status, goal essentials, and ranked suggestions.
+    Read-only: never mutates Cart or CartItem.
+    """
+    if len(request.body) > MAX_CANVAS_PAYLOAD_BYTES:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Canvas evaluation payload exceeds 32 KB limit.'},
+            status=400,
+        )
+
+    data, error_response = _parse_json_body(request)
+    if error_response:
+        return error_response
+
+    cleaned, validation_err = validate_canvas_inputs(data)
+    if validation_err or cleaned is None:
+        return JsonResponse({'status': 'error', 'message': validation_err}, status=400)
+
+    evaluation, eval_err = evaluate_canvas_draft(
+        cleaned_items=cleaned['items'],
+        goal_key=cleaned['goal_key'],
+        strategy=cleaned['strategy'],
+        budget_paise=cleaned['budget_paise'],
+    )
+    if eval_err or evaluation is None:
+        return JsonResponse({'status': 'error', 'message': eval_err}, status=400)
+
+    return JsonResponse(evaluation)
+
+
+@require_POST
+def canvas_optimize_api(request):
+    """
+    Generate a non-mutating before/after optimization preview for a Canvas draft.
+    Bounds anonymous search budgets and always preserves explicit user locks.
+    """
+    if len(request.body) > MAX_CANVAS_PAYLOAD_BYTES:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Canvas optimization payload exceeds 32 KB limit.'},
+            status=400,
+        )
+
+    data, error_response = _parse_json_body(request)
+    if error_response:
+        return error_response
+
+    cleaned, validation_err = validate_canvas_inputs(data)
+    if validation_err or cleaned is None:
+        return JsonResponse({'status': 'error', 'message': validation_err}, status=400)
+
+    if request.user.is_authenticated:
+        node_limit = CANVAS_AUTH_NODE_LIMIT
+        timeout_seconds = CANVAS_AUTH_TIMEOUT_SECONDS
+    else:
+        node_limit = CANVAS_ANON_NODE_LIMIT
+        timeout_seconds = CANVAS_ANON_TIMEOUT_SECONDS
+
+    preview, preview_err = build_canvas_optimization_preview(
+        cleaned_items=cleaned['items'],
+        goal_key=cleaned['goal_key'],
+        strategy=cleaned['strategy'],
+        algorithm=cleaned['algorithm'],
+        budget_paise=cleaned['budget_paise'],
+        preserve_primary=cleaned['preserve_primary'],
+        node_limit=node_limit,
+        timeout_seconds=timeout_seconds,
+    )
+    if preview_err or preview is None:
+        return JsonResponse({'status': 'error', 'message': preview_err}, status=400)
+
+    return JsonResponse(preview)

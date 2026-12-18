@@ -1,9 +1,9 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Stage C — Performance Engineering & Exhibition Environment (`2026-12-18`)  
+> **Updated By**: Stage D — Interactive CartIQ Canvas V1 (`2026-12-18`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (after `0b5d8f2` Stage B checkpoint)  
+> **Repository Branch**: `frontend-redesign` (after `f112d63` Stage C checkpoint)  
 > **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
 
 ---
@@ -14,7 +14,8 @@
 - **Active Branch**: `frontend-redesign`
 - **Prior Verified Checkpoints**: `0b5d8f2` (Stage B 80-SKU Ecosystem), `609829d` (Stage A Faculty Completion), `c066d30` (Recovery & Innovation Village Prep)
 - **Recent Commit History**:
-  - Stage C (`frontend-redesign`): Request-scoped compatibility caching, B&B upper-bound pruning, offline vendored Bootstrap/Icons/Fonts, `CARTIQ_ENV=exhibition` DB isolation (`prepare_exhibition_db`), homepage showcase fallback, and `142/142` tests
+  - Stage D (`frontend-redesign`): Interactive **CartIQ Canvas V1** (`/canvas/`, `/canvas/evaluate/`, `/canvas/optimize/`), 3-pane dot-matrix workspace, stateless evaluation (`4` queries) & lock-preserving optimization preview, shared `classify_budget_status` + `score_eligible_recommendations`, hardened `cart_add_bundle` conflict/rollback safety, booth kiosk draft isolation, responsive `1440`/`768`/`390` polish, and **`154/154` tests**
+  - `f112d63` (frontend-redesign): Stage C Request-scoped compatibility caching, B&B upper-bound pruning, offline vendored Bootstrap/Icons/Fonts, `CARTIQ_ENV=exhibition` DB isolation (`prepare_exhibition_db`), homepage showcase fallback, and `142/142` tests
   - `0b5d8f2` (frontend-redesign): Stage B 80-product 8-brand CSV ecosystem, Pandas CSV importer, compatibility refinements, `ASSET_MANIFEST.md`, expanded catalog benchmarks & tests
   - `609829d` (frontend-redesign): Stage A Faculty Completion (`FR-05` filters/pagination, `FR-07` 5-state budget thresholds, `FR-16` Pillow image validation + `0004`, `FR-13` Plotly.js charts, `DEBUG=False` security hardening, sanitized `e2e_browser.py`)
   - `c066d30` (frontend-redesign): Recovery & Principal Defect Remediation + `FACULTY_REQUIREMENTS_MATRIX.md` + `INNOVATION_VILLAGE_ROADMAP.md`
@@ -91,10 +92,12 @@ CartIQ_Antigravity_Kit/
     │   ├── advanced_optimization.py # V2 Goal Builder CSP: Request-scoped B&B Pruning, Greedy, Brute-Force ref
     │   ├── catalog_importer.py      # Pandas CSV validation, referential/range/JSON checks & atomic import
     │   ├── benchmarks.py            # Core, BF-vs-BT sub-pool (w/ methodology telemetry), & 80-SKU benchmarks
-    │   └── analytics.py             # Exact 5-state budget classification, category spend, Plotly chart specs + order stats
+    │   ├── canvas.py                # Stage D stateless Canvas evaluation, SVG edge & diff preview adapters
+    │   └── analytics.py             # Shared 5-state budget classifier, category spend, Plotly chart specs + order stats
     ├── static/shop/
-    │   ├── css/cartiq.css           # Pass 01-02 editorial dark/porcelain design system (zero external URLs)
+    │   ├── css/cartiq.css           # Pass 01-02 editorial dark/porcelain + Stage D Canvas workspace CSS
     │   ├── js/cart.js               # Fetch JSON helpers, CSRF header, Cart DOM updates, Recommendations, Optimizer
+    │   ├── js/canvas.js             # Stage D interactive Canvas state, Undo/Redo, SVG edges, kiosk isolation & bundle apply
     │   ├── js/vendor/plotly-basic-2.35.2.min.js # Offline Plotly.js bundle
     │   └── vendor/                  # Offline Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Inter/Jakarta/JetBrains fonts
     │   └── img/
@@ -106,7 +109,8 @@ CartIQ_Antigravity_Kit/
     ├── templates/shop/
     │   ├── base.html                # Master layout, Obsidian frosted navbar, 4-col footer
     │   ├── home.html                # Passes 01-02 7-section commercial homepage
-    │   ├── product_list.html        # Pass 03 target (currently still Phase 07 visual style, has filter bugs)
+    │   ├── canvas.html              # Stage D Interactive 3-Pane CartIQ Canvas workspace (/canvas/)
+    │   ├── product_list.html        # Pass 03 storefront target (FR-05 backend filters & pagination live)
     │   ├── product_detail.html      # Pass 03 target
     │   ├── cart.html                # Pass 04 target
     │   ├── goal_builder.html        # Pass 05 target (currently has broken 404 API URL & budget param bug!)
@@ -129,7 +133,8 @@ CartIQ_Antigravity_Kit/
         ├── test_stage_a_faculty.py           # FR-05 filters/pagination, FR-07 5 budget states, FR-16 Pillow, FR-13 Plotly
         ├── test_stage_b_ecosystem.py         # 80-SKU CSV dry-run/atomic import, tech compat rules, expanded suite
         ├── test_stage_c_performance.py       # Compat parity, SQL bounds (<=2/call), BF parity, exhibition isolation
-        └── e2e_browser.py                    # Offline & academic/exhibition Chrome CDP E2E runner
+        ├── test_stage_d_canvas.py            # Canvas draft/cart separation, 5 budget states, Default-Deny, locks, 409/rollback
+        └── e2e_browser.py                    # Offline & academic/exhibition Chrome CDP E2E runner (incl. Canvas 1440/768/390)
 ```
 
 ---
@@ -217,9 +222,9 @@ CartIQ_Antigravity_Kit/
 ## 7. Actual Observed Test & Benchmark Results (`2026-12-18`)
 
 See [`TEST_RESULTS.md`](TEST_RESULTS.md) for full Stage C Before-vs-After profiling tables and offline Chrome verification:
-- **Tests**: `manage.py test shop.tests -v 2` (**`120 / 120 OK`** including 9 Stage C tests) + `unittest exercises/phase00_filter.py` (**`22 / 22 OK`**) = **`142 / 142`** passing tests.
-- **Benchmarks (`run_benchmark --expanded --expanded-catalog`)**: 5 Core (`BT 4/5`, `53` nodes, `12.21 ms` vs `GR 3/5`, `8.31 ms`), 100 BF-vs-BT (`BT 28.08 ms`, `BF 7.46 ms`, `64/100` match, `0` mismatches, `capped_category_draws: 0`), 80-SKU Catalog (`BT 5/8`, `0` truncated, `3,222` nodes, `49.29 ms` vs `GR 4/8`, `34.13 ms`, `Constraint Violations=0`).
-- **Offline Browser E2E (`e2e_browser.py --offline`)**: Passed on both `--dataset academic` and `--dataset exhibition` with `MAP * ~NOTFOUND, EXCLUDE 127.0.0.1` (`0` console errors, `0` network errors, `0px` mobile overflow).
+- **Tests**: `manage.py test shop.tests` (**`132 / 132 OK`** including 12 Stage D Canvas academic & exhibition tests) + `unittest exercises/phase00_filter.py` (**`22 / 22 OK`**) = **`154 / 154`** passing tests.
+- **Benchmarks (`run_benchmark --expanded --expanded-catalog`)**: 5 Core (`BT 4/5`, `53` nodes, `14.78 ms` vs `GR 3/5`, `10.89 ms`), 100 BF-vs-BT (`BT 40.42 ms`, `BF 9.78 ms`, `64/100` match, `0` mismatches, `capped_category_draws: 0`), 80-SKU Catalog (`BT 5/8`, `0` truncated, `3,222` nodes, `58.89 ms` vs `GR 4/8`, `42.81 ms`, `Constraint Violations=0`).
+- **Offline Browser E2E (`e2e_browser.py --offline`)**: Passed on both `--dataset academic` and `--dataset exhibition` with `MAP * ~NOTFOUND, EXCLUDE 127.0.0.1` (`0` console errors, `0` network errors, `0px` horizontal overflow across `1440px` desktop, `768px` tablet, and `390px` mobile on `/`, `/products/`, `/setup/builder/`, and `/canvas/`).
 
 ---
 
@@ -334,9 +339,9 @@ cd <path-to-CartIQ_Antigravity_Kit>
 # 4. Build isolated 80-SKU Innovation Village exhibition DB (preserves academic db.sqlite3)
 .venv\Scripts\python.exe manage.py prepare_exhibition_db --reset
 
-# 5. Run full Django test suite + Phase 00 tests (142 total)
+# 5. Run full Django test suite + Phase 00 tests (154 total)
 .venv\Scripts\python.exe manage.py test shop.tests -v 2
-.venv\Scripts\python.exe -m unittest exercises/phase00_filter.py -v
+.venv\Scripts\python.exe exercises/phase00_filter.py -v
 
 # 6. Run optimization benchmarks (5 core + 100 BF-vs-BT + 80-SKU catalog)
 .venv\Scripts\python.exe manage.py run_benchmark --expanded --expanded-catalog

@@ -59,12 +59,11 @@ CartIQ integrates three practical differentiators inside one inspectable shoppin
 - Smart Cart (`/cart/`) with live Fetch JSON updates, integer-paise budget gauge, item lock toggles, explainable recommendation scores, collectively affordable tier bundles, and Before/After optimization diff preview + atomic accept.
 - Setup Decision Studio (`/setup/builder/`) supporting 4 goals, 3 mathematical strategies, Backtracking vs Greedy solver selection, locked SKU exclusion/budget enforcement, exact vs truncated status badges, and atomic cart import (`replace_cart` rollback safe).
 - Atomic Checkout (`/checkout/`), Order History & Receipts (`/orders/`), and Spend Analytics (`/analytics/`) separating realized swap savings from remaining budget headroom.
+- Interactive **CartIQ Canvas V1 (`/canvas/`)**: 3-pane dot-matrix visual workspace with live Discovery compatibility indicators, SVG Bezier edge map (`compatible`, `incompatible`, `unknown` Default-Deny), Ghost Missing-Essential slots, integer-paise 5-state budget slider, lock preservation, Undo/Redo, stateless Before/After optimization preview, booth presets (`15`-SKU & `80`-SKU), kiosk draft isolation, and explicit atomic **Apply Setup to Cart** -> separate Checkout.
 
 ### Planned Signature Experiences (Before Final Exhibition)
 1. **Visual Redesign Alignment (Passes 03–06)**: Unify Catalogue, Smart Bag overlay/cart workspace, Decision Studio, Checkout, Receipts, Analytics, and minimal Auth pages with the floating navbar, dot-matrix wordmark (`CartIQ`), alternating dark/porcelain surfaces, and hover visual polish defined in `Screenshot 2026-12-03 203710.pdf` and `Screenshot 2026-12-03 204752.pdf`.
-2. **CartIQ Canvas & Visual Compatibility Map**: Interactive node/connector view on `/cart/` and `/setup/builder/` showing why each accessory links cleanly (`USB-C`, `15.6" fit`) or why an item is flagged incompatible.
-3. **Missing Essentials Detector & Budget Simulator Slider**: Highlight missing essential category slots (`Laptop without Mouse` or `15.6" Laptop with no Bag/Hub`) and preview strategy shifts interactively as users drag a budget slider (`Max Savings` vs `Balanced Value` vs `Max Suitability`).
-4. **Side-by-Side Solver & Cart Version Comparison**: Display live Backtracking vs Greedy side-by-side in the Studio and allow saving/comparing 2 candidate setups (`Cart A vs Cart B`) in an isolated Engineering Lab tab so average shoppers remain focused while evaluators inspect complexity telemetry.
+2. **Side-by-Side Solver & Cart Version Comparison**: Display live Backtracking vs Greedy side-by-side in the Studio and allow saving/comparing 2 candidate setups (`Cart A vs Cart B`) in an isolated Engineering Lab tab so average shoppers remain focused while evaluators inspect complexity telemetry.
 
 ---
 

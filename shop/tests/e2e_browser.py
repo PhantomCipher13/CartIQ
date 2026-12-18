@@ -212,10 +212,23 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+def capture_png(cdp, screenshot_dir, filename):
+    """Capture a page screenshot if screenshot_dir was specified."""
+    if not screenshot_dir:
+        return
+    out_dir = Path(screenshot_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    res = cdp.call("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
+    data = res.get("data")
+    if data:
+        (out_dir / filename).write_bytes(base64.b64decode(data))
+
+
 def main():
     parser = argparse.ArgumentParser(description="CartIQ Headless Chrome CDP Verification")
     parser.add_argument("--dataset", choices=["academic", "exhibition"], default="academic")
     parser.add_argument("--offline", action="store_true", help="Block all non-127.0.0.1 hostnames in Chromium")
+    parser.add_argument("--screenshot-dir", default="", help="Optional directory to save desktop/tablet/mobile PNG captures")
     args = parser.parse_args()
 
     browser_bin = find_browser_binary()
@@ -353,7 +366,27 @@ def main():
             assert has_bootstrap_css and has_bootstrap_js, "Local Bootstrap CSS/JS failed to load!"
             results["0_local_offline_assets"] = "PASS"
 
+            # 0b. Anonymous Canvas exploration & zero DB mutation verification
+            from shop.models import Cart as CartModel, CartItem as CartItemModel
+            before_carts = CartModel.objects.count()
+            before_cart_items = CartItemModel.objects.count()
+            _run_canvas_anonymous_flow(
+                cdp,
+                base_url,
+                args.dataset,
+                check_events,
+                wait_ready,
+                results,
+                screenshot_dir=args.screenshot_dir,
+            )
+            assert (
+                CartModel.objects.count() == before_carts
+                and CartItemModel.objects.count() == before_cart_items
+            ), "Anonymous Canvas exploration must never create or mutate DB carts"
+
             # 1. Home & anonymous Add-to-Cart redirect guard
+            cdp.navigate_and_wait(f"{base_url}/")
+            wait_ready(0.5)
             home_text = cdp.eval_js("return document.body.innerText;")
             assert "82 Automated Verifications" not in home_text
             assert "MIL-STD" not in home_text
@@ -387,13 +420,38 @@ def main():
             else:
                 _run_exhibition_flows(cdp, base_url, check_events, wait_ready, results)
 
+            # Authenticated Canvas flow (login isolation, Undo/Redo, Reset confirm, Apply Setup to Cart)
+            _run_canvas_authenticated_flow(
+                cdp,
+                base_url,
+                args.dataset,
+                check_events,
+                wait_ready,
+                results,
+                screenshot_dir=args.screenshot_dir,
+            )
+
+            # Desktop -> Tablet (768px) -> Mobile (390px) overflow & visual verification
+            responsive_preset = "exhibition-tight-repair" if args.dataset == "exhibition" else "academic-tight-rescue"
+            cdp.call("Emulation.setDeviceMetricsOverride", {"width": 768, "height": 1024, "deviceScaleFactor": 1, "mobile": False})
+            cdp.navigate_and_wait(f"{base_url}/canvas/?preset={responsive_preset}")
+            wait_ready(0.9)
+            tablet_overflow = cdp.eval_js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+            assert tablet_overflow == 0, f"Tablet 768px horizontal overflow on /canvas/: {tablet_overflow}"
+            capture_png(cdp, args.screenshot_dir, f"canvas_{args.dataset}_tablet_768.png")
+            results["8a_canvas_tablet_768px_overflow_px"] = tablet_overflow
+
             # Mobile 390px overflow check
             cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
             overflows = {}
-            for route in ["/", "/products/", "/setup/builder/"]:
+            for route in ["/", "/products/", "/setup/builder/", f"/canvas/?preset={responsive_preset}"]:
                 cdp.navigate_and_wait(f"{base_url}{route}")
-                overflows[route] = cdp.eval_js("return document.documentElement.scrollWidth - window.innerWidth;")
-                assert overflows[route] == 0, f"Mobile horizontal overflow on {route}: {overflows[route]}"
+                wait_ready(0.8)
+                clean_route = route.split("?")[0]
+                overflows[clean_route] = cdp.eval_js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+                assert overflows[clean_route] == 0, f"Mobile horizontal overflow on {clean_route}: {overflows[clean_route]}"
+                if clean_route == "/canvas/":
+                    capture_png(cdp, args.screenshot_dir, f"canvas_{args.dataset}_mobile_390.png")
             results["8_mobile_390px_overflow_px"] = overflows
 
             assert not console_errors, f"Console errors: {console_errors}"
@@ -641,6 +699,110 @@ def _run_exhibition_flows(cdp, base_url, check_events, wait_ready, results):
     assert cdp.eval_js("return window.location.pathname;") == "/"
     check_events()
     results["7_analytics_and_footer_logout"] = "PASS"
+
+
+def _run_canvas_anonymous_flow(cdp, base_url, dataset, check_events, wait_ready, results, screenshot_dir=""):
+    """Verify anonymous Canvas exploration, presets, optimization preview, and SVG edges."""
+    cdp.navigate_and_wait(f"{base_url}/canvas/")
+    wait_ready(0.7)
+    preset_id = "exhibition-compat-default-deny" if dataset == "exhibition" else "academic-compat-conflict"
+    cdp.eval_js(f"""
+        const sel = document.getElementById('canvas-preset-select');
+        sel.value = '{preset_id}';
+        sel.dispatchEvent(new Event('change'));
+    """)
+    wait_ready(0.8)
+    stage_text = cdp.eval_js("return document.getElementById('canvas-stage').innerText;")
+    stage_lower = stage_text.lower()
+    edge_count = cdp.eval_js("return document.querySelectorAll('#canvas-edges-svg path').length;")
+    assert "incompatible" in stage_lower, f"Expected incompatible status badge on preset {preset_id}, got: {stage_text}"
+    if dataset == "exhibition":
+        assert "unknown (blocked)" in stage_lower, f"Expected Default-Deny Unknown badge on GL-AC02, got: {stage_text}"
+    assert edge_count >= 2, f"Expected SVG connection edges, found {edge_count}"
+
+    # Verify keyboard interaction on accessory node updates inspector
+    inspected_after_key = cdp.eval_js("""
+        const acc = document.querySelector('#canvas-accessories-grid .canvas-node-card');
+        if (!acc) return '';
+        acc.focus();
+        acc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        return document.getElementById('canvas-node-inspector').innerText;
+    """)
+    assert "inspecting" in inspected_after_key.lower(), f"Keyboard Enter on node failed to update inspector: {inspected_after_key}"
+
+    capture_png(cdp, screenshot_dir, f"canvas_{dataset}_desktop_conflict_1440.png")
+
+    # Run optimization preview as anonymous visitor & apply preview to draft only
+    cdp.eval_js("document.getElementById('canvas-optimize-btn').click();")
+    time.sleep(0.9)
+    preview_text = cdp.eval_js("return document.getElementById('canvas-opt-preview-panel').innerText;")
+    assert "apply to draft" in preview_text.lower(), f"Expected feasible optimization preview, got: {preview_text}"
+    cdp.eval_js("document.getElementById('canvas-apply-preview-btn').click();")
+    wait_ready(0.7)
+    capture_png(cdp, screenshot_dir, f"canvas_{dataset}_desktop_optimized_1440.png")
+    check_events()
+    results["0b_canvas_anonymous_explore_and_optimize"] = "PASS"
+
+
+def _run_canvas_authenticated_flow(cdp, base_url, dataset, check_events, wait_ready, results, screenshot_dir=""):
+    """Verify kiosk isolation after sign-in, Undo/Redo, Reset confirm, and explicit Apply Setup to Cart."""
+    # Re-login as demo_shopper since step 7 tested footer logout
+    cdp.navigate_and_wait(f"{base_url}/login/")
+    cdp.eval_js("""
+        document.querySelector('input[name="username"]').value = 'demo_shopper';
+        document.querySelector('input[name="password"]').value = 'StrongPass!987';
+        document.querySelector('form button[type="submit"]').click();
+    """)
+    wait_ready(0.9)
+    cdp.navigate_and_wait(f"{base_url}/canvas/")
+    wait_ready(0.7)
+
+    # Confirm anonymous draft key was isolated/purged cleanly when switching to logged-in user
+    leaked = cdp.eval_js("return Boolean(window.localStorage.getItem('cartiq_canvas_draft_v1_anon'));")
+    assert not leaked, "Anonymous draft must be cleared when switching to an authenticated user"
+
+    # Build a clean compatible 2-item draft + test Undo/Redo & Apply Setup to Cart
+    primary_sku = "NV-LP01" if dataset == "exhibition" else "L1"
+    mouse_sku = "GL-MS02" if dataset == "exhibition" else "M2"
+    cdp.eval_js(f"""
+        const btnP = document.querySelector('.discovery-add-btn[data-sku="{primary_sku}"]');
+        if (btnP) btnP.click();
+    """)
+    wait_ready(0.5)
+    cdp.eval_js(f"""
+        const btnM = document.querySelector('.discovery-add-btn[data-sku="{mouse_sku}"]');
+        if (btnM) btnM.click();
+    """)
+    wait_ready(0.6)
+    cdp.eval_js("""
+        const input = document.getElementById('canvas-budget-input');
+        input.value = '80000';
+        input.dispatchEvent(new Event('change'));
+    """)
+    wait_ready(0.6)
+
+    # Test Undo then Redo
+    assert cdp.eval_js("return !document.getElementById('canvas-undo-btn').disabled;")
+    cdp.eval_js("document.getElementById('canvas-undo-btn').click();")
+    wait_ready(0.4)
+    cdp.eval_js("document.getElementById('canvas-redo-btn').click();")
+    wait_ready(0.4)
+
+    # Explicitly Apply Setup to Cart (cart is empty after step 6 checkout)
+    cdp.eval_js("document.getElementById('canvas-apply-cart-btn').click();")
+    time.sleep(0.8)
+    banner = cdp.eval_js("return document.getElementById('canvas-alert-text').textContent;")
+    assert "saved to your shopping cart" in banner.lower(), f"Expected apply-to-cart confirmation banner, got: {banner}"
+    badge_count = cdp.eval_js("return document.getElementById('cart-badge').textContent.trim();")
+    assert badge_count == "2", f"Expected Cart badge = 2 after Canvas apply, got {badge_count!r}"
+
+    # Verify Reset 2-step inline confirmation clears Canvas draft cleanly without clearing server Cart!
+    cdp.eval_js("document.getElementById('canvas-reset-btn').click();")
+    cdp.eval_js("document.getElementById('canvas-reset-confirm-btn').click();")
+    wait_ready(0.5)
+    assert cdp.eval_js("return document.getElementById('canvas-node-count-label').textContent.trim();") == "0 Nodes"
+    check_events()
+    results["7b_canvas_auth_iso_undo_apply_cart"] = "PASS"
 
 
 if __name__ == "__main__":

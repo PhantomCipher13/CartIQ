@@ -55,6 +55,11 @@
           </a>
         </li>
         <li class="nav-item">
+          <a class="nav-link-cartiq {% if request.resolver_match.url_name == 'canvas' %}active{% endif %}" href="{% url 'canvas' %}">
+            Canvas
+          </a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link-cartiq {% if request.resolver_match.url_name == 'goal_builder' %}active{% endif %}" href="{% url 'goal_builder' %}">
             Setup Studio
             <span class="nav-tag-micro ms-1">Decision AI</span>
@@ -205,6 +210,7 @@
       <div class="col-lg-3 col-md-3 col-6">
         <div class="footer-nav-heading">Intelligence</div>
         <ul class="footer-nav-list">
+          <li><a href="{% url 'canvas' %}">CartIQ Canvas Workspace</a></li>
           <li><a href="{% url 'goal_builder' %}">Setup Decision Studio</a></li>
           <li><a href="{% url 'goal_builder' %}?goal=coding">Coding Workstation</a></li>
           <li><a href="{% url 'goal_builder' %}?goal=gaming">High-Performance Gaming</a></li>
@@ -282,6 +288,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
     reveals.forEach(el => observer.observe(el));
   }
+
+  // Isolate exhibition kiosk Canvas drafts across logouts/account switches
+  document.addEventListener('submit', (ev) => {
+    const form = ev.target;
+    if (form && form.action && form.action.includes('/logout')) {
+      try {
+        [window.localStorage, window.sessionStorage].forEach((store) => {
+          if (!store) return;
+          for (let i = store.length - 1; i >= 0; i -= 1) {
+            const k = store.key(i);
+            if (k && k.startsWith('cartiq_canvas_')) {
+              store.removeItem(k);
+            }
+          }
+        });
+      } catch (e) { /* Ignore storage restrictions */ }
+    }
+  });
 });
 </script>
 

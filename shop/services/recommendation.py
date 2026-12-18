@@ -36,6 +36,89 @@ DEFAULT_WEIGHTS = {
 }
 
 
+def score_eligible_recommendations(
+    eligible_rows: List[Dict[str, Any]],
+    remaining_paise: Optional[int],
+    weights: Optional[Dict[str, float]] = None,
+    limit: int = 5,
+    enforce_budget: bool = True,
+) -> tuple:
+    """
+    Score, deterministically sort, and serialize eligible accessory rows with Pandas.
+
+    Returns (recommendations_list, filtered_dataframe). When enforce_budget is False
+    (no budget set on an exploratory Canvas draft), budget suitability B defaults to 0.0.
+    """
+    if weights is None:
+        weights = DEFAULT_WEIGHTS
+
+    if not eligible_rows:
+        return [], pd.DataFrame()
+
+    df = pd.DataFrame(eligible_rows)
+    if enforce_budget:
+        if remaining_paise is None or remaining_paise <= 0:
+            return [], pd.DataFrame()
+        mask = (df['stock'] > 0) & df['compatible'] & (df['price_paise'] <= remaining_paise)
+    else:
+        mask = (df['stock'] > 0) & df['compatible']
+
+    df_filtered = df[mask].copy()
+    if df_filtered.empty:
+        return [], df_filtered
+
+    df_filtered['C'] = 100.0
+    df_filtered['P'] = df_filtered['priority'].astype(float)
+    if enforce_budget and remaining_paise and remaining_paise > 0:
+        df_filtered['B'] = 100.0 * (remaining_paise - df_filtered['price_paise']) / remaining_paise
+    else:
+        df_filtered['B'] = 0.0
+    df_filtered['R'] = 20.0 * df_filtered['rating']
+
+    w_c = weights.get('compatibility', 0.40)
+    w_p = weights.get('priority', 0.25)
+    w_b = weights.get('budget', 0.20)
+    w_r = weights.get('rating', 0.15)
+
+    df_filtered['score'] = (
+        w_c * df_filtered['C'] +
+        w_p * df_filtered['P'] +
+        w_b * df_filtered['B'] +
+        w_r * df_filtered['R']
+    ).round(2)
+
+    df_sorted = df_filtered.sort_values(
+        by=['score', 'price_paise', 'sku'],
+        ascending=[False, True, True]
+    )
+
+    recommendations = []
+    for _, row in df_sorted.head(limit).iterrows():
+        recommendations.append({
+            'product_id': int(row['product_id']),
+            'sku': row['sku'],
+            'name': row['name'],
+            'category': row['category'],
+            'category_slug': row.get('category_slug', ''),
+            'price_paise': int(row['price_paise']),
+            'price_inr': int(row['price_inr']),
+            'rating': float(row['rating']),
+            'score': float(row['score']),
+            'reason': row['rule_reason'],
+            'compat_reason': row.get('compat_reason', ''),
+            'image_url': row.get('image_url', ''),
+            'components': {
+                'compatibility': round(float(row['C']), 2),
+                'priority': round(float(row['P']), 2),
+                'budget': round(float(row['B']), 2),
+                'rating': round(float(row['R']), 2),
+                'formula': f"{w_c}*C + {w_p}*P + {w_b}*B + {w_r}*R",
+            }
+        })
+
+    return recommendations, df_filtered
+
+
 def get_recommendations(
     cart: Cart,
     weights: Optional[Dict[str, float]] = None,
@@ -241,68 +324,33 @@ def get_recommendations(
         }
 
     # ── Pandas DataFrame Filtering and Scoring ─────────────────────────────────
-    df = pd.DataFrame(eligible_rows)
-
-    # Re-apply Boolean mask on DataFrame as required by blueprint
-    mask = (df['stock'] > 0) & df['compatible'] & (df['price_paise'] <= remaining_paise)
-    df_filtered = df[mask].copy()
-
-    # Calculate component scores:
-    # C: Compatibility constant (100.0)
-    df_filtered['C'] = 100.0
-
-    # P: Priority (0-100)
-    df_filtered['P'] = df_filtered['priority'].astype(float)
-
-    # B: Budget suitability score: 100 * (remaining - price) / remaining
-    df_filtered['B'] = 100.0 * (remaining_paise - df_filtered['price_paise']) / remaining_paise
-
-    # R: Rating score: 20 * rating (rating in [0, 5])
-    df_filtered['R'] = 20.0 * df_filtered['rating']
-
-    # Total weighted score S
-    w_c = weights.get('compatibility', 0.40)
-    w_p = weights.get('priority', 0.25)
-    w_b = weights.get('budget', 0.20)
-    w_r = weights.get('rating', 0.15)
-
-    df_filtered['score'] = (
-        w_c * df_filtered['C'] +
-        w_p * df_filtered['P'] +
-        w_b * df_filtered['B'] +
-        w_r * df_filtered['R']
-    ).round(2)
-
-    # Deterministic multi-column sorting:
-    # 1. Score DESCENDING (highest suitability first)
-    # 2. Price ASCENDING (cheaper wins ties)
-    # 3. SKU ASCENDING (alphabetical tie-breaker)
-    df_sorted = df_filtered.sort_values(
-        by=['score', 'price_paise', 'sku'],
-        ascending=[False, True, True]
+    recommendations, df_filtered = score_eligible_recommendations(
+        eligible_rows=eligible_rows,
+        remaining_paise=remaining_paise,
+        weights=weights,
+        limit=limit,
+        enforce_budget=True,
     )
 
-    # Format recommendations
-    recommendations = []
-    for _, row in df_sorted.head(limit).iterrows():
-        recommendations.append({
-            'product_id': int(row['product_id']),
-            'sku': row['sku'],
-            'name': row['name'],
-            'category': row['category'],
-            'price_paise': int(row['price_paise']),
-            'price_inr': int(row['price_inr']),
-            'rating': float(row['rating']),
-            'score': float(row['score']),
-            'reason': row['rule_reason'],
-            'components': {
-                'compatibility': round(float(row['C']), 2),
-                'priority': round(float(row['P']), 2),
-                'budget': round(float(row['B']), 2),
-                'rating': round(float(row['R']), 2),
-                'formula': f"{w_c}*C + {w_p}*P + {w_b}*B + {w_r}*R",
-            }
-        })
+    if df_filtered.empty:
+        return {
+            'status': 'no_candidates',
+            'cart_total_paise': cart.total_paise,
+            'budget_paise': int(cart.budget * 100),
+            'remaining_paise': remaining_paise,
+            'recommendations': [],
+            'rejected_counts': rejected_counts,
+            'rejected_details': rejected_details,
+            'bundles': {},
+            'message': 'No eligible accessories found matching all compatibility, budget, and stock criteria.',
+        }
+
+    # Strip added extra keys if legacy callers inspect strict recommendation keys
+    # (preserve additive compatibility cleanly without breaking existing contract)
+    for rec in recommendations:
+        rec.pop('category_slug', None)
+        rec.pop('compat_reason', None)
+        rec.pop('image_url', None)
 
     # ── Module 4: Bundle Suggestions ──────────────────────────────────────────
     # Generate 3 distinct bundle concepts from the ranked candidate DataFrame:

@@ -49,6 +49,11 @@ urlpatterns = [
     path('setup/builder/', views.goal_builder_view, name='goal_builder'),
     path('setup/builder/optimize/', views.goal_builder_optimize_api, name='goal_builder_optimize_api'),
 
+    # Stage D: Interactive CartIQ Canvas V1
+    path('canvas/', views.canvas_view, name='canvas'),
+    path('canvas/evaluate/', views.canvas_evaluate_api, name='canvas_evaluate_api'),
+    path('canvas/optimize/', views.canvas_optimize_api, name='canvas_optimize_api'),
+
     # Checkout & Orders (Phase 06)
     path('checkout/', views.checkout_view, name='checkout'),
     path('checkout/confirm/', views.checkout_confirm, name='checkout_confirm'),

@@ -1,0 +1,348 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}CartIQ Canvas — Visual Hardware Setup Builder{% endblock %}
+
+{% block content %}
+<div class="canvas-shell" id="cartiq-canvas-root">
+  <!-- Required CSRF token for anonymous and authenticated AJAX mutations -->
+  <form class="d-none" aria-hidden="true">{% csrf_token %}</form>
+
+  <!-- ===== TOP COMMAND BAR ===== -->
+  <header class="canvas-command-bar" aria-label="Canvas workspace controls">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div>
+          <span class="canvas-mono-label d-block" style="color: #60A5FA;">[03] CARTIQ CANVAS // VISUAL SETUP WORKSPACE</span>
+          <h1 class="h5 mb-0 fw-bold text-white d-flex align-items-center gap-2">
+            <span>Assemble &amp; Verify Setup</span>
+            <span class="canvas-status-pill canvas-pill-neutral">
+              {% if dataset_mode == 'exhibition' %}Exhibition · {{ product_count }} SKUs{% else %}Academic · {{ product_count }} SKUs{% endif %}
+            </span>
+          </h1>
+        </div>
+
+        <!-- Goal, Strategy, Algorithm Controls -->
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div>
+            <label for="canvas-goal-select" class="visually-hidden">Shopping Goal</label>
+            <select id="canvas-goal-select" class="canvas-select" aria-label="Shopping Goal">
+              {% for goal in canvas_bootstrap.goals %}
+                <option value="{{ goal.key }}" {% if goal.key == canvas_config.initial_goal %}selected{% endif %}>Goal: {{ goal.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="canvas-strategy-select" class="visually-hidden">Optimization Strategy</label>
+            <select id="canvas-strategy-select" class="canvas-select" aria-label="Optimization Strategy">
+              {% for strat in canvas_bootstrap.strategies %}
+                <option value="{{ strat.key }}">Strategy: {{ strat.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="canvas-algo-select" class="visually-hidden">Search Algorithm</label>
+            <select id="canvas-algo-select" class="canvas-select" aria-label="Search Algorithm">
+              {% for algo in canvas_bootstrap.algorithms %}
+                <option value="{{ algo.key }}">{{ algo.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Draft History, Presets, Cart Sync -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if canvas_bootstrap.presets %}
+          <div>
+            <label for="canvas-preset-select" class="visually-hidden">Load Demo Scenario</label>
+            <select id="canvas-preset-select" class="canvas-select" aria-label="Load Demo Scenario">
+              <option value="">Demo Scenarios...</option>
+              {% for preset in canvas_bootstrap.presets %}
+                <option value="{{ preset.id }}" {% if preset.id == canvas_config.initial_preset %}selected{% endif %}>{{ preset.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <button type="button" id="canvas-load-cart-btn" class="canvas-btn-ghost" title="Load items from your saved shopping cart">
+            <i class="bi bi-bag-check me-1" aria-hidden="true"></i>Load My Cart
+          </button>
+        {% endif %}
+
+        <button type="button" id="canvas-undo-btn" class="canvas-btn-ghost" aria-label="Undo last draft edit" disabled>
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Undo
+        </button>
+        <button type="button" id="canvas-redo-btn" class="canvas-btn-ghost" aria-label="Redo draft edit" disabled>
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Redo
+        </button>
+
+        <div class="d-inline-flex align-items-center gap-1" id="canvas-reset-wrap">
+          <button type="button" id="canvas-reset-btn" class="canvas-btn-ghost">
+            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Reset
+          </button>
+          <button type="button" id="canvas-reset-confirm-btn" class="canvas-btn-ghost border-danger text-danger d-none">
+            Confirm Reset
+          </button>
+          <button type="button" id="canvas-reset-cancel-btn" class="canvas-btn-ghost d-none">
+            Cancel
+          </button>
+        </div>
+
+        <span id="canvas-sync-pill" class="canvas-status-pill canvas-pill-neutral" aria-live="polite">
+          Synced
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Accessibility Live Status Banner -->
+  <div id="canvas-alert-region" class="container-fluid px-3 pt-2 d-none" aria-live="assertive">
+    <div id="canvas-alert-box" class="alert py-2 px-3 mb-0 d-flex align-items-center justify-content-between gap-2" role="alert">
+      <span id="canvas-alert-text" class="small"></span>
+      <button type="button" id="canvas-alert-close" class="btn-close btn-close-white btn-sm" aria-label="Dismiss alert"></button>
+    </div>
+  </div>
+
+  <!-- ===== 3-PANE INTERACTIVE CANVAS GRID ===== -->
+  <div class="canvas-grid">
+
+    <!-- PANE A: LEFT HARDWARE DISCOVERY PANEL -->
+    <aside class="canvas-panel" aria-label="Hardware Discovery Panel">
+      <div class="canvas-panel-header">
+        <div>
+          <span class="canvas-mono-label">[01] Hardware Discovery</span>
+          <div class="small fw-semibold text-white">Verified Catalogue</div>
+        </div>
+        <span id="canvas-discovery-count" class="canvas-mono-num small text-secondary">{{ product_count }} SKUs</span>
+      </div>
+
+      <div class="p-3 border-bottom" style="border-color: var(--border-dark-hairline) !important;">
+        <label for="canvas-search-input" class="visually-hidden">Search products by name, brand, or SKU</label>
+        <input type="search" id="canvas-search-input" class="canvas-input w-100 mb-2"
+               placeholder="Search laptop, hub, mouse, SKU...">
+
+        <div class="d-flex gap-1 mb-2" role="group" aria-label="Filter by product role">
+          <button type="button" class="canvas-cat-chip active" data-role-filter="all">All Roles</button>
+          <button type="button" class="canvas-cat-chip" data-role-filter="primary">Primaries</button>
+          <button type="button" class="canvas-cat-chip" data-role-filter="accessory">Accessories</button>
+        </div>
+
+        <div class="d-flex flex-wrap gap-1" id="canvas-category-chips" role="group" aria-label="Filter by category">
+          <button type="button" class="canvas-cat-chip active" data-cat-filter="all">All Categories</button>
+          {% for cat in canvas_bootstrap.categories %}
+            <button type="button" class="canvas-cat-chip" data-cat-filter="{{ cat.slug }}">{{ cat.name }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="canvas-discovery-scroll" id="canvas-discovery-list" aria-label="Filtered products list">
+        <!-- Populated dynamically by canvas.js -->
+      </div>
+    </aside>
+
+    <!-- PANE B: CENTER VISUAL SETUP WORKSPACE -->
+    <section class="canvas-panel d-flex flex-column" aria-label="Visual Setup Graph Workspace">
+      <div class="canvas-panel-header flex-wrap">
+        <div class="d-flex align-items-center gap-2">
+          <span class="canvas-mono-label">[02] Setup Graph</span>
+          <span id="canvas-compat-badge" class="canvas-status-pill canvas-pill-neutral">No Primary Selected</span>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="form-check form-switch mb-0 small">
+            <input class="form-check-input" type="checkbox" id="canvas-preserve-primary-toggle">
+            <label class="form-check-label text-secondary" for="canvas-preserve-primary-toggle">Lock Primary on Optimize</label>
+          </div>
+          <span class="canvas-mono-num small text-secondary" id="canvas-node-count-label">0 Nodes</span>
+        </div>
+      </div>
+
+      <!-- Dotted Grid Stage + SVG Edge Layer -->
+      <div class="canvas-workspace-stage flex-grow-1" id="canvas-stage">
+        <svg id="canvas-edges-svg" class="canvas-edges-svg" aria-hidden="true"></svg>
+
+        <div class="canvas-stage-content" id="canvas-stage-content">
+          <!-- Multi-primary or Min-Specs Warning Banner -->
+          <div id="canvas-stage-warnings" class="mb-3 d-none"></div>
+
+          <!-- Empty State vs Node Graph -->
+          <div id="canvas-empty-state" class="text-center py-5 px-3">
+            <div class="mb-3">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                    style="width: 56px; height: 56px; background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.35); color: #60A5FA;">
+                <i class="bi bi-diagram-3 fs-4" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h2 class="h5 text-white fw-semibold mb-2">Start Building Your Verified Setup</h2>
+            <p class="text-secondary small mx-auto mb-3" style="max-width: 440px;">
+              Choose a laptop anchor from <strong>Hardware Discovery</strong> on the left, load a demo scenario above, or generate an optimal setup directly in the inspector.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2" id="canvas-quick-starters"></div>
+          </div>
+
+          <div id="canvas-graph-nodes" class="d-none">
+            <div class="canvas-primary-wrap" id="canvas-primary-slot"></div>
+            <div class="canvas-accessories-grid" id="canvas-accessories-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Node Technical Inspector Bar -->
+      <div class="canvas-node-detail-bar" id="canvas-node-inspector" aria-live="polite">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="small text-secondary">
+            Click any product node on the Canvas to inspect specifications, compatibility reasoning, or one-click compatible swaps.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE C: RIGHT INTELLIGENCE INSPECTOR -->
+    <aside class="canvas-panel canvas-pane-inspector" aria-label="Setup Intelligence Inspector">
+      <div class="canvas-panel-header">
+        <div>
+          <span class="canvas-mono-label">[03] Intelligence Inspector</span>
+          <div class="small fw-semibold text-white">Budget · Essentials · Optimization</div>
+        </div>
+        <span id="canvas-fp-short" class="canvas-mono-num small text-secondary">#------</span>
+      </div>
+
+      <!-- 1. Live Cost & 5-State Budget Block -->
+      <div class="canvas-inspector-section">
+        <div class="d-flex justify-content-between align-items-baseline mb-1">
+          <span class="canvas-mono-label">Draft Setup Total</span>
+          <span id="canvas-budget-state-badge" class="canvas-status-pill canvas-pill-neutral">No Budget</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+          <div class="h3 mb-0 fw-bold text-white canvas-mono-num" id="canvas-total-cost-display">&#8377;0</div>
+          <div class="small text-end">
+            <span class="text-secondary d-block" id="canvas-remaining-label">Remaining Budget</span>
+            <strong class="canvas-mono-num text-white" id="canvas-remaining-value">--</strong>
+          </div>
+        </div>
+
+        <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.08);">
+          <div id="canvas-budget-progress-bar" class="progress-bar bg-primary" role="progressbar"
+               aria-label="Budget utilization"
+               style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+          <label for="canvas-budget-input" class="small text-secondary mb-0">Target Budget (INR)</label>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="canvas-no-budget-toggle">
+            <label class="form-check-label small text-secondary" for="canvas-no-budget-toggle">No Budget Cap</label>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <input type="number" id="canvas-budget-input" class="canvas-input canvas-mono-num w-100"
+                 min="100" max="10000000" step="500" aria-label="Target budget in rupees" value="65000">
+        </div>
+        <input type="range" id="canvas-budget-slider" class="form-range"
+               min="15000" max="250000" step="1000" aria-label="Adjust target budget slider" value="65000">
+      </div>
+
+      <!-- 2. Goal Coverage & Missing Essentials -->
+      <div class="canvas-inspector-section">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="canvas-mono-label">Goal Requirements</span>
+          <span id="canvas-essentials-badge" class="canvas-status-pill canvas-pill-neutral">Pending</span>
+        </div>
+        <div id="canvas-goal-slots" class="d-flex flex-wrap gap-1 mb-2"></div>
+        <div id="canvas-missing-essentials-msg" class="small text-warning d-none"></div>
+      </div>
+
+      <!-- 3. Optimize Setup Engine + Before/After Diff Preview -->
+      <div class="canvas-inspector-section">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="canvas-mono-label">Setup Optimizer</span>
+          <span class="small text-secondary" id="canvas-locked-summary">0 locked</span>
+        </div>
+        <button type="button" id="canvas-optimize-btn" class="canvas-btn-accent w-100 d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-sliders2-vertical" aria-hidden="true"></i>
+          <span>Optimize Draft Setup</span>
+        </button>
+
+        <!-- Optimization Preview Diff Container -->
+        <div id="canvas-opt-preview-panel" class="canvas-diff-box mt-3 d-none" aria-live="polite">
+          <!-- Populated dynamically when /canvas/optimize/ returns -->
+        </div>
+      </div>
+
+      <!-- 4. Explainable Compatible Additions -->
+      <div class="canvas-inspector-section">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="canvas-mono-label">Explainable Suggestions</span>
+          <span class="small text-secondary">Ranked via Formula S</span>
+        </div>
+        <div id="canvas-suggestions-list" class="d-flex flex-column gap-2"></div>
+      </div>
+
+      <!-- 5. Explicit Apply to Cart & Separate Checkout -->
+      <div class="p-3">
+        {% if user.is_authenticated %}
+          <div class="small text-secondary mb-2" id="canvas-apply-cart-note">
+            No cart items are changed until you confirm <strong>Apply Setup to Cart</strong>.
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="button" id="canvas-apply-cart-btn" class="canvas-btn-success w-100">
+              <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Apply Setup to Cart
+            </button>
+
+            <div id="canvas-apply-confirm-box" class="canvas-diff-box d-none">
+              <div class="small text-white fw-semibold mb-1" id="canvas-apply-confirm-title">Confirm Cart Update</div>
+              <div class="small text-secondary mb-2" id="canvas-apply-confirm-desc">
+                Your live shopping cart currently holds items. Replace your active cart with this Canvas setup or merge into it?
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="canvas-confirm-replace-btn" class="canvas-btn-success flex-grow-1">
+                  Replace Cart &amp; Apply
+                </button>
+                <button type="button" id="canvas-confirm-merge-btn" class="canvas-btn-ghost flex-grow-1">
+                  Merge Items
+                </button>
+                <button type="button" id="canvas-confirm-cancel-btn" class="canvas-btn-ghost">
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <a href="{% url 'checkout' %}" id="canvas-checkout-link"
+               class="canvas-btn-ghost text-center text-decoration-none {% if not canvas_user_snapshot.has_items %}d-none{% endif %}">
+              <i class="bi bi-shield-check me-1 text-success" aria-hidden="true"></i>Proceed to Checkout
+            </a>
+          </div>
+        {% else %}
+          <div class="small text-secondary mb-2">
+            Exploring anonymously in Canvas. Sign in to save this verified configuration to your Cart and proceed to Checkout.
+          </div>
+          <a href="{% url 'login' %}?next={% url 'canvas' %}" class="canvas-btn-accent w-100 d-block text-center text-decoration-none">
+            Sign In to Apply to Cart
+          </a>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Safe JSON Bootstrap Payloads -->
+{{ canvas_bootstrap|json_script:"canvas-bootstrap-data" }}
+{{ canvas_user_snapshot|json_script:"canvas-user-snapshot-data" }}
+{{ canvas_config|json_script:"canvas-config-data" }}
+<script id="canvas-urls-data" type="application/json">
+{
+  "evaluate": "{% url 'canvas_evaluate_api' %}",
+  "optimize": "{% url 'canvas_optimize_api' %}",
+  "bundle_add": "{% url 'cart_add_bundle' %}",
+  "cart": "{% url 'cart' %}",
+  "checkout": "{% url 'checkout' %}"
+}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'shop/js/canvas.js' %}"></script>
+{% endblock %}

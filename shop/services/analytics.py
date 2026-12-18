@@ -17,6 +17,52 @@ from shop.formatting import format_inr_paise
 from shop.models import Cart, Order, OrderItem, Product
 
 
+def classify_budget_status(total_paise: int, budget_paise: Optional[int], item_count: Optional[int] = None) -> dict:
+    """
+    Classify budget state using exact integer-paise arithmetic (avoids float drift at 90% and 100%).
+    Shared across cart analytics and CartIQ Canvas budget evaluation.
+    """
+    remaining_paise = (budget_paise - total_paise) if budget_paise is not None else None
+    is_over_budget = (remaining_paise is not None and remaining_paise < 0)
+
+    if budget_paise and budget_paise > 0:
+        utilization_pct = round(total_paise / budget_paise * 100, 2)
+    else:
+        utilization_pct = None
+
+    if budget_paise is None or budget_paise <= 0:
+        budget_status = 'no_budget'
+        budget_status_label = 'No Budget Configured'
+    elif total_paise > budget_paise:
+        budget_status = 'over_budget'
+        budget_status_label = 'Over Budget'
+    elif total_paise == budget_paise:
+        budget_status = 'budget_reached'
+        budget_status_label = 'Budget Reached'
+    elif total_paise * 10 >= budget_paise * 9:
+        budget_status = 'near_limit'
+        budget_status_label = 'Near Budget Limit'
+    else:
+        budget_status = 'within_budget'
+        budget_status_label = 'Within Budget'
+
+    result = {
+        'cart_total_paise': total_paise,
+        'cart_total_inr': _fmt(total_paise),
+        'budget_paise': budget_paise,
+        'budget_inr': _fmt(budget_paise) if budget_paise is not None else None,
+        'remaining_paise': remaining_paise,
+        'remaining_inr': _fmt(abs(remaining_paise)) if remaining_paise is not None else None,
+        'is_over_budget': is_over_budget,
+        'utilization_pct': utilization_pct,
+        'budget_status': budget_status,
+        'budget_status_label': budget_status_label,
+    }
+    if item_count is not None:
+        result['item_count'] = item_count
+    return result
+
+
 def compute_cart_analytics(cart) -> dict:
     """
     Compute all relevant cart metrics.
@@ -43,44 +89,7 @@ def compute_cart_analytics(cart) -> dict:
     """
     total_paise = cart.total_paise
     budget_paise = int(cart.budget * 100) if cart.budget is not None else None
-    remaining_paise = (budget_paise - total_paise) if budget_paise is not None else None
-    is_over_budget = (remaining_paise is not None and remaining_paise < 0)
-
-    if budget_paise and budget_paise > 0:
-        utilization_pct = round(total_paise / budget_paise * 100, 2)
-    else:
-        utilization_pct = None
-
-    # Exact integer-paise threshold classification (avoids float drift at 90% and 100%)
-    if budget_paise is None or budget_paise <= 0:
-        budget_status = 'no_budget'
-        budget_status_label = 'No Budget Configured'
-    elif total_paise > budget_paise:
-        budget_status = 'over_budget'
-        budget_status_label = 'Over Budget'
-    elif total_paise == budget_paise:
-        budget_status = 'budget_reached'
-        budget_status_label = 'Budget Reached'
-    elif total_paise * 10 >= budget_paise * 9:
-        budget_status = 'near_limit'
-        budget_status_label = 'Near Budget Limit'
-    else:
-        budget_status = 'within_budget'
-        budget_status_label = 'Within Budget'
-
-    return {
-        'cart_total_paise': total_paise,
-        'cart_total_inr': _fmt(total_paise),
-        'budget_paise': budget_paise,
-        'budget_inr': _fmt(budget_paise) if budget_paise is not None else None,
-        'remaining_paise': remaining_paise,
-        'remaining_inr': _fmt(abs(remaining_paise)) if remaining_paise is not None else None,
-        'is_over_budget': is_over_budget,
-        'utilization_pct': utilization_pct,
-        'budget_status': budget_status,
-        'budget_status_label': budget_status_label,
-        'item_count': cart.item_count,
-    }
+    return classify_budget_status(total_paise, budget_paise, item_count=cart.item_count)
 
 
 def _fmt(paise: int) -> str:

@@ -1,14 +1,14 @@
 # CartIQ — Known Issues, Risk Matrix & Audit Findings
 
-**Updated Date**: 2026-12-18 (Stage C)  
+**Updated Date**: 2026-12-18 (Stage D)  
 **Branch**: `frontend-redesign`  
-**Audit Conducted By**: Stage C Performance Engineering & Offline Exhibition Environment Sprint
+**Audit Conducted By**: Stage D Interactive CartIQ Canvas V1 Sprint
 
 ---
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, and Stage C **Performance / Exhibition / Offline Asset** findings have been **RESOLVED** and covered by automated tests (`142 / 142`: `test_stage_c_performance.py`, `test_stage_b_ecosystem.py`, `test_stage_a_faculty.py`, `test_recovery_regressions.py`, `test_adversarial_verification.py`, `test_checkout_and_analytics.py`) and verified in offline headless Chrome across both the 15-SKU academic DB and 80-SKU exhibition DB.
+- All **Critical**, **High**, Stage C **Performance / Exhibition / Offline Asset**, and Stage D **CartIQ Canvas V1** findings have been **RESOLVED** and covered by automated tests (`154 / 154`: adds `test_stage_d_canvas.py` spanning academic and 80-SKU exhibition tests) and verified in offline headless Chrome across desktop (`1440px`), tablet (`768px`), and mobile (`390px`).
 
 ---
 
@@ -30,6 +30,8 @@
    Bounded backtracking caps traversal at `node_limit=10,000` nodes / `timeout_seconds=2.0`. While all `8 / 8` 80-SKU benchmark scenarios now complete to exact optimality (`0` truncations), significantly larger future catalogues (`100s–1000s` SKUs) or explicit low `node_limit` values still safely trigger `truncated_feasible` or `truncated_infeasible` without falsely claiming optimality.
 3. **[ENV-01] Secondary System Python Blocked by Windows Application Control**:
    Always run commands using `.venv\Scripts\python.exe` (`Python 3.11.9`, `Django 5.2.19`, `Pandas 3.1.1`, `NumPy 2.4.6`, `Pillow 13.0.0`). Host Python binaries outside `.venv` may remain blocked by OS policy.
-4. **[UI-PENDING] Passes 03–08 Visual Alignment & Product Asset Generation**:
-   - CartIQ Canvas interactivity, full Passes 03–08 styling across Catalogue/Cart/Studio/Checkout/Analytics/Auth, studio product photography generation for all 80 SKUs (`ASSET_MANIFEST.md`), `/favicon.ico`, and optional post-V1 ML remain intentionally deferred to their upcoming dedicated sprints.
+4. **[UI-PENDING] Passes 03–08 Storefront Alignment & Product Asset Generation**:
+   - CartIQ Canvas V1 (`/canvas/`) is now complete; remaining storefront passes (Catalogue, Product Detail, Cart, Decision Studio, Checkout/Orders/Analytics/Auth visual alignment, studio product photography generation for all 80 SKUs in `ASSET_MANIFEST.md`, `/favicon.ico`, and optional post-V1 ML) remain intentionally deferred to their upcoming dedicated sprints.
+   - Canvas draft remains client-side per-user (`localStorage`) in V1 until explicit **Apply Setup to Cart** (no separate multi-slot named setup database model yet).
+   - Fixed pre-existing Bootstrap `.g-5` + non-wrapping `.badge.font-monospace` mobile `390px` horizontal bleed (`overflow-x: clip` + badge wrap) discovered during Stage D Chromium testing.
    - `DJANGO_SECURE_HSTS_PRELOAD` defaults to `False` (`security.W021` under `check --deploy`) unless enabled via environment variable so local domains are not preloaded unintentionally.

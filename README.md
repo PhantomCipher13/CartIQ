@@ -7,7 +7,7 @@
 [![Pandas](https://img.shields.io/badge/Pandas-Vectorized%20Scoring-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3%20(Local)-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-059669)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-142%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-154%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
 [![License](https://img.shields.io/badge/License-Academic%20Evaluation-indigo)](LICENSE)
 
 ---
@@ -37,7 +37,8 @@ CartIQ Architecture
 ├── shop/services/optimization.py         # Dual-policy greedy cart substitution & bundle generator
 ├── shop/services/advanced_optimization.py# CSP Bounded Backtracking setup builder (4 profiles, 3 strategies)
 ├── shop/services/benchmarks.py           # 5 scenario benchmark suite (Greedy vs Backtracking)
-├── shop/services/analytics.py            # Realized vs Potential savings & budget utilization analytics
+├── shop/services/analytics.py            # Realized vs Potential savings & 5-state budget analytics
+├── shop/services/canvas.py               # Interactive 3-pane CartIQ Canvas stateless evaluation & optimization preview
 ├── shop/static/shop/css/cartiq.css       # Centralized design system tokens, WCAG AA, reduced motion
 └── shop/static/shop/img/                 # 8 custom standalone vector SVG schematics (zero external CDNs)
 ```
@@ -226,10 +227,9 @@ CartIQ/
    - Set budget to **₹54,000** (notice the gauge turns **Danger Red**, disabling checkout).
    - Lock the laptop and mouse.
    - Run the **CartIQ Optimizer**: examine the side-by-side Before/After substitution proposal and accept it to bring the cart within budget atomically.
-4. **Decision Studio Setup Builder (`/setup/builder/`)**:
-   - Synthesize a **Coding Setup** under a **₹60,000** budget using **Bounded Backtracking**.
-   - Inspect live telemetry: nodes explored, compute duration in ms, and search status (`STATUS_EXACT_OPTIMAL`).
-   - Click "Replace Cart with this Setup".
+4. **CartIQ Canvas (`/canvas/`) & Decision Studio (`/setup/builder/`)**:
+   - Visually assemble hardware configurations on the 3-pane **CartIQ Canvas** (`/canvas/`), inspect physical/protocol compatibility (`compatible`, `incompatible`, `unknown` Default-Deny), fill missing essential slots, lock protected devices, drag the target budget slider, preview Before/After optimizations, and explicitly **Apply Setup to Cart** before checkout.
+   - Compare **Bounded Backtracking** vs **Greedy** telemetry directly in `/setup/builder/`.
 5. **Atomic Checkout & Spend Analytics (`/checkout/` → `/analytics/`)**:
    - Confirm order with idempotency protection and Compare-and-Swap inventory locking.
    - View historical receipts with frozen pricing snapshots.

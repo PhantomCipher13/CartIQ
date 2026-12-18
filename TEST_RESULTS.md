@@ -1,10 +1,22 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-18 (Stage C: Performance Engineering & Exhibition Environment)  
+**Execution Date**: 2026-12-18 (Stage D: Interactive CartIQ Canvas V1)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
-**Total Automated Tests Passed**: **142 / 142 tests (100% Pass Rate)** (`120` Django + `22` Phase 00)  
-**Browser End-to-End Verification**: **PASS on Both Academic (15-SKU) & Exhibition (80-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors)**
+**Total Automated Tests Passed**: **154 / 154 tests (100% Pass Rate)** (`132` Django + `22` Phase 00)  
+**Browser End-to-End Verification**: **PASS on Both Academic (15-SKU) & Exhibition (80-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `1440px` / `768px` / `390px`)**
+
+---
+
+## 0. Stage D Verification Summary (CartIQ Canvas V1)
+
+- **New Canvas Suite (`shop/tests/test_stage_d_canvas.py`)**: **12 / 12 PASS** covering anonymous non-mutation, per-user cart snapshot isolation, all 5 integer-paise budget states + client-price rejection, Default-Deny `unknown` vs explicit `incompatible` vs `compatible`, missing goal essentials, optimization previews across all 4 goals & 3 strategies (plus greedy), lock preservation + diff classification, `proven_infeasible` vs `truncated_*`, stale `cart_fingerprint` & price shift `409` rollbacks, stock drop / incompatible `replace_cart=True` rollback, `32 KB` / `20`-item / `6,000`-node anonymous workload caps, **`4`-query bounded evaluation (`assertNumQueries(4)`)**, and all **5** 80-SKU Exhibition presets.
+- **Full Django Suite (`.venv\Scripts\python.exe manage.py test shop.tests`)**: **`132 / 132` OK** (`76.370s`).
+- **Pure-Python Phase 00 Suite (`.venv\Scripts\python.exe exercises/phase00_filter.py`)**: **`22 / 22` OK** (`0.001s`).
+- **Sanitized Headless Chrome E2E (`e2e_browser.py --offline`)**:
+  - `--dataset exhibition --offline`: **PASS** (incl. anonymous Canvas Default-Deny + SVG edges + keyboard inspector + optimization preview, login kiosk isolation check, Undo/Redo, Apply Setup to Cart `#cart-badge == 2`, inline Reset, Tablet `768px` `0px` overflow, Mobile `390px` `0px` overflow on `/`, `/products/`, `/setup/builder/`, `/canvas/`).
+  - `--dataset academic --offline`: **PASS** (`0` console errors, `0` network errors, `0px` overflow across desktop/tablet/mobile).
+- **Stage C Baseline Retest (`run_benchmark --expanded --expanded-catalog`)**: `5 / 5` core scenarios (`BT 4/5`, `GR 3/5`), `100 / 100` BF-vs-BT seeded scenarios (`0` mismatches, `0` truncated), `8 / 8` 80-SKU scenarios (`BT 5/8`, `0` truncated, `3,222` nodes in `58.89 ms`, `Constraint Violations = 0`).
 
 ---
 
