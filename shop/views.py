@@ -153,13 +153,27 @@ def home(request):
         .order_by('name')
     )
     # Standout products across primary and accessory categories for the curated showcase
-    curated_skus = ['L2', 'H1', 'M2', 'S1', 'L1', 'NB1']
+    academic_skus = ['L2', 'H1', 'M2', 'S1', 'L1', 'NB1']
+    exhibition_skus = ['NV-LP02', 'VL-HB03', 'GL-MS02', 'AT-ST02', 'NV-LP01', 'EC-AU03']
     curated_products = list(
-        Product.objects.filter(active=True, sku__in=curated_skus)
+        Product.objects.filter(active=True, sku__in=academic_skus)
         .select_related('category')
     )
-    sku_order = {sku: idx for idx, sku in enumerate(curated_skus)}
-    curated_products.sort(key=lambda p: sku_order.get(p.sku, 99))
+    active_skus = academic_skus
+    if not curated_products:
+        curated_products = list(
+            Product.objects.filter(active=True, sku__in=exhibition_skus)
+            .select_related('category')
+        )
+        active_skus = exhibition_skus
+    if not curated_products:
+        curated_products = list(
+            Product.objects.filter(active=True, stock__gte=1)
+            .select_related('category')
+            .order_by('-rating', 'sku')[:6]
+        )
+    sku_order = {sku: idx for idx, sku in enumerate(active_skus)}
+    curated_products.sort(key=lambda p: (sku_order.get(p.sku, 99), p.sku))
 
     return render(request, 'shop/home.html', {
         'featured': featured,

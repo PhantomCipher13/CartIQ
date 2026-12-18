@@ -20,6 +20,24 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage C: Performance Engineering & Exhibition Environment (`2026-12-18`)
+
+Date: `2026-12-18` / Branch: `frontend-redesign` / Status: **Stage C Verified — 142/142 Automated Tests + Offline Academic & Exhibition Chrome E2E Passed**
+
+1. **Request-Scoped Compatibility & Branch-and-Bound Optimization**:
+   - Added `load_compatibility_map` and ephemeral request-scoped `RequestCompatibilityChecker` (`shop/services/compatibility.py`) eliminating N+1 ORM queries inside recursion without introducing global stale caches or skipping live DB checks in `accept_optimization_proposal`.
+   - Updated `_solve_backtracking`, `_solve_greedy`, and `_solve_brute_force_reference` (`shop/services/advanced_optimization.py`) with precomputed `_CandidateEntry` utilities, primary-first category ordering, lazy per-primary slice memoization, strategy-specific ordering, and sound strategy-coupled Branch-and-Bound upper-bound pruning (`node_limit=10,000`, `timeout_seconds=2.0` unchanged).
+   - **Measured 80-SKU Benchmark Impact**: SQL queries dropped **`17,227 -> 16`** (`<= 2`/call), runtime dropped **`6,020.69 ms -> 49.29 ms`**, and truncated 80-SKU runs dropped **`3/8 -> 0/8`** (`0` constraint violations). `100` seeded BF-vs-BT runs executed in `2` SQL queries (`capped_category_draws: 0`, `0` mismatches).
+2. **Isolated Innovation Village Exhibition DB (`prepare_exhibition_db`)**:
+   - Added `CARTIQ_ENV=academic|exhibition` (`db.sqlite3` vs `db_exhibition.sqlite3`) and `CARTIQ_DB_PATH` in `cartiq/settings.py` + `*.sqlite3` rules in `.gitignore`.
+   - Added [`prepare_exhibition_db.py`](shop/management/commands/prepare_exhibition_db.py) building a clean 80-product DB with synthetic showcase users (`exhibition_coder`, `exhibition_gamer`, `exhibition_creator`) + order, plus anti-95-product mixing guards in `seed_demo.py` and `import_catalogue.py`.
+3. **100% Offline Booth Assets & Homepage Showcase Fallback**:
+   - Vendored Bootstrap 5.3.3 CSS/JS, Bootstrap Icons 1.11.3, and Inter/Plus Jakarta Sans/JetBrains Mono WOFF2 fonts locally under `shop/static/shop/vendor/` (zero CDN URLs in `base.html` or `cartiq.css`).
+   - Updated `views.py` `home()` + `home.html` so `/` populates curated products cleanly under both 15-SKU academic and 80-SKU exhibition catalogues.
+   - Added `shop/tests/test_stage_c_performance.py` (`9` tests -> `120` Django + `22` Phase 00 = `142/142`) and `--dataset exhibition --offline` support in `shop/tests/e2e_browser.py`.
+
+---
+
 ## Session handoff — Sprint 02 & 03: Faculty Completion (Stage A) & Expanded 80-Product Ecosystem (Stage B) (`2026-12-16`)
 
 Date: `2026-12-16` / Branch: `frontend-redesign` / Status: **Stage A (`609829d`) & Stage B Complete — 133/133 Tests + 8/8 Browser E2E Passed**

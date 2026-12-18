@@ -105,7 +105,12 @@ class Command(BaseCommand):
             opt = exp['optimality_verification']
             gr_lim = exp['greedy_limitations']
             perf = exp['performance']
+            meth = exp.get('methodology', {})
             self.stdout.write(f"Seeds Evaluated : {exp['seed_range']} ({exp['scenario_count']} scenarios)")
+            self.stdout.write(
+                f"Subpool Cap     : {meth.get('max_subpool_per_cat')} items/cat "
+                f"(capped draws: {meth.get('capped_category_draws', 0)})"
+            )
             self.stdout.write(
                 f"Feasibility     : Brute-Force {feas['brute_force_exact']}/{exp['scenario_count']} | "
                 f"Backtracking {feas['backtracking']}/{exp['scenario_count']} | "

@@ -13,7 +13,8 @@ CartIQ separates concerns cleanly into distinct tiers:
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        Presentation Tier                               │
-│  - Bootstrap 5.3.3 + Custom CSS (cartiq.css)                           │
+│  - Offline-Vendored Bootstrap 5.3.3 + Icons 1.11.3 + Self-Hosted Fonts │
+│  - Local Plotly.js 2.35.2 + Custom CSS (cartiq.css)                    │
 │  - Vanilla JavaScript (cart.js) using modern Fetch API                │
 │  - Accessible Semantic HTML5 Templates (shop/templates/shop/)          │
 │  - CSRF Token Integration via <meta name="csrf-token">                 │
@@ -45,8 +46,9 @@ CartIQ separates concerns cleanly into distinct tiers:
 │                         Data Persistence Tier                          │
 │  - Django ORM Models (shop/models.py)                                  │
 │  - DecimalField Exact Monetary Storage                                 │
-│  - Relational Integrity (UniqueConstraints, ForeignKeys, select_for_update)
-│  - SQLite 3 (db.sqlite3)                                               │
+│  - Relational Integrity (UniqueConstraints, ForeignKeys)               │
+│  - Environment-Isolated SQLite (academic db.sqlite3 vs                 │
+│    exhibition db_exhibition.sqlite3 via CARTIQ_ENV / CARTIQ_DB_PATH)   │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -105,12 +107,12 @@ Under no circumstances is Python `float` used for monetary storage, summation, o
 ### 3.4. Advanced Combinatorial Setup Optimizer (`shop/services/advanced_optimization.py`)
 - **Model**: Multi-Category Constraint Satisfaction Problem (CSP).
 - **Complexity**: Unpruned search space is $|\Omega| = \prod_{i=1}^m (|D_i| + 1)$.
-- **Pruning Heuristic (Branch & Bound)**:
+- **Request-Scoped Compatibility Caching (`RequestCompatibilityChecker`)**:
+  Bulk-loads explicit `Compatibility` records once per search call (`load_compatibility_map` — single SQL query) and lazily memoizes `(primary_id, accessory_id)` compatibility evaluations and per-primary category slices strictly inside the request lifecycle (zero global cache staleness).
+- **Branch-and-Bound Cost & Objective Upper-Bound Pruning**:
   $$\text{Cost}_{\text{current}} + \sum_{j \in \text{Unvisited Essentials}} \min_{p \in \mathcal{P}_j}(\text{price}(p)) > B_{\max} \implies \text{Prune branch}$$
-- **Multi-Objective Formulation (Balanced Value)**:
-  $$\text{Score} = 0.60 \times \text{Utility}_{\text{norm}} + 0.40 \times \text{Savings}_{\text{norm}}$$
-- **Safety Limits**: Max 10,000 nodes, 2.0s execution timeout. Bounded truncation is explicitly signaled via `is_truncated=True`.
-- **Interleaved Category Invariant**: Dynamically tracks `uncovered_essentials = essential_slugs - covered_slugs` against `future_categories`, ensuring correct pruning regardless of category ordering.
+  Paired with primary-first category ordering, strategy-specific candidate sorting, strictly dominated optional filtering under `balanced_value`, and mathematically valid strategy-coupled upper bounds ($\text{UB}(\text{subtree}) < \text{best\_score} - 10^{-7}$).
+- **Safety Limits**: Max 10,000 nodes, 2.0s execution timeout (never inflated). Bounded truncation is explicitly signaled via `is_truncated=True` (`STATUS_TRUNCATED_FEASIBLE` / `STATUS_TRUNCATED_INFEASIBLE`), while all 8 Stage B 80-SKU benchmark scenarios now resolve cleanly within `<= 1,564` nodes (`0` truncations).
 
 ### 3.5. Atomic Checkout & Inventory Concurrency (`shop/views.py`)
 - **Compare-and-Swap (CAS)**:

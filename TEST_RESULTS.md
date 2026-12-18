@@ -1,63 +1,83 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-16 (Stage A & Stage B Completion)  
+**Execution Date**: 2026-12-18 (Stage C: Performance Engineering & Exhibition Environment)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
-**Total Automated Tests Passed**: **133 / 133 tests (100% Pass Rate)**  
-**Browser End-to-End Verification**: **8 / 8 Headless Chrome CDP Workflows Passed (`0` Console Errors)**
+**Total Automated Tests Passed**: **142 / 142 tests (100% Pass Rate)** (`120` Django + `22` Phase 00)  
+**Browser End-to-End Verification**: **PASS on Both Academic (15-SKU) & Exhibition (80-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors)**
 
 ---
 
-## 1. Test & Verification Summary
+## 1. Stage C Before-vs-After Performance & SQL Query Profiling
+
+Measured using Django `connection.execute_wrapper` (exact uncapped SQL count) on commit `0b5d8f2` (**Before**) vs Stage C **After** (with zero timeout or constraint relaxation; `node_limit=10,000`, `timeout_seconds=2.0` unchanged):
+
+| Suite / Scenario | Metric | Before (`0b5d8f2`) | After (Stage C) | Change / Result |
+|---|---|---|---|---|
+| **5 Core Scenarios (15-SKU DB)** | SQL Queries | `645` | `20` | **-96.9%** (`2` queries/solver run) |
+| | Compat Decision Calls | `627` | `82` | **-86.9%** |
+| | BT Nodes / Runtime | `674` / `283.77 ms` | `53` / `12.21 ms` | **-92.1% nodes / 23.2x faster** |
+| **100 BF-vs-BT Seeded (`1000..1099`)** | SQL Queries | `4,148` | `2` | **-99.95%** (`0` queries per solver call) |
+| | Compat Decision Calls | `4,147` | `24` | **-99.4%** (`capped_category_draws=0`) |
+| | BT Runtime / Nodes | `232.25 ms` / `824` | `28.08 ms` / `471` | **8.3x faster / 0 mismatches** |
+| | BF Reference Runtime | `1,533.22 ms` | `7.46 ms` | **205.5x faster** (`64/100` match) |
+| **80-SKU Expanded Catalog (8 Scenarios)** | BT Total SQL Queries | `17,227` | `16` | **-99.91%** (`2` queries/scenario) |
+| | BT Total Compat Evals | `17,216` | `2,264` *(lazy memoized)* | **~7.6x fewer checks** |
+| | BT Truncated Scenarios | **`3 / 8`** | **`0 / 8`** | **All 8 reach Exact Optimal / Proven Infeasible** |
+| | BT Total Nodes / Time | `15,414` / `6,020.69 ms` | `3,222` / `49.29 ms` | **-79.1% nodes / 122.1x faster** |
+| | Constraint Violations | `0` | `0` | **100% compliant** |
+
+---
+
+## 2. Test & Verification Summary
 
 | Suite / Check | Scope / Target | Total / Volume | Passed / Status | Duration | Notes |
 |---|---|---|---|---|---|
-| **Django Unit, Security, Adversarial & Ecosystem Tests** | `.venv\Scripts\python.exe manage.py test shop.tests -v 2` | **111** tests (10 modules) | **111 / 111 OK** | `81.414s` | Exact counts: `test_advanced_optimization` (12), `test_adversarial_verification` (23), `test_checkout_and_analytics` (12), `test_compatibility` (7), `test_optimization` (7), `test_recommendation` (10), `test_recovery_regressions` (15), `test_stage_a_faculty` (6), `test_stage_b_ecosystem` (7), `test_views` (12) |
+| **Django Unit, Security, Adversarial, Ecosystem & Stage C Tests** | `.venv\Scripts\python.exe manage.py test shop.tests -v 2` | **120** tests (11 modules) | **120 / 120 OK** | — | Adds 9 Stage C tests in `test_stage_c_performance.py` (`1,024`-pair parity, no stale cache, `assertNumQueries(2)` across 4×3 matrix, 5-item BF checks, truncation, exhibition DB isolation, homepage showcase fallback) |
 | **Phase 00 Pure-Python Suite** | `.venv\Scripts\python.exe -m unittest exercises/phase00_filter.py -v` | **22** tests | **22 / 22 OK** | `0.001s` | Zero Django/Pandas dependencies |
-| **Core Benchmark Suite (15-Product Fixture)** | `.venv\Scripts\python.exe manage.py run_benchmark` | 5 scenarios | **BT 4/5 (80.0%)**, **GR 3/5 (60.0%)** | `305.62 ms` (BT) | Scenario 2 greedy failure reproduced |
-| **Expanded Seeded Brute-Force Comparison** | `.venv\Scripts\python.exe manage.py run_benchmark --expanded --scenarios 100` | 100 seeded (`1000..1099`) | **64/100 exact matches, 36/100 infeas., 0 mismatches** | `252.45 ms` (BT) vs `1665.52 ms` (BF) | `0` truncated searches; Greedy failed `5`, suboptimal `17` |
-| **80-Product Expanded Catalog Benchmark** | `.venv\Scripts\python.exe manage.py run_benchmark --expanded-catalog` | 8 goal/edge scenarios | **BT 5/8 (truncated=3), GR 4/8, 0 constraint violations** | `6022.19 ms` (BT) vs `95.58 ms` (GR) | Tested inside rolled-back atomic savepoint; preserves 15-product academic DB cleanly |
-| **Pandas CSV Dry-Run Validation** | `.venv\Scripts\python.exe manage.py import_catalogue --csv-dir datasets/expanded --dry-run` | 5 CSVs (`7` cats, `8` brands, `80` products, `992` compat, `128` rules) | **Validated Clean (0 errors)** | — | Zero DB mutations during dry-run |
-| **Django System & Deploy Checks** | `manage.py check` & `DJANGO_DEBUG=False manage.py check --deploy` | Full project | `0` dev issues / only `W021` (`HSTS_PRELOAD=False`) under prod env | — | `W004, W008, W012, W016, W018` resolved via HTTPS settings when `DEBUG=False` |
-| **Migrations Check** | `makemigrations --check --dry-run` & `migrate --check` | `shop.0001..0004` | **No changes / 0 pending** | — | `shop.0004_product_uploaded_image_alter_product_image` applied |
-| **Sanitized Headless Chrome E2E Suite** | `.venv\Scripts\python.exe shop/tests/e2e_browser.py` (`1440x900` & `390x844`) | 8 E2E workflows + mobile viewports | **8 / 8 PASS (`0px` overflow)** | `46s` combined | Verified FR-05 brand/price/pagination, inverted price alert, FR-07 budget badge, FR-13 live `.js-plotly-plot` SVGs, `console_errors: []`, `network_errors: []` |
+| **Core Benchmark Suite (15-SKU)** | `.venv\Scripts\python.exe manage.py run_benchmark` | 5 scenarios | **BT 4/5 (80.0%)**, **GR 3/5 (60.0%)** | `12.21 ms` (BT) | Scenario 2 greedy failure reproduced; 53 total BT nodes |
+| **Expanded Seeded BF Comparison** | `.venv\Scripts\python.exe manage.py run_benchmark --expanded --scenarios 100` | 100 seeded (`1000..1099`) | **64/100 exact matches, 36/100 infeas., 0 mismatches** | `28.08 ms` (BT) vs `7.46 ms` (BF) | `capped_category_draws: 0`; Greedy failed `5`, suboptimal `17` |
+| **80-Product Expanded Catalog Benchmark** | `.venv\Scripts\python.exe manage.py run_benchmark --expanded --expanded-catalog` | 8 goal/edge scenarios | **BT 5/8 (truncated=0), GR 4/8, 0 violations** | `49.29 ms` (BT) vs `34.13 ms` (GR) | Tested cleanly without modifying 15-SKU `db.sqlite3` |
+| **Exhibition DB Builder & Isolation** | `manage.py prepare_exhibition_db --reset` | `db_exhibition.sqlite3` | **7 cats, 80 SKUs, 992 compat, 128 rules, 3 demo users, 1 order** | — | Refuses `db.sqlite3`; `seed_demo` / `import_catalogue` block mixed 95-SKU state |
+| **Django System & Deploy Checks** | `manage.py check` & `DJANGO_DEBUG=False manage.py check --deploy` | Full project | `0` dev issues / only `W021` (`HSTS_PRELOAD=False`) | — | `W004, W008, W012, W016, W018` resolved when `DEBUG=False` |
+| **Migrations Check** | `makemigrations --check --dry-run` & `migrate --check` | `shop.0001..0004` | **No changes / 0 pending** | — | Schema untouched since Stage A (`0004`) |
+| **Offline Headless Chrome E2E (Academic & Exhibition)** | `e2e_browser.py --dataset academic --offline` & `--dataset exhibition --offline` | All flows (`1440x900` + `390x844`, `MAP * ~NOTFOUND`) | **BOTH PASS (`0px` overflow)** | — | Local vendored Bootstrap/Icons/Fonts/Plotly loaded cleanly with internet disabled; `console_errors: []`, `network_errors: []` |
 
 ---
 
-## 2. 80-Product Expanded Catalog Benchmark Details
+## 3. 80-Product Expanded Catalog Benchmark Details (After Stage C)
 
 Command: `.venv\Scripts\python.exe manage.py run_benchmark --expanded --expanded-catalog`
 
 ```text
 Scenario Name                                | Alg | Status              | Cost (₹) | Nodes  | Time(ms)
 ------------------------------------------------------------------------------------------------------
-Expanded Coding Exact Minimum (₹37,099)      | BT  | exact_optimal       | 37099    | 8      | 3.36
-                                             | GR  | greedy_feasible     | 37099    | 91     | 2.98
-Expanded Coding 1 Paise Below Min (₹37,098.9 | BT  | proven_infeasible   | 0        | 1      | 2.37
-                                             | GR  | greedy_failure      | 36500    | 31     | 2.61
-Expanded Home Office Tight Squeeze (NV-LP01  | BT  | exact_optimal       | 61298    | 18     | 9.43
-                                             | GR  | greedy_failure      | 61190    | 28     | 5.62
-Expanded Gaming Balanced (₹1,25,000)         | BT  | truncated_feasible  | 44494    | 4487   | 2000.04
-                                             | GR  | greedy_feasible     | 42894    | 91     | 29.3
-Expanded Photo Locked TB4 Drive (AT-ST02)    | BT  | truncated_feasible  | 107267   | 3778   | 2000.46
-                                             | GR  | greedy_feasible     | 109787   | 78     | 19.22
-Expanded Coding Unconstrained Search (80 Pro | BT  | truncated_feasible  | 44494    | 4718   | 2000.22
-                                             | GR  | greedy_feasible     | 42494    | 91     | 30.64
-Expanded Gaming Out-of-Stock Locked (FG-LP05 | BT  | proven_infeasible   | 0        | 0      | 3.22
-                                             | GR  | proven_infeasible   | 0        | 0      | 2.67
-Expanded Impossible Budget (₹25,000)         | BT  | proven_infeasible   | 0        | 1      | 3.09
-                                             | GR  | greedy_failure      | 0        | 17     | 2.54
-
-Summary: BT feasible=5/8 (truncated=3, nodes=13011, ms=6022.19) | GR feasible=4/8 (nodes=427, ms=95.58) | Constraint Violations=0
-• balanced_value   [0-100 Balanced Index]: BT avg=82.83 (n=2) | GR avg=82.81 (n=2)
+Expanded Coding Exact Minimum (₹37,099)      | BT  | exact_optimal       | 37099    | 8      | 5.46
+                                             | GR  | greedy_feasible     | 37099    | 91     | 4.7
+------------------------------------------------------------------------------------------------------
+Expanded Coding 1 Paise Below Min (₹37,098.9 | BT  | proven_infeasible   | 0        | 1      | 4.23
+                                             | GR  | greedy_failure      | 36500    | 31     | 4.38
+------------------------------------------------------------------------------------------------------
+Expanded Home Office Tight Squeeze (NV-LP01  | BT  | exact_optimal       | 61298    | 10     | 4.66
+                                             | GR  | greedy_failure      | 61190    | 28     | 4.47
+------------------------------------------------------------------------------------------------------
+Expanded Gaming Balanced (₹1,25,000)         | BT  | exact_optimal       | 45085    | 1387   | 11.23
+                                             | GR  | greedy_feasible     | 42894    | 91     | 4.47
+------------------------------------------------------------------------------------------------------
+Expanded Photo Locked TB4 Drive (AT-ST02)    | BT  | exact_optimal       | 109576   | 251    | 5.59
+                                             | GR  | greedy_feasible     | 109787   | 78     | 4.29
+------------------------------------------------------------------------------------------------------
+Expanded Coding Unconstrained Search (80 Pro | BT  | exact_optimal       | 43694    | 1564   | 11.01
+                                             | GR  | greedy_feasible     | 42494    | 91     | 5.26
+------------------------------------------------------------------------------------------------------
+Expanded Gaming Out-of-Stock Locked (FG-LP05 | BT  | proven_infeasible   | 0        | 0      | 2.75
+                                             | GR  | proven_infeasible   | 0        | 0      | 2.47
+------------------------------------------------------------------------------------------------------
+Expanded Impossible Budget (₹25,000)         | BT  | proven_infeasible   | 0        | 1      | 4.36
+                                             | GR  | greedy_failure      | 0        | 17     | 4.09
+------------------------------------------------------------------------------------------------------
+Summary: BT feasible=5/8 (truncated=0, nodes=3222, ms=49.29) | GR feasible=4/8 (nodes=427, ms=34.13) | Constraint Violations=0
+• balanced_value   [0-100 Balanced Index]: BT avg=83.58 (n=2) | GR avg=82.81 (n=2)
 • max_savings      [INR Remaining Budget (₹)]: BT avg=0.17 (n=1) | GR avg=0.17 (n=1)
-• max_suitability  [Utility Points]: BT avg=347.6 (n=2) | GR avg=363.8 (n=1)
+• max_suitability  [Utility Points]: BT avg=352.3 (n=2) | GR avg=363.8 (n=1)
 ```
-
----
-
-## 3. Search Bound & Scaling Review (`node_limit=10,000`, `timeout=2.0s`)
-
-- On constrained/tight budgets and exact boundary checks (`exp_01`–`exp_03`, `exp_07`–`exp_08`), Branch-and-Bound completes in `0–18` nodes (`< 10 ms`) and reaches **`exact_optimal`** or **`proven_infeasible`**, including rescuing tight budgets where Greedy fails (`exp_03`).
-- On unconstrained 7-category 80-product runs (`16 × 12 × 12 × 10 × 10 × 10 × 10` space), **`2.0s` wall-clock timeout is reached around ~3,778–4,718 nodes before `node_limit=10,000`** because each node invokes `check_compatibility()` ORM queries against SQLite. The solver stops cleanly, returns valid anytime feasible solutions (`0` constraint violations), and marks **`truncated_feasible`** without falsely claiming optimality.
-- Conclusion: Keeping `node_limit=10,000` / `timeout_seconds=2.0` protects Django request responsiveness cleanly; a future performance-only optimization could prefetch `Compatibility` pairs into memory before recursion without changing any optimization semantics.

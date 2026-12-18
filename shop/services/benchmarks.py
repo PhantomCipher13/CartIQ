@@ -8,11 +8,11 @@ Includes explicit counterexample scenarios demonstrating where greedy
 optimization fails to find a feasible solution that backtracking discovers.
 """
 
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 import random
 import time
 from shop.models import Product
-from shop.services.compatibility import check_compatibility
+from shop.services.compatibility import check_compatibility, RequestCompatibilityChecker
 from shop.services.advanced_optimization import (
     optimize_goal_setup,
     _solve_backtracking,
@@ -214,11 +214,17 @@ def run_benchmark_suite() -> Dict[str, Any]:
     return results
 
 
-def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000) -> Dict[str, Any]:
+def run_expanded_benchmark_suite(
+    num_scenarios: int = 100,
+    seed_base: int = 1000,
+    max_subpool_per_cat: Optional[int] = 4,
+) -> Dict[str, Any]:
     """
     Reproducible expanded benchmark over seeded randomized catalogue subsets,
     comparing Bounded Backtracking and Greedy against an independent brute-force reference.
     Reports strategy metrics strictly separated by unit (no cross-unit score averaging).
+    When max_subpool_per_cat is set and categories exceed that size, sub-pool capping
+    is explicitly counted and reported for methodology transparency.
     """
     all_active = list(Product.objects.filter(active=True, stock__gte=1).select_related('category'))
     by_cat: Dict[str, List[Product]] = {}
@@ -231,8 +237,10 @@ def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000
             'error': 'Insufficient seeded catalogue categories (need laptops + accessories). Run seed_demo first.',
         }
 
+    shared_checker = RequestCompatibilityChecker(all_active)
     cat_slugs = sorted(by_cat.keys())
     all_strategies = [STRATEGY_BALANCED_VALUE, STRATEGY_MAX_SAVINGS, STRATEGY_MAX_SUITABILITY]
+    capped_category_draws = 0
 
     bt_feasible = 0
     gr_feasible = 0
@@ -265,8 +273,12 @@ def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000
         pools: Dict[str, List[Product]] = {}
         for slug in chosen:
             cat_prods = sorted(by_cat[slug], key=lambda p: p.sku)
-            # Keep sub-pools bounded for brute-force tractability when >4 items exist per category
-            k = rng.randint(1, min(4, len(cat_prods)))
+            # Keep sub-pools bounded for brute-force tractability when >max_subpool_per_cat items exist
+            if max_subpool_per_cat is not None and len(cat_prods) > max_subpool_per_cat:
+                capped_category_draws += 1
+                k = rng.randint(1, max_subpool_per_cat)
+            else:
+                k = rng.randint(1, len(cat_prods))
             pools[slug] = rng.sample(cat_prods, k)
 
         essential = {'laptops'}
@@ -287,17 +299,26 @@ def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000
             budget = max(100, int(min_ess * rng.uniform(0.92, 1.45)))
 
         t0 = time.perf_counter()
-        bt = _solve_backtracking([], pools, essential, preferred, optional, budget, strategy, {}, 10000, 2.0, t0)
+        bt = _solve_backtracking(
+            [], pools, essential, preferred, optional, budget, strategy, {}, 10000, 2.0, t0,
+            compat_checker=shared_checker,
+        )
         bt_total_ms += bt.get('execution_time_ms', 0.0)
         bt_total_nodes += bt.get('nodes_explored', 0)
 
         t1 = time.perf_counter()
-        gr = _solve_greedy([], pools, essential, preferred, optional, budget, strategy, {}, t1)
+        gr = _solve_greedy(
+            [], pools, essential, preferred, optional, budget, strategy, {}, t1,
+            compat_checker=shared_checker,
+        )
         gr_total_ms += gr.get('execution_time_ms', 0.0)
         gr_total_nodes += gr.get('nodes_explored', 0)
 
         t2 = time.perf_counter()
-        bf = _solve_brute_force_reference([], pools, essential, preferred, optional, budget, strategy, {})
+        bf = _solve_brute_force_reference(
+            [], pools, essential, preferred, optional, budget, strategy, {},
+            compat_checker=shared_checker,
+        )
         bf_total_ms += round((time.perf_counter() - t2) * 1000, 2)
 
         if bt['feasible']:
@@ -357,6 +378,10 @@ def run_expanded_benchmark_suite(num_scenarios: int = 100, seed_base: int = 1000
     return {
         'scenario_count': num_scenarios,
         'seed_range': f'{seed_base}..{seed_base + num_scenarios - 1}',
+        'methodology': {
+            'max_subpool_per_cat': max_subpool_per_cat,
+            'capped_category_draws': capped_category_draws,
+        },
         'feasibility': {
             'brute_force_exact': bf_feasible,
             'backtracking': bt_feasible,

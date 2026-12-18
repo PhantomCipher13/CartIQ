@@ -82,13 +82,29 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'cartiq.wsgi.application'
 
-# ── Database ──────────────────────────────────────────────────────────────────
-# SQLite is a file-based relational database — perfect for local development.
-# Limitation: single concurrent writer; not for production traffic.
+# ── Database & Environment Isolation ──────────────────────────────────────────
+# Supported profiles:
+#   - academic   (default): db.sqlite3 (preserved 15-product Seed Demo fixture)
+#   - exhibition          : db_exhibition.sqlite3 (isolated 80-product Innovation Village DB)
+# Optional override: CARTIQ_DB_PATH for explicit isolated SQLite verification files.
+CARTIQ_ENV = os.environ.get('CARTIQ_ENV', 'academic').strip().lower()
+if CARTIQ_ENV not in ('academic', 'exhibition'):
+    CARTIQ_ENV = 'academic'
+
+_custom_db_path = os.environ.get('CARTIQ_DB_PATH', '').strip()
+if _custom_db_path:
+    _active_db_path = Path(_custom_db_path)
+elif CARTIQ_ENV == 'exhibition':
+    _active_db_path = BASE_DIR / 'db_exhibition.sqlite3'
+else:
+    _active_db_path = BASE_DIR / 'db.sqlite3'
+
+# SQLite is a file-based relational database — ideal for local academic & exhibition demos.
+# Limitation: single concurrent writer; switch to PostgreSQL under multi-user concurrency.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': _active_db_path,
     }
 }
 

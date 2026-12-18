@@ -4,13 +4,16 @@ Reproducible, sanitized headless Chrome/Edge CDP end-to-end verification script.
 Features:
 - Uses repository-relative paths only (no hardcoded user folders or credentials).
 - Runs against an isolated disposable SQLite DB inside tempfile.TemporaryDirectory().
-- Auto-discovers Chrome/Edge or reads CARTIQ_BROWSER_PATH env var.
+- Supports both datasets (`--dataset academic` [default] or `--dataset exhibition`).
+- Supports `--offline` mode (`MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`) failing on ANY external HTTP(S) load!
 - Cleans up all temp profiles, temp DBs, server sockets, and browser processes on exit.
 
 Usage:
     .venv/Scripts/python.exe shop/tests/e2e_browser.py
+    .venv/Scripts/python.exe shop/tests/e2e_browser.py --dataset exhibition --offline
 """
 
+import argparse
 import base64
 import json
 import os
@@ -210,6 +213,11 @@ def free_port() -> int:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="CartIQ Headless Chrome CDP Verification")
+    parser.add_argument("--dataset", choices=["academic", "exhibition"], default="academic")
+    parser.add_argument("--offline", action="store_true", help="Block all non-127.0.0.1 hostnames in Chromium")
+    args = parser.parse_args()
+
     browser_bin = find_browser_binary()
     sys.path.insert(0, str(REPO_DIR))
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "cartiq.settings")
@@ -223,7 +231,7 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="cartiq_e2e_") as tmp_root:
         tmp_path = Path(tmp_root)
-        temp_db = tmp_path / "e2e_db.sqlite3"
+        temp_db = tmp_path / f"e2e_{args.dataset}.sqlite3"
         chrome_profile = tmp_path / "chrome_profile"
         chrome_profile.mkdir(parents=True, exist_ok=True)
 
@@ -233,8 +241,14 @@ def main():
         connections.close_all()
         assert str(connection.settings_dict["NAME"]) == str(temp_db)
 
-        call_command("migrate", verbosity=0)
-        call_command("seed_demo", verbosity=0)
+        if args.dataset == "exhibition":
+            call_command("prepare_exhibition_db", db_path=str(temp_db), reset=True, verbosity=0)
+            connections.close_all()
+            settings.DATABASES["default"]["NAME"] = str(temp_db)
+            connections["default"].settings_dict["NAME"] = str(temp_db)
+        else:
+            call_command("migrate", verbosity=0)
+            call_command("seed_demo", verbosity=0)
 
         http_port = free_port()
         cdp_port = free_port()
@@ -249,21 +263,21 @@ def main():
         with urllib.request.urlopen(f"{base_url}/", timeout=5) as smoke:
             assert smoke.status == 200, f"Smoke GET / returned {smoke.status}"
 
-        chrome_proc = subprocess.Popen(
-            [
-                browser_bin,
-                "--headless=new",
-                "--disable-gpu",
-                "--no-first-run",
-                "--no-default-browser-check",
-                f"--remote-debugging-port={cdp_port}",
-                f"--user-data-dir={chrome_profile}",
-                "--window-size=1440,900",
-                "about:blank",
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        chrome_flags = [
+            browser_bin,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--remote-debugging-port={cdp_port}",
+            f"--user-data-dir={chrome_profile}",
+            "--window-size=1440,900",
+        ]
+        if args.offline:
+            chrome_flags.append("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1")
+        chrome_flags.append("about:blank")
+
+        chrome_proc = subprocess.Popen(chrome_flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         cdp = None
         try:
@@ -287,22 +301,32 @@ def main():
 
             network_errors = []
             console_errors = []
+            req_urls = {}
 
             def check_events(allow_expected_400=False):
                 for ev in cdp.drain_events():
                     m = ev.get("method")
-                    if m == "Runtime.consoleAPICalled":
+                    if m == "Network.requestWillBeSent":
+                        p = ev.get("params", {})
+                        req_urls[p.get("requestId")] = p.get("request", {}).get("url", "")
+                    elif m == "Runtime.consoleAPICalled":
                         p = ev.get("params", {})
                         if p.get("type") == "error":
                             txt = " ".join(str(a.get("value", a.get("description", ""))) for a in p.get("args", []))
                             console_errors.append(txt)
                     elif m == "Runtime.exceptionThrown":
                         console_errors.append(json.dumps(ev.get("params", {})))
+                    elif m == "Network.loadingFailed":
+                        p = ev.get("params", {})
+                        u = req_urls.get(p.get("requestId"), "")
+                        if u.endswith("/favicon.ico") or p.get("canceled"):
+                            continue
+                        network_errors.append(f"LOAD_FAILED {p.get('errorText')} {u}")
                     elif m == "Network.responseReceived":
                         resp = ev.get("params", {}).get("response", {})
                         status = resp.get("status", 200)
                         url = resp.get("url", "")
-                        if status >= 400 and url.startswith(base_url):
+                        if status >= 400:
                             if url.endswith("/favicon.ico"):
                                 continue
                             if allow_expected_400 and status == 400:
@@ -318,10 +342,18 @@ def main():
                         return
                     time.sleep(0.1)
 
-            results = {}
+            results = {"dataset": args.dataset, "offline": args.offline}
+
+            # Verify Bootstrap & Plotly CSS/JS loaded cleanly locally (critical when --offline is enabled)
+            cdp.navigate_and_wait(f"{base_url}/")
+            has_bootstrap_css = cdp.eval_js(
+                "return [...document.styleSheets].some(s => (s.href || '').includes('bootstrap.min.css'));"
+            )
+            has_bootstrap_js = cdp.eval_js("return typeof window.bootstrap !== 'undefined';")
+            assert has_bootstrap_css and has_bootstrap_js, "Local Bootstrap CSS/JS failed to load!"
+            results["0_local_offline_assets"] = "PASS"
 
             # 1. Home & anonymous Add-to-Cart redirect guard
-            cdp.navigate_and_wait(f"{base_url}/")
             home_text = cdp.eval_js("return document.body.innerText;")
             assert "82 Automated Verifications" not in home_text
             assert "MIL-STD" not in home_text
@@ -350,137 +382,18 @@ def main():
             check_events()
             results["2_registration_and_login"] = "PASS"
 
-            # 3. Catalogue filtering (category, brand, min/max price, pagination), search & product detail
-            cdp.navigate_and_wait(f"{base_url}/products/?category=laptops&role=primary&min_price=40000&max_price=60000&brand=NovaBook")
-            cat_text = cdp.eval_js("return document.body.innerText;")
-            assert "NovaBook Pro 15.6 USB-C" in cat_text and "SwiftBook Air 13.3 Thunderbolt" not in cat_text
-            assert not cdp.eval_js("return document.body.innerHTML.includes('&role=&');")
+            if args.dataset == "academic":
+                _run_academic_flows(cdp, base_url, check_events, wait_ready, results)
+            else:
+                _run_exhibition_flows(cdp, base_url, check_events, wait_ready, results)
 
-            # Verify invalid inverted price bound triggers alert cleanly
-            cdp.navigate_and_wait(f"{base_url}/products/?min_price=5000&max_price=1000")
-            assert "Minimum price cannot be greater than maximum price" in cdp.eval_js("return document.body.innerText;")
-
-            # Verify pagination preserves active filters cleanly
-            cdp.navigate_and_wait(f"{base_url}/products/?page=2&role=accessory")
-            assert "page=1" in cdp.eval_js("return document.body.innerHTML;") or "Previous" in cdp.eval_js("return document.body.innerText;")
-
-            cdp.navigate_and_wait(f"{base_url}/products/novabook-pro-156-usb-c-l1/")
-            detail_text = cdp.eval_js("return document.body.innerText;")
-            assert "Certified" not in detail_text and "50,000" in detail_text
-            cdp.eval_js("document.querySelector('button[onclick*=\"addToCart\"]').click();")
-            time.sleep(0.7)
-            check_events()
-            results["3_catalogue_filter_detail_add"] = "PASS"
-
-            # Add M2 & H2 for smart cart checks
-            cdp.navigate_and_wait(f"{base_url}/products/?q=ErgoSlide")
-            cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
-            time.sleep(0.5)
-            cdp.navigate_and_wait(f"{base_url}/products/?q=ProConnect")
-            cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
-            time.sleep(0.5)
-            check_events()
-
-            # 4. Cart budget thresholds, compatibility exclusion, lock & optimizer swap
-            cdp.navigate_and_wait(f"{base_url}/cart/")
-            time.sleep(0.4)
-            rec_text = cdp.eval_js("return (document.getElementById('recommendations-grid') || document.body).innerText;")
-            assert "LightPath Lightning Cable" not in rec_text and "CompactCase 13.3" not in rec_text
-
-            cdp.eval_js("document.getElementById('budget-input').value = '55000'; setBudget();")
-            wait_ready(1.0)
-            assert cdp.eval_js("return document.getElementById('display-total').textContent;") == "58,500"
-            assert cdp.eval_js("return document.getElementById('display-budget').textContent;") == "₹55,000"
-            assert "Over Budget" in cdp.eval_js("return document.getElementById('display-remaining').textContent;")
-            assert "progress-danger" in cdp.eval_js("return document.getElementById('budget-meter').className;")
-
-            cdp.eval_js("""
-                const rows = [...document.querySelectorAll('#cart-items-tbody tr')];
-                const m2Row = rows.find(r => r.innerText.includes('ErgoSlide'));
-                m2Row.querySelector('[id^="lock-btn-"]').click();
-            """)
-            wait_ready(1.0)
-
-            cdp.eval_js("document.getElementById('btn-run-optimizer').click();")
-            time.sleep(0.8)
-            diff_text = cdp.eval_js("return document.getElementById('optimizer-preview-card').innerText;")
-            assert "ProConnect Thunderbolt Hub" in diff_text and "ConnectAll USB-C Hub" in diff_text and "4,000" in diff_text
-
-            cdp.eval_js("document.getElementById('btn-accept-proposal').click();")
-            wait_ready(1.0)
-            assert cdp.eval_js("return document.getElementById('display-total').textContent;") == "54,500"
-            check_events()
-            results["4_cart_budget_lock_optimize_accept"] = "PASS"
-
-            # 5. Setup Builder & failed replace_cart protection
-            cdp.navigate_and_wait(f"{base_url}/setup/builder/?goal=gaming")
-            assert cdp.eval_js("return document.getElementById('goal-select').value;") == "gaming"
-            assert "High-refresh" in cdp.eval_js("return document.getElementById('goal-desc-text').innerText;")
-
-            cdp.eval_js("""
-                document.getElementById('goal-select').value = 'home_office';
-                updateGoalDescription();
-                document.getElementById('builder-budget-input').value = '52500';
-                document.getElementById('strategy-select').value = 'max_suitability';
-                document.getElementById('algorithm-select').value = 'greedy';
-                runSetupOptimizer();
-            """)
-            time.sleep(0.8)
-            assert "Greedy Heuristic Infeasible" in cdp.eval_js("return document.getElementById('infeasible-status-badge').innerText;")
-
-            cdp.eval_js("document.getElementById('algorithm-select').value = 'backtracking'; runSetupOptimizer();")
-            time.sleep(0.8)
-            assert "Exact Optimal" in cdp.eval_js("return document.getElementById('solution-status-badge').innerText;")
-            assert cdp.eval_js("return document.getElementById('sol-cost').textContent;") == "52,300"
-
-            from shop.models import Cart, Product
-            b2_id = Product.objects.get(sku="B2").pk
-            l1_id = Product.objects.get(sku="L1").pk
-            fail_status = cdp.eval_js(f"""
-                const csrf = document.querySelector('meta[name="csrf-token"]').content;
-                const r = await fetch('/cart/bundle/add/', {{
-                    method: 'POST',
-                    headers: {{'Content-Type': 'application/json', 'X-CSRFToken': csrf}},
-                    body: JSON.stringify({{replace_cart: true, budget_paise: 9000000, bundle_items: [{{product_id: {l1_id}, quantity: 1}}, {{product_id: {b2_id}, quantity: 1}}]}})
-                }});
-                return r.status;
-            """)
-            assert fail_status == 400
-            assert Cart.objects.get(user__username="demo_shopper").items.count() == 3
-            check_events(allow_expected_400=True)
-            results["5_setup_builder_and_replace_rollback"] = "PASS"
-
-            # 6. Checkout & Orders
-            cdp.navigate_and_wait(f"{base_url}/checkout/")
-            assert "54500.00" in cdp.eval_js("return document.body.innerText;")
-            cdp.eval_js("document.getElementById('btn-place-order').click();")
-            wait_ready(1.0)
-            assert "/checkout/success/" in cdp.eval_js("return window.location.pathname;")
-
-            cdp.navigate_and_wait(f"{base_url}/orders/")
-            assert "54500.00" in cdp.eval_js("return document.body.innerText;")
-            check_events()
-            results["6_checkout_and_orders"] = "PASS"
-
-            # 7. Analytics (local Plotly.js SVGs) & Footer POST Logout
-            cdp.navigate_and_wait(f"{base_url}/analytics/")
-            an_text = cdp.eval_js("return document.body.innerText;")
-            assert "4,000" in an_text and "$S \\in [0, 100]$" not in an_text
-            plotly_svgs = cdp.eval_js("return document.querySelectorAll('.js-plotly-plot svg.main-svg').length;")
-            assert plotly_svgs >= 2, f"Expected live rendered Plotly charts, found {plotly_svgs}"
-
-            cdp.eval_js("document.querySelector('footer form[action=\"/logout/\"] button[type=\"submit\"]').click();")
-            wait_ready(0.8)
-            assert cdp.eval_js("return window.location.pathname;") == "/"
-            check_events()
-            results["7_analytics_and_footer_logout"] = "PASS"
-
-            # 8. Mobile 390px overflow check
+            # Mobile 390px overflow check
             cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
             overflows = {}
             for route in ["/", "/products/", "/setup/builder/"]:
                 cdp.navigate_and_wait(f"{base_url}{route}")
                 overflows[route] = cdp.eval_js("return document.documentElement.scrollWidth - window.innerWidth;")
+                assert overflows[route] == 0, f"Mobile horizontal overflow on {route}: {overflows[route]}"
             results["8_mobile_390px_overflow_px"] = overflows
 
             assert not console_errors, f"Console errors: {console_errors}"
@@ -498,6 +411,236 @@ def main():
                 chrome_proc.kill()
             httpd.shutdown()
             connections.close_all()
+
+
+def _run_academic_flows(cdp, base_url, check_events, wait_ready, results):
+    cdp.navigate_and_wait(f"{base_url}/products/?category=laptops&role=primary&min_price=40000&max_price=60000&brand=NovaBook")
+    cat_text = cdp.eval_js("return document.body.innerText;")
+    assert "NovaBook Pro 15.6 USB-C" in cat_text and "SwiftBook Air 13.3 Thunderbolt" not in cat_text
+    assert not cdp.eval_js("return document.body.innerHTML.includes('&role=&');")
+
+    cdp.navigate_and_wait(f"{base_url}/products/?min_price=5000&max_price=1000")
+    assert "Minimum price cannot be greater than maximum price" in cdp.eval_js("return document.body.innerText;")
+
+    cdp.navigate_and_wait(f"{base_url}/products/?page=2&role=accessory")
+    assert "page=1" in cdp.eval_js("return document.body.innerHTML;") or "Previous" in cdp.eval_js("return document.body.innerText;")
+
+    cdp.navigate_and_wait(f"{base_url}/products/novabook-pro-156-usb-c-l1/")
+    detail_text = cdp.eval_js("return document.body.innerText;")
+    assert "Certified" not in detail_text and "50,000" in detail_text
+    cdp.eval_js("document.querySelector('button[onclick*=\"addToCart\"]').click();")
+    time.sleep(0.7)
+    check_events()
+    results["3_catalogue_filter_detail_add"] = "PASS"
+
+    cdp.navigate_and_wait(f"{base_url}/products/?q=ErgoSlide")
+    cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
+    time.sleep(0.5)
+    cdp.navigate_and_wait(f"{base_url}/products/?q=ProConnect")
+    cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
+    time.sleep(0.5)
+    check_events()
+
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    time.sleep(0.4)
+    rec_text = cdp.eval_js("return (document.getElementById('recommendations-grid') || document.body).innerText;")
+    assert "LightPath Lightning Cable" not in rec_text and "CompactCase 13.3" not in rec_text
+
+    cdp.eval_js("document.getElementById('budget-input').value = '55000'; setBudget();")
+    wait_ready(1.0)
+    assert cdp.eval_js("return document.getElementById('display-total').textContent;") == "58,500"
+    assert cdp.eval_js("return document.getElementById('display-budget').textContent;") == "₹55,000"
+    assert "Over Budget" in cdp.eval_js("return document.getElementById('display-remaining').textContent;")
+    assert "progress-danger" in cdp.eval_js("return document.getElementById('budget-meter').className;")
+
+    cdp.eval_js("""
+        const rows = [...document.querySelectorAll('#cart-items-tbody tr')];
+        const m2Row = rows.find(r => r.innerText.includes('ErgoSlide'));
+        m2Row.querySelector('[id^="lock-btn-"]').click();
+    """)
+    wait_ready(1.0)
+
+    cdp.eval_js("document.getElementById('btn-run-optimizer').click();")
+    time.sleep(0.8)
+    diff_text = cdp.eval_js("return document.getElementById('optimizer-preview-card').innerText;")
+    assert "ProConnect Thunderbolt Hub" in diff_text and "ConnectAll USB-C Hub" in diff_text and "4,000" in diff_text
+
+    cdp.eval_js("document.getElementById('btn-accept-proposal').click();")
+    wait_ready(1.0)
+    assert cdp.eval_js("return document.getElementById('display-total').textContent;") == "54,500"
+    check_events()
+    results["4_cart_budget_lock_optimize_accept"] = "PASS"
+
+    cdp.navigate_and_wait(f"{base_url}/setup/builder/?goal=gaming")
+    assert cdp.eval_js("return document.getElementById('goal-select').value;") == "gaming"
+    assert "High-refresh" in cdp.eval_js("return document.getElementById('goal-desc-text').innerText;")
+
+    cdp.eval_js("""
+        document.getElementById('goal-select').value = 'home_office';
+        updateGoalDescription();
+        document.getElementById('builder-budget-input').value = '52500';
+        document.getElementById('strategy-select').value = 'max_suitability';
+        document.getElementById('algorithm-select').value = 'greedy';
+        runSetupOptimizer();
+    """)
+    time.sleep(0.8)
+    assert "Greedy Heuristic Infeasible" in cdp.eval_js("return document.getElementById('infeasible-status-badge').innerText;")
+
+    cdp.eval_js("document.getElementById('algorithm-select').value = 'backtracking'; runSetupOptimizer();")
+    time.sleep(0.8)
+    assert "Exact Optimal" in cdp.eval_js("return document.getElementById('solution-status-badge').innerText;")
+    assert cdp.eval_js("return document.getElementById('sol-cost').textContent;") == "52,300"
+
+    from shop.models import Cart, Product
+    b2_id = Product.objects.get(sku="B2").pk
+    l1_id = Product.objects.get(sku="L1").pk
+    fail_status = cdp.eval_js(f"""
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const r = await fetch('/cart/bundle/add/', {{
+            method: 'POST',
+            headers: {{'Content-Type': 'application/json', 'X-CSRFToken': csrf}},
+            body: JSON.stringify({{replace_cart: true, budget_paise: 9000000, bundle_items: [{{product_id: {l1_id}, quantity: 1}}, {{product_id: {b2_id}, quantity: 1}}]}})
+        }});
+        return r.status;
+    """)
+    assert fail_status == 400
+    assert Cart.objects.get(user__username="demo_shopper").items.count() == 3
+    check_events(allow_expected_400=True)
+    results["5_setup_builder_and_replace_rollback"] = "PASS"
+
+    cdp.navigate_and_wait(f"{base_url}/checkout/")
+    assert "54500.00" in cdp.eval_js("return document.body.innerText;")
+    cdp.eval_js("document.getElementById('btn-place-order').click();")
+    wait_ready(1.0)
+    assert "/checkout/success/" in cdp.eval_js("return window.location.pathname;")
+
+    cdp.navigate_and_wait(f"{base_url}/orders/")
+    assert "54500.00" in cdp.eval_js("return document.body.innerText;")
+    check_events()
+    results["6_checkout_and_orders"] = "PASS"
+
+    cdp.navigate_and_wait(f"{base_url}/analytics/")
+    an_text = cdp.eval_js("return document.body.innerText;")
+    assert "4,000" in an_text and "$S \\in [0, 100]$" not in an_text
+    plotly_svgs = cdp.eval_js("return document.querySelectorAll('.js-plotly-plot svg.main-svg').length;")
+    assert plotly_svgs >= 2, f"Expected live rendered Plotly charts, found {plotly_svgs}"
+
+    cdp.eval_js("document.querySelector('footer form[action=\"/logout/\"] button[type=\"submit\"]').click();")
+    wait_ready(0.8)
+    assert cdp.eval_js("return window.location.pathname;") == "/"
+    check_events()
+    results["7_analytics_and_footer_logout"] = "PASS"
+
+
+def _run_exhibition_flows(cdp, base_url, check_events, wait_ready, results):
+    # 3. Expanded 80-product catalog filtering across brands, price, and Audio category
+    cdp.navigate_and_wait(f"{base_url}/products/?category=audio&brand=ECHO&min_price=1000&max_price=5000")
+    cat_text = cdp.eval_js("return document.body.innerText;")
+    assert "ECHO Pulse Buds" in cat_text and "ECHO Reference Balanced XLR Rig" not in cat_text
+
+    # Add NV-LP04 (jackless/USB-C only), GL-MS02 (locked mouse), VL-HB04 (₹11,499 TB4 dock) -> test compat rejection + optimization
+    cdp.navigate_and_wait(f"{base_url}/products/?q=NV-LP02")
+    cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
+    time.sleep(0.5)
+    cdp.navigate_and_wait(f"{base_url}/products/?q=GL-MS02")
+    cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
+    time.sleep(0.5)
+    cdp.navigate_and_wait(f"{base_url}/products/?q=VL-HB04")
+    cdp.eval_js("document.querySelector('.btn-add-to-cart').click();")
+    time.sleep(0.5)
+    check_events()
+    results["3_expanded_catalogue_filter_and_add"] = "PASS"
+
+    # 4. Cart budget defense, Default-Deny / incompatibility exclusion, lock GL-MS02, optimize VL-HB04 -> PL-HB01
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    time.sleep(0.4)
+    rec_text = cdp.eval_js("return (document.getElementById('recommendations-grid') || document.body).innerText;")
+    assert "GL-AC02" not in rec_text and "EC-AU08" not in rec_text and "VL-AC08" not in rec_text
+
+    cdp.eval_js("document.getElementById('budget-input').value = '85000'; setBudget();")
+    wait_ready(1.0)
+    assert cdp.eval_js("return document.getElementById('display-total').textContent;") == "92,989"
+    assert "Over Budget" in cdp.eval_js("return document.getElementById('display-remaining').textContent;")
+
+    cdp.eval_js("""
+        const rows = [...document.querySelectorAll('#cart-items-tbody tr')];
+        const mRow = rows.find(r => r.innerText.includes('GLYPH Track USB-C'));
+        mRow.querySelector('[id^="lock-btn-"]').click();
+    """)
+    wait_ready(1.0)
+
+    cdp.eval_js("document.getElementById('btn-run-optimizer').click();")
+    time.sleep(0.8)
+    diff_text = cdp.eval_js("return document.getElementById('optimizer-preview-card').innerText;")
+    assert "VOLT Apex 12 Thunderbolt 4 Dock" in diff_text and "PULSE 4-Port USB-A Mini Hub" in diff_text and "10,800" in diff_text
+
+    cdp.eval_js("document.getElementById('btn-accept-proposal').click();")
+    wait_ready(1.0)
+    assert cdp.eval_js("return document.getElementById('display-total').textContent;") == "82,189"
+    check_events()
+    results["4_cart_budget_lock_optimize_accept"] = "PASS"
+
+    # 5. Setup Studio across ALL 3 strategies on 80-product dataset (including fast Exact Optimal!)
+    cdp.navigate_and_wait(f"{base_url}/setup/builder/?goal=coding")
+    strategy_costs = {}
+    for strat in ["balanced_value", "max_savings", "max_suitability"]:
+        cdp.eval_js(f"""
+            document.getElementById('builder-budget-input').value = '95000';
+            document.getElementById('strategy-select').value = '{strat}';
+            document.getElementById('algorithm-select').value = 'backtracking';
+            runSetupOptimizer();
+        """)
+        time.sleep(0.9)
+        badge = cdp.eval_js("return document.getElementById('solution-status-badge').innerText;")
+        cost_str = cdp.eval_js("return document.getElementById('sol-cost').textContent;")
+        assert "Exact Optimal" in badge or "Feasible" in badge, f"{strat} badge unexpected: {badge}"
+        strategy_costs[strat] = cost_str
+    check_events()
+    results["5_setup_builder_all_3_strategies"] = strategy_costs
+
+    # Verify protocol compatibility rejection in Setup Studio API (NV-LP05 lacks Thunderbolt 4 for VL-HB04)
+    compat_reject = cdp.eval_js("""
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const r = await fetch('/setup/builder/optimize/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+            body: JSON.stringify({
+                goal: 'coding',
+                budget_paise: 12000000,
+                strategy: 'balanced_value',
+                algorithm: 'backtracking',
+                locked_product_skus: ['NV-LP05', 'VL-HB04']
+            })
+        });
+        return await r.json();
+    """)
+    assert not compat_reject.get("feasible") and "Thunderbolt 4" in compat_reject.get("reason", ""), compat_reject
+    results["5b_exhibition_compatibility_rejection"] = "PASS"
+
+    # 6. Checkout & Orders
+    cdp.navigate_and_wait(f"{base_url}/checkout/")
+    assert "82189.00" in cdp.eval_js("return document.body.innerText;")
+    cdp.eval_js("document.getElementById('btn-place-order').click();")
+    wait_ready(1.0)
+    assert "/checkout/success/" in cdp.eval_js("return window.location.pathname;")
+
+    cdp.navigate_and_wait(f"{base_url}/orders/")
+    assert "82189.00" in cdp.eval_js("return document.body.innerText;")
+    check_events()
+    results["6_checkout_and_orders"] = "PASS"
+
+    # 7. Analytics offline Plotly charts & POST logout
+    cdp.navigate_and_wait(f"{base_url}/analytics/")
+    an_text = cdp.eval_js("return document.body.innerText;")
+    assert "10,800" in an_text
+    plotly_svgs = cdp.eval_js("return document.querySelectorAll('.js-plotly-plot svg.main-svg').length;")
+    assert plotly_svgs >= 2, f"Expected live rendered Plotly charts, found {plotly_svgs}"
+
+    cdp.eval_js("document.querySelector('footer form[action=\"/logout/\"] button[type=\"submit\"]').click();")
+    wait_ready(0.8)
+    assert cdp.eval_js("return window.location.pathname;") == "/"
+    check_events()
+    results["7_analytics_and_footer_logout"] = "PASS"
 
 
 if __name__ == "__main__":

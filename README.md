@@ -5,9 +5,9 @@
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-5.2%20LTS-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Pandas](https://img.shields.io/badge/Pandas-Vectorized%20Scoring-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3%20(Local)-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-059669)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-82%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-142%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
 [![License](https://img.shields.io/badge/License-Academic%20Evaluation-indigo)](LICENSE)
 
 ---
@@ -81,9 +81,9 @@ The Decision Studio synthesizes complete setups across 5 hardware categories ($\
 | **Data Engine** | SQLite via Django ORM | Lightweight, zero-config relational database; strict ACID transactions. |
 | **Scientific Computing** | Pandas 3.1 & NumPy 2.4 | Vectorized scoring, fast boolean filtering, and tabular manipulations. |
 | **Presentation** | Django Templates & HTML5 | Server-rendered semantic markup, high accessibility, fast initial load. |
-| **Styling & Design System** | Bootstrap 5.3 & Custom CSS | Custom properties (`:root`), WCAG AA contrast, `:focus-visible`, reduced motion. |
-| **Client Scripting** | Vanilla JavaScript (ES6+) | Native Fetch API for asynchronous cart mutations; zero bulky JS frameworks. |
-| **Vector Schematics** | Custom SVG Assets | Infinite resolution scaling, zero broken CDN images, sub-millisecond local rendering. |
+| **Styling & Design System** | Local Bootstrap 5.3.3 & Custom CSS | Offline-vendored CSS/JS/Icons, bundled WOFF2 fonts (`Inter`, `Plus Jakarta Sans`, `JetBrains Mono`), WCAG AA, `:focus-visible`. |
+| **Client Scripting & Charts** | Vanilla JavaScript & Local Plotly.js | Native Fetch API + locally bundled `plotly-basic-2.35.2.min.js` (zero CDN or internet dependency). |
+| **Visual & Product Media** | Local SVG Schematics, `.jpg` & Pillow Upload | Offline-safe local static visuals + Pillow `ImageField` upload validation (`<= 2 MB`, JPEG/PNG/WebP). |
 
 ---
 
@@ -120,60 +120,44 @@ pip install -r requirements.txt
 python manage.py migrate
 ```
 
-### Step 5: Seed Synthetic Demo Data
-CartIQ includes an idempotent demo database seeder that populates categories, products, compatibility matrices, and recommendation rules:
-```bash
-python manage.py seed_demo
+### Step 5: Choose Environment (Academic 15-SKU vs Innovation Village 80-SKU Exhibition)
+CartIQ isolates the academic baseline from the 80-product exhibition catalogue so a mixed 95-product database is prevented by command guards:
+
+#### Option A — Academic Baseline (`db.sqlite3`, 15 Products)
+```powershell
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py seed_demo
+.venv\Scripts\python.exe manage.py createsuperuser
+.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
-*Note: Catalogue data is synthetic and curated for academic demonstration.*
 
-### Step 6: Create an Administrative or Demo User
-You can create an admin superuser:
-```bash
-python manage.py createsuperuser
+#### Option B — Innovation Village Offline Exhibition Mode (`db_exhibition.sqlite3`, 80 Products)
+Builds a separate, gitignored SQLite DB from `datasets/expanded/` (`7` categories, `8` brands, `80` products, `992` compatibility relationships, `128` recommendation rules) plus three synthetic local booth accounts (`exhibition_coder`, `exhibition_gamer`, `exhibition_creator`):
+```powershell
+# 1. Build isolated exhibition SQLite DB cleanly
+.venv\Scripts\python.exe manage.py prepare_exhibition_db --reset
+
+# 2. Launch CartIQ against db_exhibition.sqlite3 (runs 100% offline with zero internet!)
+$env:CARTIQ_ENV="exhibition"; .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
-Or simply register a customer account at `http://127.0.0.1:8000/register/`.
+*Override exhibition path anytime via `$env:CARTIQ_DB_PATH="path\to\custom.sqlite3"`. All booth assets (Bootstrap, Icons, Fonts, Plotly, images) load from `/static/`. Return to academic mode cleanly in PowerShell via `Remove-Item Env:CARTIQ_ENV`.*
 
-### Step 7: Launch the Development Server
-```bash
-python manage.py runserver
+### Step 6: Verification & Automated Tests (`142 / 142` Passing)
+```powershell
+# Full Django unit, security, adversarial, Stage A/B/C tests (120 tests)
+.venv\Scripts\python.exe manage.py test shop.tests
+
+# Standalone Phase 00 pure-Python tests (22 tests)
+.venv\Scripts\python.exe -m unittest exercises/phase00_filter.py
+
+# Optimization benchmarks (5 core + 100 BF-vs-BT + 80-SKU catalog)
+.venv\Scripts\python.exe manage.py run_benchmark --expanded --expanded-catalog
+
+# Offline headless Chrome CDP browser verification (academic + exhibition)
+.venv\Scripts\python.exe shop/tests/e2e_browser.py --dataset academic --offline
+.venv\Scripts\python.exe shop/tests/e2e_browser.py --dataset exhibition --offline
 ```
-Navigate to **`http://127.0.0.1:8000/`** in your browser.
-
----
-
-## 5. Verification & Automated Test Suite
-
-CartIQ maintains a 100% automated test pass rate across unit, integration, algorithmic, and benchmark suites:
-
-### 1. Django Integration Test Suite (60 tests)
-Verifies models, views, authentication, cart mutations, compatibility rules, Pandas scoring, greedy optimizer, atomic checkout, and analytics:
-```bash
-python manage.py test shop.tests
-```
-*Expected Output: `Ran 60 tests in ~38s ... OK`*
-
-### 2. Standalone Algorithmic Unit Tests (22 tests)
-Pure Python test suite verifying integer paise arithmetic, default-deny filtering, and deterministic tie-breaking:
-```bash
-python exercises/phase00_filter.py
-```
-*Expected Output: `Ran 22 tests in 0.001s ... OK`*
-
-### 3. Advanced Optimization Benchmark Suite (5 scenarios)
-Executes realistic multi-item setup scenarios comparing Bounded Backtracking against Greedy heuristics:
-```bash
-python manage.py run_benchmark
-```
-*Highlights:*
-- Proves Bounded Backtracking achieves **80% feasibility** vs **60% for Greedy baseline**.
-- Replicates **Scenario 2 Counterexample** demonstrating exact greedy knapsack failure on tight budget constraints.
-
-### 4. Django System Checks
-```bash
-python manage.py check
-```
-*Expected Output: `System check identified no issues (0 silenced).`*
+*Note: Catalogue SKUs, prices, ratings, and exhibition showcase accounts are purely synthetic fixtures for academic and Innovation Village evaluation.*
 
 ---
 

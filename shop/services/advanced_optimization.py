@@ -15,12 +15,13 @@ Non-negotiable architectural requirements:
   never claim global optimality when search is truncated.
 """
 
+from dataclasses import dataclass
 from typing import Dict, List, Any, Optional, Tuple, Set
 import time
 from decimal import Decimal
 
 from shop.models import Product, Category
-from shop.services.compatibility import check_compatibility
+from shop.services.compatibility import check_compatibility, RequestCompatibilityChecker
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -135,6 +136,29 @@ def calculate_product_utility(
     return raw_utility * category_importance
 
 
+def _compute_strategy_score(
+    strategy: str,
+    budget_paise: int,
+    total_cost: int,
+    total_utility: float,
+) -> float:
+    """Shared deterministic objective calculation across evaluators and B&B search."""
+    if strategy == STRATEGY_MAX_SAVINGS:
+        savings_paise = budget_paise - total_cost
+        return float(savings_paise // 100) + (total_utility / 1000.0)
+
+    if strategy == STRATEGY_MAX_SUITABILITY:
+        savings_ratio = (budget_paise - total_cost) / budget_paise if budget_paise > 0 else 0.0
+        return float(total_utility) + (savings_ratio / 10.0)
+
+    if strategy == STRATEGY_BALANCED_VALUE:
+        norm_utility = min(1.0, total_utility / 400.0)
+        norm_savings = (budget_paise - total_cost) / budget_paise if budget_paise > 0 else 0.0
+        return (0.60 * norm_utility + 0.40 * norm_savings) * 100.0
+
+    return float(total_utility)
+
+
 def evaluate_combination(
     selected_products: List[Product],
     budget_paise: int,
@@ -171,28 +195,7 @@ def evaluate_combination(
             imp = 0.4
         total_utility += calculate_product_utility(p, imp, min_specs)
 
-    # Calculate strategy-specific objective score
-    if strategy == STRATEGY_MAX_SAVINGS:
-        # Objective: Maximize monetary savings in INR
-        # Score is directly the savings in INR, with total utility as a fractional secondary tie-breaker
-        savings_paise = budget_paise - total_cost
-        objective_score = float(savings_paise // 100) + (total_utility / 1000.0)
-
-    elif strategy == STRATEGY_MAX_SUITABILITY:
-        # Objective: Maximize total utility U(X)
-        # Score is directly total utility points, with remaining budget ratio as a fractional secondary tie-breaker
-        savings_ratio = (budget_paise - total_cost) / budget_paise if budget_paise > 0 else 0.0
-        objective_score = float(total_utility) + (savings_ratio / 10.0)
-
-    elif strategy == STRATEGY_BALANCED_VALUE:
-        # Balanced Pareto scalarization: 60% utility, 40% budget preservation on a 0-100 index
-        norm_utility = min(1.0, total_utility / 400.0)
-        norm_savings = (budget_paise - total_cost) / budget_paise if budget_paise > 0 else 0.0
-        objective_score = (0.60 * norm_utility + 0.40 * norm_savings) * 100.0
-
-    else:
-        objective_score = float(total_utility)
-
+    objective_score = _compute_strategy_score(strategy, budget_paise, total_cost, total_utility)
     return objective_score, total_cost, total_utility, True
 
 
@@ -288,7 +291,7 @@ def optimize_goal_setup(
     # 1. Candidate Filtering & Categorization
     all_target_categories = profile['essential_categories'] + profile['preferred_categories'] + profile['optional_categories']
 
-    # Fetch active products in stock
+    # Fetch active products in stock (single bulk query)
     candidate_products = list(
         Product.objects.filter(
             category__slug__in=all_target_categories,
@@ -296,18 +299,22 @@ def optimize_goal_setup(
             stock__gte=1,
         ).select_related('category')
     )
+    cand_by_sku = {p.sku: p for p in candidate_products}
 
-    # Validate locked products strictly before search
+    # Validate locked products strictly before search (reuse bulk fetch for active items)
     locked_products: List[Product] = []
+    extra_locked_lookup: Dict[str, Product] = {}
     if locked_product_skus:
         unique_locked_skus = list(dict.fromkeys(str(s).strip() for s in locked_product_skus if str(s).strip()))
-        locked_lookup = {
-            p.sku: p
-            for p in Product.objects.filter(sku__in=unique_locked_skus).select_related('category')
-        }
+        missing_from_candidates = [sku for sku in unique_locked_skus if sku not in cand_by_sku]
+        if missing_from_candidates:
+            extra_locked_lookup = {
+                p.sku: p
+                for p in Product.objects.filter(sku__in=missing_from_candidates).select_related('category')
+            }
         missing_or_unusable = []
         for sku in unique_locked_skus:
-            prod = locked_lookup.get(sku)
+            prod = cand_by_sku.get(sku) or extra_locked_lookup.get(sku)
             if not prod:
                 missing_or_unusable.append(f"{sku} (not found)")
             elif not prod.active:
@@ -360,23 +367,25 @@ def optimize_goal_setup(
                 )
             seen_locked_cats.add(p.category.slug)
 
-        if len(locked_primaries) == 1:
-            primary_locked = locked_primaries[0]
-            for acc in locked_products:
-                if acc.role == Product.ROLE_ACCESSORY:
-                    is_compat, _, compat_reason = check_compatibility(primary_locked, acc)
-                    if not is_compat:
-                        return _infeasible_response(
-                            goal_name=goal_name,
-                            reason=f"Locked product conflict: {acc.sku} is incompatible with {primary_locked.sku} ({compat_reason}).",
-                            budget_paise=budget_paise,
-                            strategy=strategy,
-                            search_algorithm=search_algorithm,
-                            start_time=start_time,
-                            products=[_serialize_product(p) for p in locked_products],
-                            total_cost_paise=sum(p.price_paise for p in locked_products),
-                            search_status=STATUS_PROVEN_INFEASIBLE,
-                        )
+    compat_checker = RequestCompatibilityChecker(candidate_products + locked_products)
+
+    if locked_products and len(locked_primaries) == 1:
+        primary_locked = locked_primaries[0]
+        for acc in locked_products:
+            if acc.role == Product.ROLE_ACCESSORY:
+                is_compat, _, compat_reason = compat_checker.check(primary_locked, acc)
+                if not is_compat:
+                    return _infeasible_response(
+                        goal_name=goal_name,
+                        reason=f"Locked product conflict: {acc.sku} is incompatible with {primary_locked.sku} ({compat_reason}).",
+                        budget_paise=budget_paise,
+                        strategy=strategy,
+                        search_algorithm=search_algorithm,
+                        start_time=start_time,
+                        products=[_serialize_product(p) for p in locked_products],
+                        total_cost_paise=sum(p.price_paise for p in locked_products),
+                        search_status=STATUS_PROVEN_INFEASIBLE,
+                    )
 
     locked_cost = sum(p.price_paise for p in locked_products)
     if locked_cost > budget_paise:
@@ -431,6 +440,7 @@ def optimize_goal_setup(
             strategy=strategy,
             min_specs=min_specs,
             start_time=start_time,
+            compat_checker=compat_checker,
         )
     else:
         result = _solve_backtracking(
@@ -445,6 +455,7 @@ def optimize_goal_setup(
             node_limit=node_limit,
             timeout_seconds=timeout_seconds,
             start_time=start_time,
+            compat_checker=compat_checker,
         )
 
     result['goal'] = profile['name']
@@ -456,8 +467,45 @@ def optimize_goal_setup(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Search Algorithm 1: Bounded Backtracking with Constraint Pruning
+# Search Algorithm 1: Bounded Backtracking with Constraint & B&B Pruning
 # ─────────────────────────────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class _CandidateEntry:
+    product: Product
+    pk: Optional[int]
+    sku: str
+    cat_slug: str
+    is_primary: bool
+    is_accessory: bool
+    price_paise: int
+    utility: float
+
+
+def _ensure_compat_checker(
+    locked_products: List[Product],
+    pools_by_category: Dict[str, List[Product]],
+    compat_checker: Optional[RequestCompatibilityChecker],
+) -> RequestCompatibilityChecker:
+    if compat_checker is not None:
+        return compat_checker
+    all_prods = list(locked_products)
+    for items in pools_by_category.values():
+        all_prods.extend(items)
+    return RequestCompatibilityChecker(all_prods)
+
+
+def _strategy_sort_key(entry: _CandidateEntry, strategy: str, budget_paise: int):
+    if strategy == STRATEGY_MAX_SAVINGS:
+        return (entry.price_paise, -entry.utility, entry.sku)
+    if strategy == STRATEGY_MAX_SUITABILITY:
+        return (-entry.utility, entry.price_paise, entry.sku)
+    if strategy == STRATEGY_BALANCED_VALUE:
+        denom = max(1, budget_paise)
+        marginal = 0.60 * (entry.utility / 400.0) - 0.40 * (entry.price_paise / denom)
+        return (-marginal, entry.price_paise, entry.sku)
+    return (entry.price_paise, -entry.utility, entry.sku)
+
 
 def _solve_backtracking(
     locked_products: List[Product],
@@ -471,126 +519,350 @@ def _solve_backtracking(
     node_limit: int,
     timeout_seconds: float,
     start_time: float,
+    compat_checker: Optional[RequestCompatibilityChecker] = None,
 ) -> Dict[str, Any]:
     """
-    Branch-and-bound backtracking search across ordered category pools.
+    Branch-and-bound backtracking search with request-scoped compatibility
+    preloading, precomputed candidate utilities, primary-first category
+    ordering, and mathematically sound objective upper-bound pruning.
     """
-    # Ordered category evaluation sequence: Essential first, then Preferred, then Optional
-    category_order = (
-        [c for c in pools_by_category if c in essential_slugs] +
-        [c for c in pools_by_category if c in preferred_slugs] +
-        [c for c in pools_by_category if c in optional_slugs]
-    )
+    checker = _ensure_compat_checker(locked_products, pools_by_category, compat_checker)
+
+    def _importance_for(slug: str) -> float:
+        if slug in essential_slugs:
+            return 1.0
+        if slug in preferred_slugs:
+            return 0.7
+        return 0.4
+
+    locked_entries = [
+        _CandidateEntry(
+            product=p,
+            pk=p.pk,
+            sku=p.sku,
+            cat_slug=p.category.slug,
+            is_primary=(p.role == Product.ROLE_PRIMARY),
+            is_accessory=(p.role == Product.ROLE_ACCESSORY),
+            price_paise=p.price_paise,
+            utility=calculate_product_utility(p, _importance_for(p.category.slug), min_specs),
+        )
+        for p in locked_products
+    ]
+    locked_primaries = [e for e in locked_entries if e.is_primary]
+    locked_primary: Optional[_CandidateEntry] = locked_primaries[0] if len(locked_primaries) == 1 else None
+    locked_accessories = [e for e in locked_entries if e.is_accessory]
+
+    initial_items = list(locked_entries)
+    initial_cost = sum(e.price_paise for e in initial_items)
+    initial_utility = sum(e.utility for e in initial_items)
+    initial_covered_cats = {e.cat_slug for e in initial_items}
+    remaining_after_locked = budget_paise - initial_cost
+
+    # Build precomputed candidate entries and determine primary-containing categories
+    entries_by_cat: Dict[str, List[_CandidateEntry]] = {}
+    has_primary_cat: Dict[str, bool] = {}
+    for slug, items in pools_by_category.items():
+        imp = _importance_for(slug)
+        cat_entries: List[_CandidateEntry] = []
+        any_prim = False
+        for p in items:
+            is_prim = p.role == Product.ROLE_PRIMARY
+            if is_prim:
+                any_prim = True
+            # Drop candidates already exceeding remaining budget with locked items alone
+            if p.price_paise > remaining_after_locked:
+                continue
+            # If primary is locked, pre-filter accessories against it once upfront
+            if locked_primary is not None:
+                if is_prim or not checker.is_compatible(locked_primary.product, p):
+                    continue
+            # If picking a primary while accessories are locked, check compatibility upfront
+            if is_prim and locked_accessories:
+                if not all(checker.is_compatible(p, acc.product) for acc in locked_accessories):
+                    continue
+            u = calculate_product_utility(p, imp, min_specs)
+            # In BALANCED_VALUE, optional accessories with strictly negative marginal delta
+            # are strictly dominated by skipping the category (lower cost & higher score).
+            if (
+                strategy == STRATEGY_BALANCED_VALUE
+                and not is_prim
+                and slug not in essential_slugs
+                and budget_paise > 0
+            ):
+                marginal_bal = 100.0 * (0.60 * (u / 400.0) - 0.40 * (p.price_paise / budget_paise))
+                if marginal_bal < -1e-7:
+                    continue
+            cat_entries.append(
+                _CandidateEntry(
+                    product=p,
+                    pk=p.pk,
+                    sku=p.sku,
+                    cat_slug=slug,
+                    is_primary=is_prim,
+                    is_accessory=(p.role == Product.ROLE_ACCESSORY),
+                    price_paise=p.price_paise,
+                    utility=u,
+                )
+            )
+        cat_entries.sort(key=lambda e: _strategy_sort_key(e, strategy, budget_paise))
+        entries_by_cat[slug] = cat_entries
+        has_primary_cat[slug] = any_prim
+
+    # Category sequence: Essential first (with primary categories earliest), Preferred, Optional
+    ess_cats = [c for c in pools_by_category if c in essential_slugs]
+    ess_cats.sort(key=lambda c: 0 if has_primary_cat.get(c) else 1)
+    pref_cats = [c for c in pools_by_category if c in preferred_slugs]
+    pref_cats.sort(key=lambda c: 0 if has_primary_cat.get(c) else 1)
+    opt_cats = [c for c in pools_by_category if c in optional_slugs]
+    opt_cats.sort(key=lambda c: 0 if has_primary_cat.get(c) else 1)
+    category_order = ess_cats + pref_cats + opt_cats
+    n_cats = len(category_order)
+    is_essential_slot = [c in essential_slugs for c in category_order]
+
+    # Lazily memoized per-(primary_id, category_slug) compatible candidate slices
+    compat_pools_by_primary: Dict[int, Dict[str, List[_CandidateEntry]]] = {}
 
     best_score = -1e9
     best_combination: Optional[List[Product]] = None
     best_cost = 0
     best_utility = 0.0
+    best_skus = ""
 
     nodes_explored = 0
     is_truncated = False
 
-    # Pre-calculate minimum possible costs for remaining categories to prune early
-    min_cost_by_category = {slug: min(p.price_paise for p in pools_by_category[slug]) for slug in category_order}
+    # Verify any uncovered essential category has at least one candidate slot ahead
+    uncovered_init = essential_slugs - initial_covered_cats
+    if not uncovered_init.issubset(set(category_order)):
+        elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
+        return {
+            'status': STATUS_PROVEN_INFEASIBLE,
+            'search_status': STATUS_PROVEN_INFEASIBLE,
+            'feasible': False,
+            'reason': 'Exhaustive search proved no combination of products can satisfy all essential categories and constraints within the budget limit.',
+            'products': [],
+            'total_cost_paise': 0,
+            'total_cost_inr': 0,
+            'execution_time_ms': elapsed_ms,
+            'nodes_explored': 0,
+            'is_truncated': False,
+        }
 
-    def can_add_product(current_items: List[Product], candidate: Product) -> bool:
-        """Verify candidate is compatible with all selected items (especially primary device)."""
-        # Primary check
-        primary = next((p for p in current_items if p.role == Product.ROLE_PRIMARY), None)
-        if candidate.role == Product.ROLE_PRIMARY and primary is not None:
-            return False  # Only 1 primary allowed per setup
+    def _slot_candidates(cat_slug: str, prim: Optional[_CandidateEntry]) -> List[_CandidateEntry]:
+        if prim is not None:
+            if prim.pk is not None:
+                per_cat = compat_pools_by_primary.setdefault(prim.pk, {})
+                cached_slice = per_cat.get(cat_slug)
+                if cached_slice is None:
+                    cached_slice = [
+                        e for e in entries_by_cat[cat_slug]
+                        if not e.is_primary and (not e.is_accessory or checker.is_compatible(prim.product, e.product))
+                    ]
+                    per_cat[cat_slug] = cached_slice
+                return cached_slice
+            return [
+                e for e in entries_by_cat[cat_slug]
+                if not e.is_primary and (not e.is_accessory or checker.is_compatible(prim.product, e.product))
+            ]
+        return entries_by_cat[cat_slug]
 
-        if primary:
-            if candidate.role == Product.ROLE_ACCESSORY:
-                is_compat, _, _ = check_compatibility(primary, candidate)
-                if not is_compat:
+    def _can_add_entry(chosen_accs: List[_CandidateEntry], prim: Optional[_CandidateEntry], cand: _CandidateEntry) -> bool:
+        if cand.is_primary:
+            if prim is not None:
+                return False
+            for acc in chosen_accs:
+                if not checker.is_compatible(cand.product, acc.product):
                     return False
-        else:
-            if candidate.role == Product.ROLE_PRIMARY:
-                # Check compatibility with already chosen accessories
-                for item in current_items:
-                    if item.role == Product.ROLE_ACCESSORY:
-                        is_compat, _, _ = check_compatibility(candidate, item)
-                        if not is_compat:
-                            return False
+            return True
+        if prim is not None and cand.is_accessory:
+            return checker.is_compatible(prim.product, cand.product)
         return True
 
-    def backtrack(cat_index: int, current_items: List[Product], current_cost: int):
-        nonlocal best_score, best_combination, best_cost, best_utility, nodes_explored, is_truncated
+    def _compute_bounds_or_prune(
+        cat_index: int,
+        current_cost: int,
+        current_utility: float,
+        prim: Optional[_CandidateEntry],
+    ) -> Optional[float]:
+        """
+        Check future essential reachability + minimum essential cost,
+        and compute a mathematically valid upper bound on leaf score when
+        an incumbent already exists. Returns None to prune, else upper bound.
+        """
+        rem_budget = budget_paise - current_cost
+        min_ess_cost = 0
+        slot_data: List[Tuple[bool, List[_CandidateEntry], int]] = []
+
+        for j in range(cat_index, n_cats):
+            slug_j = category_order[j]
+            ess_j = is_essential_slot[j]
+            cands_j = _slot_candidates(slug_j, prim)
+            if ess_j:
+                min_p = -1
+                for e in cands_j:
+                    if e.price_paise <= rem_budget and (min_p < 0 or e.price_paise < min_p):
+                        min_p = e.price_paise
+                if min_p < 0:
+                    return None
+                min_ess_cost += min_p
+                slot_data.append((True, cands_j, min_p))
+            else:
+                slot_data.append((False, cands_j, 0))
+
+        lb_total_cost = current_cost + min_ess_cost
+        if lb_total_cost > budget_paise:
+            return None
+
+        if best_combination is None:
+            return 1e18
+
+        spare_budget = budget_paise - lb_total_cost
+        ub_future_u = 0.0
+        for ess_j, cands_j, min_p in slot_data:
+            max_p_j = (min_p + spare_budget) if ess_j else spare_budget
+            max_u_j = 0.0
+            for e in cands_j:
+                if e.price_paise <= max_p_j and e.utility > max_u_j:
+                    max_u_j = e.utility
+            ub_future_u += max_u_j
+
+        if strategy == STRATEGY_MAX_SAVINGS:
+            return float((budget_paise - lb_total_cost) // 100) + ((current_utility + ub_future_u) / 1000.0)
+
+        if strategy == STRATEGY_MAX_SUITABILITY:
+            curr_s = _compute_strategy_score(strategy, budget_paise, current_cost, current_utility)
+            if budget_paise > 0:
+                b_inv_10 = 1.0 / (10.0 * budget_paise)
+            else:
+                b_inv_10 = 0.0
+            lin_gain = 0.0
+            for ess_j, cands_j, min_p in slot_data:
+                max_p_j = (min_p + spare_budget) if ess_j else spare_budget
+                best_dj: Optional[float] = None
+                for e in cands_j:
+                    if e.price_paise <= max_p_j:
+                        d = e.utility - (e.price_paise * b_inv_10)
+                        if best_dj is None or d > best_dj:
+                            best_dj = d
+                if ess_j:
+                    if best_dj is None:
+                        return None
+                    lin_gain += best_dj
+                elif best_dj is not None and best_dj > 0.0:
+                    lin_gain += best_dj
+            return curr_s + lin_gain
+
+        if strategy == STRATEGY_BALANCED_VALUE:
+            sat_ub = _compute_strategy_score(strategy, budget_paise, lb_total_cost, current_utility + ub_future_u)
+            if budget_paise <= 0:
+                return sat_ub
+            curr_bal = _compute_strategy_score(strategy, budget_paise, current_cost, current_utility)
+            u_slope = (0.60 / 400.0) if current_utility < 400.0 else 0.0
+            c_slope = 0.40 / budget_paise
+            lin_gain = 0.0
+            for ess_j, cands_j, min_p in slot_data:
+                max_p_j = (min_p + spare_budget) if ess_j else spare_budget
+                best_dj = None
+                for e in cands_j:
+                    if e.price_paise <= max_p_j:
+                        d = 100.0 * (u_slope * e.utility - c_slope * e.price_paise)
+                        if best_dj is None or d > best_dj:
+                            best_dj = d
+                if ess_j:
+                    if best_dj is None:
+                        return None
+                    lin_gain += best_dj
+                elif best_dj is not None and best_dj > 0.0:
+                    lin_gain += best_dj
+            return min(sat_ub, curr_bal + lin_gain)
+
+        return current_utility + ub_future_u
+
+    current_items: List[_CandidateEntry] = list(initial_items)
+    chosen_accs: List[_CandidateEntry] = list(locked_accessories)
+
+    initial_covered_ess = len(initial_covered_cats & essential_slugs)
+
+    def backtrack(
+        cat_index: int,
+        current_cost: int,
+        current_utility: float,
+        prim: Optional[_CandidateEntry],
+        covered_ess_count: int,
+    ):
+        nonlocal best_score, best_combination, best_cost, best_utility, best_skus, nodes_explored, is_truncated
 
         nodes_explored += 1
         if nodes_explored >= node_limit or (time.perf_counter() - start_time) >= timeout_seconds:
             is_truncated = True
             return
 
-        # Prune 1: Cost already exceeds budget
         if current_cost > budget_paise:
             return
 
-        # Prune 2: Calculate remaining uncovered essential categories
-        covered_slugs = {p.category.slug for p in current_items}
-        uncovered_essentials = essential_slugs - covered_slugs
-
-        # Remaining categories available in future search steps (from cat_index to end)
-        future_categories = set(category_order[cat_index:])
-
-        # If any essential category is neither currently covered nor available in future slots, prune!
-        if not uncovered_essentials.issubset(future_categories):
+        if cat_index == n_cats:
+            if covered_ess_count < len(essential_slugs):
+                return
+            score = _compute_strategy_score(strategy, budget_paise, current_cost, current_utility)
+            curr_skus = ",".join(sorted(e.sku for e in current_items))
+            if (
+                best_combination is None
+                or score > best_score
+                or (score == best_score and current_cost < best_cost)
+                or (score == best_score and current_cost == best_cost and curr_skus < best_skus)
+            ):
+                best_score = score
+                best_combination = [e.product for e in current_items]
+                best_cost = current_cost
+                best_utility = current_utility
+                best_skus = curr_skus
             return
 
-        # Prune if minimum possible cost to fulfill remaining essential categories exceeds budget
-        min_remaining_essential_cost = sum(
-            min_cost_by_category[c] for c in uncovered_essentials
-        )
-        if current_cost + min_remaining_essential_cost > budget_paise:
+        ub_score = _compute_bounds_or_prune(cat_index, current_cost, current_utility, prim)
+        if ub_score is None:
             return
-
-        # If all categories visited, evaluate combination
-        if cat_index == len(category_order):
-            score, cost, utility, feasible = evaluate_combination(
-                current_items, budget_paise, strategy, essential_slugs, preferred_slugs, optional_slugs, min_specs
-            )
-            if feasible:
-                # Deterministic comparison: higher score wins, then cheaper cost, then stable SKUs
-                curr_skus = ",".join(sorted(p.sku for p in current_items))
-                best_skus = ",".join(sorted(p.sku for p in best_combination)) if best_combination else ""
-
-                if (score > best_score or
-                    (score == best_score and cost < best_cost) or
-                    (score == best_score and cost == best_cost and curr_skus < best_skus)):
-                    best_score = score
-                    best_combination = list(current_items)
-                    best_cost = cost
-                    best_utility = utility
+        if best_combination is not None and ub_score < best_score - 1e-7:
             return
 
         current_category = category_order[cat_index]
-        is_essential = current_category in essential_slugs
+        is_essential = is_essential_slot[cat_index]
+        next_ess_count = covered_ess_count + (1 if is_essential else 0)
+        cands = _slot_candidates(current_category, prim)
 
-        # Branch 1: Try selecting a product from this category
-        for candidate in pools_by_category[current_category]:
-            if current_cost + candidate.price_paise > budget_paise:
-                continue  # Exceeds budget
+        # Under MAX_SAVINGS, skip non-essential categories first to establish the lowest-cost bound rapidly
+        if not is_essential and strategy == STRATEGY_MAX_SAVINGS:
+            backtrack(cat_index + 1, current_cost, current_utility, prim, covered_ess_count)
+            if is_truncated:
+                return
 
-            if not can_add_product(current_items, candidate):
-                continue  # Incompatible
+        for cand in cands:
+            if current_cost + cand.price_paise > budget_paise:
+                continue
+            if prim is None and not _can_add_entry(chosen_accs, prim, cand):
+                continue
 
-            current_items.append(candidate)
-            backtrack(cat_index + 1, current_items, current_cost + candidate.price_paise)
+            next_prim = cand if cand.is_primary else prim
+            current_items.append(cand)
+            if cand.is_accessory:
+                chosen_accs.append(cand)
+            backtrack(
+                cat_index + 1,
+                current_cost + cand.price_paise,
+                current_utility + cand.utility,
+                next_prim,
+                next_ess_count,
+            )
+            if cand.is_accessory:
+                chosen_accs.pop()
             current_items.pop()
 
             if is_truncated:
                 return
 
-        # Branch 2: Skip this category (ONLY allowed if NOT essential!)
-        if not is_essential:
-            backtrack(cat_index + 1, current_items, current_cost)
+        if not is_essential and strategy != STRATEGY_MAX_SAVINGS:
+            backtrack(cat_index + 1, current_cost, current_utility, prim, covered_ess_count)
 
-    # Initialize with locked products
-    initial_items = list(locked_products)
-    initial_cost = sum(p.price_paise for p in initial_items)
-
-    backtrack(0, initial_items, initial_cost)
+    backtrack(0, initial_cost, initial_utility, locked_primary, initial_covered_ess)
 
     elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
@@ -666,11 +938,13 @@ def _solve_greedy(
     strategy: str,
     min_specs: Dict[str, Any],
     start_time: float,
+    compat_checker: Optional[RequestCompatibilityChecker] = None,
 ) -> Dict[str, Any]:
     """
     Greedy heuristic: Selects locally best item category-by-category.
     Fast ($O(\\sum |C_i|)$) but subject to getting trapped in sub-optimal states.
     """
+    checker = _ensure_compat_checker(locked_products, pools_by_category, compat_checker)
     selected_items = list(locked_products)
     current_cost = sum(p.price_paise for p in selected_items)
     covered_categories = {p.category.slug for p in selected_items}
@@ -707,15 +981,13 @@ def _solve_greedy(
                 compat_ok = True
                 for item in selected_items:
                     if item.role == Product.ROLE_ACCESSORY:
-                        is_compat, _, _ = check_compatibility(cand, item)
-                        if not is_compat:
+                        if not checker.is_compatible(cand, item):
                             compat_ok = False
                             break
                 if not compat_ok:
                     continue
             elif primary and cand.role == Product.ROLE_ACCESSORY:
-                is_compat, _, _ = check_compatibility(primary, cand)
-                if not is_compat:
+                if not checker.is_compatible(primary, cand):
                     continue
 
             # Local score heuristic
@@ -865,6 +1137,7 @@ def _solve_brute_force_reference(
     budget_paise: int,
     strategy: str,
     min_specs: Optional[Dict[str, Any]] = None,
+    compat_checker: Optional[RequestCompatibilityChecker] = None,
 ) -> Dict[str, Any]:
     """
     Independent, unpruned brute-force reference implementation.
@@ -876,6 +1149,7 @@ def _solve_brute_force_reference(
     if min_specs is None:
         min_specs = {}
 
+    checker = _ensure_compat_checker(locked_products, pools_by_category, compat_checker)
     category_list = list(pools_by_category.keys())
     choice_lists = []
     for cat in category_list:
@@ -904,8 +1178,7 @@ def _solve_brute_force_reference(
             compat_ok = True
             for acc in selected:
                 if acc.role == Product.ROLE_ACCESSORY:
-                    is_c, _, _ = check_compatibility(primary, acc)
-                    if not is_c:
+                    if not checker.is_compatible(primary, acc):
                         compat_ok = False
                         break
             if not compat_ok:

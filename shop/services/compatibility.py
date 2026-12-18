@@ -15,7 +15,7 @@ Status constants:
     STATUS_UNKNOWN      — no relationship found (treated as incompatible)
 """
 
-from typing import Tuple, Dict, Any, Optional
+from typing import Tuple, Dict, Any, Optional, Iterable
 from shop.models import Product, Compatibility
 
 STATUS_COMPATIBLE = 'compatible'
@@ -129,19 +129,16 @@ def check_spec_compatibility(primary: Product, accessory: Product) -> Tuple[Opti
     return None, "Specifications insufficient for definitive automated decision."
 
 
-def check_compatibility(primary: Product, accessory: Product) -> Tuple[bool, str, str]:
+def _resolve_compatibility_decision(
+    primary: Product,
+    accessory: Product,
+    explicit_record: Optional[Tuple[bool, str]],
+) -> Tuple[bool, str, str]:
     """
-    Determine compatibility between a primary product and an accessory.
-
-    Precedence:
-    1. Explicit curated database record in Compatibility table.
-    2. Specification check if no explicit record or to provide additional validation.
-    3. Default Deny: unknown relationship is rejected.
-
-    Returns:
-        (is_compatible: bool, status: str, explanation: str)
+    Shared pure compatibility resolution logic used by both live DB lookups
+    and request-scoped bulk-loaded compatibility maps.
     """
-    if primary.pk == accessory.pk:
+    if primary.pk is not None and primary.pk == accessory.pk:
         return False, STATUS_INCOMPATIBLE, "A product cannot be an accessory to itself."
 
     if primary.role != Product.ROLE_PRIMARY:
@@ -151,22 +148,108 @@ def check_compatibility(primary: Product, accessory: Product) -> Tuple[bool, str
         return False, STATUS_INCOMPATIBLE, f"{accessory.name} is not an accessory."
 
     # Step 1: Explicit DB record
-    compat_record = Compatibility.objects.filter(primary=primary, accessory=accessory).first()
-    if compat_record is not None:
-        if compat_record.allowed:
-            return True, STATUS_COMPATIBLE, compat_record.reason or "Explicitly marked compatible by administrator."
-        else:
-            return False, STATUS_INCOMPATIBLE, compat_record.reason or "Explicitly marked incompatible by administrator."
+    if explicit_record is not None:
+        allowed, reason = explicit_record
+        if allowed:
+            return True, STATUS_COMPATIBLE, reason or "Explicitly marked compatible by administrator."
+        return False, STATUS_INCOMPATIBLE, reason or "Explicitly marked incompatible by administrator."
 
     # Step 2: Spec-based check
     spec_allowed, spec_reason = check_spec_compatibility(primary, accessory)
     if spec_allowed is True:
         return True, STATUS_COMPATIBLE, f"Verified compatible by specification: {spec_reason}"
-    elif spec_allowed is False:
+    if spec_allowed is False:
         return False, STATUS_INCOMPATIBLE, f"Incompatible by specification: {spec_reason}"
 
     # Step 3: Default Deny
     return False, STATUS_UNKNOWN, "No verified compatibility relationship on record (Default Deny)."
+
+
+def load_compatibility_map(
+    primary_ids: Iterable[int],
+    accessory_ids: Optional[Iterable[int]] = None,
+) -> Dict[Tuple[int, int], Tuple[bool, str]]:
+    """
+    Bulk-load explicit Compatibility records for the given product IDs in a single query.
+    Intended strictly for request-scoped lookups (never a stale global cache).
+    """
+    p_ids = [pid for pid in primary_ids if pid is not None]
+    if not p_ids:
+        return {}
+    qs = Compatibility.objects.filter(primary_id__in=p_ids)
+    if accessory_ids is not None:
+        a_ids = [aid for aid in accessory_ids if aid is not None]
+        if not a_ids:
+            return {}
+        qs = qs.filter(accessory_id__in=a_ids)
+    return {
+        (p_id, a_id): (bool(allowed), reason or '')
+        for p_id, a_id, allowed, reason in qs.values_list('primary_id', 'accessory_id', 'allowed', 'reason')
+    }
+
+
+class RequestCompatibilityChecker:
+    """
+    Request-scoped compatibility evaluator backed by one bulk SQLite load
+    and an ephemeral per-request memoization dictionary.
+    """
+
+    def __init__(
+        self,
+        products: Iterable[Product],
+        explicit_map: Optional[Dict[Tuple[int, int], Tuple[bool, str]]] = None,
+    ):
+        product_list = list(products)
+        if explicit_map is None:
+            p_ids = {p.pk for p in product_list if p.pk is not None and p.role == Product.ROLE_PRIMARY}
+            a_ids = {p.pk for p in product_list if p.pk is not None and p.role == Product.ROLE_ACCESSORY}
+            explicit_map = load_compatibility_map(p_ids, a_ids)
+        self._explicit_map = explicit_map
+        self._memo: Dict[Tuple[int, int], Tuple[bool, str, str]] = {}
+
+    def check(self, primary: Product, accessory: Product) -> Tuple[bool, str, str]:
+        """Evaluate and memoize (is_compatible, status, reason) within this request."""
+        p_id = primary.pk
+        a_id = accessory.pk
+        if p_id is not None and a_id is not None:
+            cached = self._memo.get((p_id, a_id))
+            if cached is not None:
+                return cached
+        explicit = self._explicit_map.get((p_id, a_id)) if (p_id is not None and a_id is not None) else None
+        result = _resolve_compatibility_decision(primary, accessory, explicit)
+        if p_id is not None and a_id is not None:
+            self._memo[(p_id, a_id)] = result
+        return result
+
+    def is_compatible(self, primary: Product, accessory: Product) -> bool:
+        """Fast boolean helper returning True only when explicitly or spec-verified compatible."""
+        return self.check(primary, accessory)[0]
+
+
+def check_compatibility(primary: Product, accessory: Product) -> Tuple[bool, str, str]:
+    """
+    Determine compatibility between a primary product and an accessory against live DB state.
+
+    Precedence:
+    1. Explicit curated database record in Compatibility table.
+    2. Specification check if no explicit record or to provide additional validation.
+    3. Default Deny: unknown relationship is rejected.
+
+    Returns:
+        (is_compatible: bool, status: str, explanation: str)
+    """
+    if primary.pk is not None and primary.pk == accessory.pk:
+        return False, STATUS_INCOMPATIBLE, "A product cannot be an accessory to itself."
+
+    if primary.role != Product.ROLE_PRIMARY:
+        return False, STATUS_INCOMPATIBLE, f"{primary.name} is not a primary product."
+
+    if accessory.role != Product.ROLE_ACCESSORY:
+        return False, STATUS_INCOMPATIBLE, f"{accessory.name} is not an accessory."
+
+    compat_record = Compatibility.objects.filter(primary=primary, accessory=accessory).first()
+    explicit = (compat_record.allowed, compat_record.reason or '') if compat_record is not None else None
+    return _resolve_compatibility_decision(primary, accessory, explicit)
 
 
 def get_compatible_accessories_query(primary: Product):

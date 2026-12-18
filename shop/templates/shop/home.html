@@ -134,11 +134,8 @@
               {% elif product.sku == 'NB1' %}
                 <img src="{% static 'shop/img/charger.svg' %}"
                      alt="{{ product.name }}" class="curated-card-img">
-              {% elif product.category.slug == 'bags-cases' %}
-                <img src="{% static 'shop/img/bag.svg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
               {% else %}
-                <img src="{% static 'shop/img/cable.svg' %}"
+                <img src="{{ product.display_image_url }}"
                      alt="{{ product.name }}" class="curated-card-img">
               {% endif %}
             </div>

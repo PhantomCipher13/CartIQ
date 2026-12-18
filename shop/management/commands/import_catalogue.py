@@ -10,6 +10,7 @@ Usage:
 from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
+from shop.models import Product
 from shop.services.catalog_importer import import_csv_catalogue
 
 
@@ -28,10 +29,22 @@ class Command(BaseCommand):
             action='store_true',
             help='Validate CSV schema, types, and referential integrity without writing to the database.',
         )
+        parser.add_argument(
+            '--allow-mixed',
+            action='store_true',
+            help='Allow importing into a DB that already contains legacy academic L1/L2 SKUs (not recommended).',
+        )
 
     def handle(self, *args, **options):
         csv_dir = Path(options['csv_dir'])
         dry_run = options['dry_run']
+
+        if (not dry_run) and (not options.get('allow_mixed')) and Product.objects.filter(sku__in=['L1', 'L2']).exists():
+            raise CommandError(
+                'Refusing to import expanded CSV products into the preserved 15-product academic database '
+                '(would produce a mixed 95-product catalogue). Use `manage.py prepare_exhibition_db` or set '
+                'CARTIQ_ENV=exhibition instead.'
+            )
 
         mode = 'DRY-RUN VALIDATION' if dry_run else 'TRANSACTIONAL IMPORT'
         self.stdout.write(f'[{mode}] Reading CSV dataset from {csv_dir} ...')

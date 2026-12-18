@@ -37,7 +37,8 @@ Design rationale for each product:
 """
 
 from decimal import Decimal
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.utils.text import slugify
 
 from shop.models import Category, Product, Compatibility, RecommendationRule
@@ -335,6 +336,11 @@ class Command(BaseCommand):
     )
 
     def handle(self, *args, **options):
+        if getattr(settings, 'CARTIQ_ENV', 'academic') == 'exhibition' or Product.objects.filter(sku='NV-LP01').exists():
+            raise CommandError(
+                'Refusing to seed the 15-product academic fixture into an 80-product exhibition '
+                'database (would create a mixed 95-product catalogue). Target db.sqlite3 with CARTIQ_ENV=academic.'
+            )
         self.stdout.write('Seeding CartIQ demo data…')
         cats  = self._seed_categories()
         prods = self._seed_products(cats)
