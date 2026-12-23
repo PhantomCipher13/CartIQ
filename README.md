@@ -7,7 +7,7 @@
 [![Pandas](https://img.shields.io/badge/Pandas-Vectorized%20Scoring-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3%20(Local)-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-059669)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-170%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-174%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
 [![License](https://img.shields.io/badge/License-Academic%20Evaluation-indigo)](LICENSE)
 
 ---
@@ -145,13 +145,16 @@ $env:CARTIQ_ENV="exhibition"; .venv\Scripts\python.exe manage.py runserver 127.0
 ```
 *Override exhibition path anytime via `$env:CARTIQ_DB_PATH="path\to\custom.sqlite3"`. Recover booth demo passwords locally if ever needed without altering orders or carts via `$env:CARTIQ_ENV="exhibition"; .venv\Scripts\python.exe manage.py recover_demo_accounts --confirm`. Return to academic mode cleanly in PowerShell via `Remove-Item Env:CARTIQ_ENV`.*
 
-### Step 6: Verification & Automated Tests (`170 / 170` Passing)
+### Step 6: Verification & Automated Tests (`174 / 174` Passing)
 ```powershell
-# Full Django unit, security, adversarial, Stage A–E0 tests (148 tests)
+# Full Django unit, security, adversarial, Stage A–F1 tests (152 tests)
 .venv\Scripts\python.exe manage.py test shop.tests
 
 # Standalone Phase 00 pure-Python tests (22 tests)
 .venv\Scripts\python.exe -m unittest exercises/phase00_filter.py
+
+# SKU imagery structure & duplicate/dimension validation
+.venv\Scripts\python.exe manage.py validate_assets
 
 # Optimization benchmarks (5 core + 100 BF-vs-BT + 80-SKU catalog)
 .venv\Scripts\python.exe manage.py run_benchmark --expanded --expanded-catalog

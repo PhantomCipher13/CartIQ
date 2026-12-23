@@ -1,15 +1,16 @@
 # CartIQ — Known Issues, Risk Matrix & Audit Findings
 
-**Updated Date**: 2026-12-23 (Stage E & Stage E0 Stabilization)  
+**Updated Date**: 2026-12-23 (Stage F1 Asset Production Pipeline & Mobile UX Audit)  
 **Branch**: `frontend-redesign`  
-**Audit Conducted By**: Stage E Smart Bag / 3-Strategy Studio & Stage E0 Stabilization Sprint
+**Audit Conducted By**: Stage F1 Asset Production Pipeline & Real Mobile Screenshot Inspection
 
 ---
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, Stage C **Performance / Exhibition / Offline Asset**, Stage D **CartIQ Canvas V1**, Stage E **Smart Bag / Decision Studio / Navbar Overlay**, and Stage E0 **Auth / Imagery / Catalogue Stabilization** items are **RESOLVED**, covered by **`170 / 170` passing automated tests** (`148` Django + `22` Phase 00), and verified in offline headless Chrome across `1440px`, `768px`, `430px`, `390px`, `360px`, and `320px`.
-- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) for the exact per-SKU asset status across all `80` exhibition SKUs and `15` academic SKUs.
+- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, and Stage F1 infrastructure items are **RESOLVED**, covered by **`174 / 174` passing automated tests** (`152` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`).
+- See [`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md) for the **390px Mobile UX Audit** findings (`Decision Studio` tab clip, `Canvas` mobile header stack & 80-SKU scroll, `Smart Bag` unit/subtotal labeling & sticky bar overlap) targeted for the dedicated visual redesign sprint.
+- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) for per-SKU placeholder vs curated photo status (`0/80` exhibition, `5/15` academic).
 
 ---
 

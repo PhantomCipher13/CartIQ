@@ -1,10 +1,21 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-23 (Stage E & Stage E0 Stabilization)  
+**Execution Date**: 2026-12-23 (Stage F1: Product Art Direction & Asset Production Pipeline)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
-**Total Automated Tests Passed**: **170 / 170 tests (100% Pass Rate)** (`148` Django tests + `22` Phase 00 pure-Python tests)  
+**Total Automated Tests Passed**: **174 / 174 tests (100% Pass Rate)** (`152` Django tests + `22` Phase 00 pure-Python tests)  
 **Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`)**
+
+---
+
+## 0B. Stage F1 Verification Summary (`2026-12-23`)
+
+- **Stage F1 Asset Pipeline Tests (`shop/tests/test_stage_f1_asset_pipeline.py`)**: **4 / 4 PASS** covering 95-SKU `manifest.json` integrity + 8-pilot-SKU coverage across all 8 brands & 7 categories, zero-edit drop-in `catalog/<SKU>/` variant (`card`, `thumb`, `hero`, `gallery/*.webp`) resolution, structural vs strict validation (zero false credit for SVGs), and duplicate SHA-256 / undersized / corrupt binary / unknown SKU detection.
+- **`validate_assets` CLI Runs**:
+  - `CARTIQ_ENV=exhibition`: **Structural `PASS`** (`0` errors, `0` warnings, `0` duplicate hashes, `0` broken refs; **`0 / 80` (`0.0%`) photographed**, `80 / 80` typed SVG placeholders; `--strict` cleanly fails until studio assets exist).
+  - `CARTIQ_ENV=academic`: **Structural `PASS`** (`0` errors, `0` warnings, `0` duplicate hashes, `0` broken refs; **`5 / 15` (`33.3%`) photographed** (`L1`, `L2`, `M2`, `H1`, `S1`), `10 / 15` typed SVG placeholders).
+- **Full Django Suite (`.venv\Scripts\python.exe manage.py test shop.tests`)**: **`152 / 152` OK** (`88.512s`).
+- **Pure-Python Phase 00 Suite (`.venv\Scripts\python.exe exercises/phase00_filter.py`)**: **`22 / 22` OK** (`0.001s`).
 
 ---
 

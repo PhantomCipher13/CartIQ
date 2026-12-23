@@ -155,7 +155,7 @@ def serialize_canvas_product(product: Product) -> Dict[str, Any]:
         'stock': product.stock,
         'in_stock': product.in_stock,
         'rating': float(product.rating),
-        'image_url': product.display_image_url,
+        'image_url': product.thumb_image_url,
         'description': product.description,
         'attributes': product.attributes if isinstance(product.attributes, dict) else {},
         'specs_summary': _extract_specs_summary(product),
@@ -737,7 +737,7 @@ def evaluate_canvas_draft(
                 'rule_reason': rule.reason,
                 'compat_reason': compat_reason,
                 'compatible': True,
-                'image_url': acc.display_image_url,
+                'image_url': acc.thumb_image_url,
             })
 
         enforce_budget = budget_paise is not None

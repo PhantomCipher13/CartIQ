@@ -1,0 +1,2980 @@
+{
+  "schema_version": "1.0",
+  "stage": "F1",
+  "studio_standards": {
+    "master": {
+      "format": "PNG",
+      "min_width": 1600,
+      "min_height": 1200,
+      "location": "assets/masters/<SKU>/master.png"
+    },
+    "card": {
+      "format": "WEBP",
+      "target_size": [
+        960,
+        720
+      ],
+      "aspect_ratio": "4:3",
+      "max_kb": 250,
+      "location": "shop/static/shop/img/catalog/<SKU>/card.webp"
+    },
+    "thumb": {
+      "format": "WEBP",
+      "target_size": [
+        480,
+        480
+      ],
+      "aspect_ratio": "1:1",
+      "max_kb": 90,
+      "location": "shop/static/shop/img/catalog/<SKU>/thumb.webp"
+    },
+    "hero": {
+      "format": "WEBP",
+      "target_size": [
+        1600,
+        1200
+      ],
+      "aspect_ratio": "4:3",
+      "max_kb": 450,
+      "location": "shop/static/shop/img/catalog/<SKU>/hero.webp"
+    },
+    "gallery": {
+      "format": "WEBP",
+      "target_size": [
+        1200,
+        900
+      ],
+      "aspect_ratio": "4:3",
+      "max_kb": 300,
+      "location": "shop/static/shop/img/catalog/<SKU>/gallery/*.webp"
+    }
+  },
+  "brands": {
+    "NOVA": {
+      "name": "NOVA Systems",
+      "positioning": "Architectural flagship ultrabooks & developer computing",
+      "design_language": "CNC anodized titanium with micro-chamfered unibody edges",
+      "material_palette": "Matte anodized grey titanium & obsidian glass"
+    },
+    "GLYPH": {
+      "name": "GLYPH Studio",
+      "positioning": "Minimalist monochrome productivity peripherals",
+      "design_language": "Modular dot-matrix typography on translucent smoked surfaces",
+      "material_palette": "Frosted porcelain polymer & bead-blasted aluminum"
+    },
+    "FORGE": {
+      "name": "FORGE Hardware",
+      "positioning": "High-refresh gaming rigs & ultra-low-latency gear",
+      "design_language": "Aggressive angular cooling vents with tactical matte texture",
+      "material_palette": "Forged carbon polymer & tungsten accents"
+    },
+    "TERRA": {
+      "name": "TERRA Carry",
+      "positioning": "Engineered device protection & field transport",
+      "design_language": "Rigid internal EVA ribs inside weather-sealed commuter geometry",
+      "material_palette": "Ballistic Cordura 1680D olive/slate & matte steel"
+    },
+    "PULSE": {
+      "name": "PULSE Essentials",
+      "positioning": "Accessible, dependable everyday computing tools",
+      "design_language": "Clean utilitarian contours built for academic durability",
+      "material_palette": "Satin graphite ABS & soft-touch elastomer"
+    },
+    "ATELIER": {
+      "name": "ATELIER Pro",
+      "positioning": "Color-calibrated creator workstations & RAW media gear",
+      "design_language": "Tool-grade chamfered silver billet aluminum & passive fins",
+      "material_palette": "Brushed silver aluminum & smoked sapphire"
+    },
+    "VOLT": {
+      "name": "VOLT Power",
+      "positioning": "GaN fast-charging & shielded high-wattage interconnects",
+      "design_language": "Compact high-density GaN blocks with knurled strain relief",
+      "material_palette": "Ceramic slate housing & copper-woven aramid cord"
+    },
+    "ECHO": {
+      "name": "ECHO Acoustics",
+      "positioning": "Studio monitoring, ANC headphones & USB-C DAC audio",
+      "design_language": "Exposed sprung-steel acoustic yokes & micro-perforated earcups",
+      "material_palette": "Anodized steel, acoustic fabric & protein leather"
+    }
+  },
+  "pilot_skus": [
+    "NV-LP02",
+    "PL-MS02",
+    "FG-MS02",
+    "TR-BG04",
+    "GL-HB01",
+    "AT-ST02",
+    "VL-AC03",
+    "EC-AU03"
+  ],
+  "skus": [
+    {
+      "sku": "NV-LP01",
+      "dataset": "exhibition",
+      "name": "NOVA Core 14 Air USB-C",
+      "brand": "NOVA",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/NV-LP01/master.png",
+        "provenance": "assets/masters/NV-LP01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/NV-LP01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/NV-LP01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/NV-LP01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/NV-LP01/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 14.0,
+        "ports": [
+          "USB-C",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 2",
+          "DP Alt Mode"
+        ],
+        "connectivity": "usb-c-only",
+        "pd_supported": true,
+        "min_charge_w": 65,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 1.28
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "NV-LP02",
+      "dataset": "exhibition",
+      "name": "NOVA Core 14 Pro TB4",
+      "brand": "NOVA",
+      "category": "laptops",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 1/8 \u2014 Flagship CNC titanium 14\" developer workstation (multiple physical I/O ports)",
+      "expected_paths": {
+        "master": "assets/masters/NV-LP02/master.png",
+        "provenance": "assets/masters/NV-LP02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/NV-LP02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/NV-LP02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/NV-LP02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/NV-LP02/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 14.0,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "USB4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 65,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 1.38
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "NV-LP03",
+      "dataset": "exhibition",
+      "name": "NOVA Studio 15.6 Workstation",
+      "brand": "NOVA",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/NV-LP03/master.png",
+        "provenance": "assets/masters/NV-LP03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/NV-LP03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/NV-LP03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/NV-LP03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/NV-LP03/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 15.6,
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 2",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 100,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 1.78
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "NV-LP04",
+      "dataset": "exhibition",
+      "name": "NOVA Apex 16 Titanium",
+      "brand": "NOVA",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/NV-LP04/master.png",
+        "provenance": "assets/masters/NV-LP04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/NV-LP04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/NV-LP04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/NV-LP04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/NV-LP04/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 16.0,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "USB4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "usb-c-only",
+        "pd_supported": true,
+        "min_charge_w": 100,
+        "bluetooth": "5.3",
+        "has_35mm": false,
+        "weight_kg": 1.55
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "NV-LP05",
+      "dataset": "exhibition",
+      "name": "NOVA Feather 13.3 Lite",
+      "brand": "NOVA",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/NV-LP05/master.png",
+        "provenance": "assets/masters/NV-LP05/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/NV-LP05/card.webp",
+        "thumb": "shop/static/shop/img/catalog/NV-LP05/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/NV-LP05/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/NV-LP05/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 13.3,
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 1"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 45,
+        "bluetooth": "5.2",
+        "has_35mm": true,
+        "weight_kg": 1.09
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-LP01",
+      "dataset": "exhibition",
+      "name": "FORGE Strike 15.6 GTX",
+      "brand": "FORGE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-LP01/master.png",
+        "provenance": "assets/masters/FG-LP01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-LP01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-LP01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-LP01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-LP01/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 15.6,
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 2",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": false,
+        "min_charge_w": 180,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 2.25
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-LP02",
+      "dataset": "exhibition",
+      "name": "FORGE Vektor 16 OLED",
+      "brand": "FORGE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-LP02/master.png",
+        "provenance": "assets/masters/FG-LP02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-LP02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-LP02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-LP02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-LP02/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 16.0,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "USB4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 140,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 2.1
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-LP03",
+      "dataset": "exhibition",
+      "name": "FORGE Titan 17.3 Esports",
+      "brand": "FORGE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-LP03/master.png",
+        "provenance": "assets/masters/FG-LP03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-LP03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-LP03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-LP03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-LP03/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 17.3,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": false,
+        "min_charge_w": 240,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 2.85
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-LP04",
+      "dataset": "exhibition",
+      "name": "FORGE Scout 14 Compact",
+      "brand": "FORGE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-LP04/master.png",
+        "provenance": "assets/masters/FG-LP04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-LP04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-LP04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-LP04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-LP04/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 14.0,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "USB-A",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 100,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 1.62
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-LP05",
+      "dataset": "exhibition",
+      "name": "FORGE Legacy 15.6 SE",
+      "brand": "FORGE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-LP05/master.png",
+        "provenance": "assets/masters/FG-LP05/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-LP05/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-LP05/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-LP05/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-LP05/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 15.6,
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 1"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": false,
+        "min_charge_w": 150,
+        "bluetooth": "5.1",
+        "has_35mm": true,
+        "weight_kg": 2.3
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-LP01",
+      "dataset": "exhibition",
+      "name": "ATELIER Canvas 14 OLED",
+      "brand": "ATELIER",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-LP01/master.png",
+        "provenance": "assets/masters/AT-LP01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-LP01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-LP01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-LP01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-LP01/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 14.0,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "SD",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "usb-c-only",
+        "pd_supported": true,
+        "min_charge_w": 100,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 1.45
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-LP02",
+      "dataset": "exhibition",
+      "name": "ATELIER CineBook 16 Reference",
+      "brand": "ATELIER",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-LP02/master.png",
+        "provenance": "assets/masters/AT-LP02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-LP02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-LP02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-LP02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-LP02/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 16.0,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "USB-A",
+          "HDMI",
+          "SD",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "USB4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 140,
+        "bluetooth": "5.3",
+        "has_35mm": true,
+        "weight_kg": 1.98
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-LP03",
+      "dataset": "exhibition",
+      "name": "ATELIER Slate 13.3 Field",
+      "brand": "ATELIER",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-LP03/master.png",
+        "provenance": "assets/masters/AT-LP03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-LP03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-LP03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-LP03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-LP03/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 13.3,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "SD"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "usb-c-only",
+        "pd_supported": true,
+        "min_charge_w": 65,
+        "bluetooth": "5.3",
+        "has_35mm": false,
+        "weight_kg": 1.24
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-LP04",
+      "dataset": "exhibition",
+      "name": "ATELIER AirGap 15.6 Lab",
+      "brand": "ATELIER",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-LP04/master.png",
+        "provenance": "assets/masters/AT-LP04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-LP04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-LP04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-LP04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-LP04/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 15.6,
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "Thunderbolt 4",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 100,
+        "bluetooth": false,
+        "has_35mm": true,
+        "weight_kg": 1.88
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-LP01",
+      "dataset": "exhibition",
+      "name": "PULSE StudyBook 15.6",
+      "brand": "PULSE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-LP01/master.png",
+        "provenance": "assets/masters/PL-LP01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-LP01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-LP01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-LP01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-LP01/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 15.6,
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 1"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 45,
+        "bluetooth": "5.0",
+        "has_35mm": true,
+        "weight_kg": 1.85
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-LP02",
+      "dataset": "exhibition",
+      "name": "PULSE Flex 14 Campus",
+      "brand": "PULSE",
+      "category": "laptops",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-LP02/master.png",
+        "provenance": "assets/masters/PL-LP02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-LP02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-LP02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-LP02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-LP02/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": 14.0,
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI",
+          "3.5mm"
+        ],
+        "usb_protocols": [
+          "USB 3.2 Gen 2",
+          "DP Alt Mode"
+        ],
+        "connectivity": "wired-and-wireless",
+        "pd_supported": true,
+        "min_charge_w": 65,
+        "bluetooth": "5.2",
+        "has_35mm": true,
+        "weight_kg": 1.52
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-MS01",
+      "dataset": "exhibition",
+      "name": "PULSE Click Wired USB-A",
+      "brand": "PULSE",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-MS01/master.png",
+        "provenance": "assets/masters/PL-MS01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-MS01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-MS01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-MS01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-MS01/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A wired",
+        "dpi": 1000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-MS02",
+      "dataset": "exhibition",
+      "name": "PULSE Glide USB-C Wired",
+      "brand": "PULSE",
+      "category": "mice",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 2/8 \u2014 Accessible utilitarian wired USB-C office mouse (entry graphite contrast)",
+      "expected_paths": {
+        "master": "assets/masters/PL-MS02/master.png",
+        "provenance": "assets/masters/PL-MS02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-MS02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-MS02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-MS02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-MS02/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wired",
+        "dpi": 1600
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-MS03",
+      "dataset": "exhibition",
+      "name": "PULSE Air 2.4GHz Wireless",
+      "brand": "PULSE",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-MS03/master.png",
+        "provenance": "assets/masters/PL-MS03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-MS03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-MS03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-MS03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-MS03/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A dongle",
+        "dpi": 1600
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-MS01",
+      "dataset": "exhibition",
+      "name": "GLYPH Mono Compact BT",
+      "brand": "GLYPH",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-MS01/master.png",
+        "provenance": "assets/masters/GL-MS01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-MS01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-MS01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-MS01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-MS01/gallery/"
+      },
+      "spec_cues": {
+        "connection": "Bluetooth",
+        "dpi": 2400
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-MS02",
+      "dataset": "exhibition",
+      "name": "GLYPH Track USB-C Precision",
+      "brand": "GLYPH",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-MS02/master.png",
+        "provenance": "assets/masters/GL-MS02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-MS02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-MS02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-MS02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-MS02/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wireless",
+        "dpi": 4000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-MS03",
+      "dataset": "exhibition",
+      "name": "GLYPH Sculpt Vertical Pro",
+      "brand": "GLYPH",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-MS03/master.png",
+        "provenance": "assets/masters/GL-MS03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-MS03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-MS03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-MS03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-MS03/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wireless",
+        "dpi": 4000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-MS01",
+      "dataset": "exhibition",
+      "name": "FORGE Fang 8K Wired USB-A",
+      "brand": "FORGE",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-MS01/master.png",
+        "provenance": "assets/masters/FG-MS01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-MS01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-MS01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-MS01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-MS01/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A wired",
+        "dpi": 18000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-MS02",
+      "dataset": "exhibition",
+      "name": "FORGE Strafe Tri-Mode Esports",
+      "brand": "FORGE",
+      "category": "mice",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 3/8 \u2014 Tournament forged-carbon esports mouse (material/silhouette contrast vs PL-MS02)",
+      "expected_paths": {
+        "master": "assets/masters/FG-MS02/master.png",
+        "provenance": "assets/masters/FG-MS02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-MS02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-MS02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-MS02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-MS02/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wireless",
+        "dpi": 26000
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-MS03",
+      "dataset": "exhibition",
+      "name": "FORGE Flick 2.4GHz Wireless",
+      "brand": "FORGE",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-MS03/master.png",
+        "provenance": "assets/masters/FG-MS03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-MS03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-MS03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-MS03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-MS03/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A dongle",
+        "dpi": 16000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-MS04",
+      "dataset": "exhibition",
+      "name": "FORGE Zero Pro Limited",
+      "brand": "FORGE",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-MS04/master.png",
+        "provenance": "assets/masters/FG-MS04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-MS04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-MS04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-MS04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-MS04/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wireless",
+        "dpi": 26000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-MS01",
+      "dataset": "exhibition",
+      "name": "ATELIER Dial Studio Mouse",
+      "brand": "ATELIER",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-MS01/master.png",
+        "provenance": "assets/masters/AT-MS01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-MS01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-MS01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-MS01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-MS01/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wireless",
+        "dpi": 8000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-MS02",
+      "dataset": "exhibition",
+      "name": "ATELIER CAD Wired USB-C",
+      "brand": "ATELIER",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-MS02/master.png",
+        "provenance": "assets/masters/AT-MS02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-MS02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-MS02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-MS02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-MS02/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wired",
+        "dpi": 6400
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG01",
+      "dataset": "exhibition",
+      "name": "TERRA Shell 13.3 Molded Sleeve",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG01/master.png",
+        "provenance": "assets/masters/TR-BG01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG01/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 13.3,
+        "type": "sleeve"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG02",
+      "dataset": "exhibition",
+      "name": "TERRA Transit 14 Ballistic Sleeve",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG02/master.png",
+        "provenance": "assets/masters/TR-BG02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG02/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 14.0,
+        "type": "sleeve"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG03",
+      "dataset": "exhibition",
+      "name": "TERRA Commuter 15.6 Pack",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG03/master.png",
+        "provenance": "assets/masters/TR-BG03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG03/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 15.6,
+        "type": "backpack"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG04",
+      "dataset": "exhibition",
+      "name": "TERRA Expedition 16 Pro Pack",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 4/8 \u2014 Structured Olive Ballistic Cordura 16\" expedition pack",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG04/master.png",
+        "provenance": "assets/masters/TR-BG04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG04/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 16.0,
+        "type": "backpack"
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG05",
+      "dataset": "exhibition",
+      "name": "TERRA Fortress 17.3 Gaming Vault",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG05/master.png",
+        "provenance": "assets/masters/TR-BG05/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG05/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG05/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG05/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG05/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 17.3,
+        "type": "backpack"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG06",
+      "dataset": "exhibition",
+      "name": "TERRA SlimLine 15.6 Brief",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG06/master.png",
+        "provenance": "assets/masters/TR-BG06/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG06/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG06/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG06/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG06/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 15.6,
+        "type": "briefcase"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "TR-BG07",
+      "dataset": "exhibition",
+      "name": "TERRA FieldVault 16 Camera Pack",
+      "brand": "TERRA",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/TR-BG07/master.png",
+        "provenance": "assets/masters/TR-BG07/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/TR-BG07/card.webp",
+        "thumb": "shop/static/shop/img/catalog/TR-BG07/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/TR-BG07/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/TR-BG07/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 16.0,
+        "type": "backpack"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-BG01",
+      "dataset": "exhibition",
+      "name": "GLYPH Woven Sleeve 14",
+      "brand": "GLYPH",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-BG01/master.png",
+        "provenance": "assets/masters/GL-BG01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-BG01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-BG01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-BG01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-BG01/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 14.0,
+        "type": "sleeve"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-BG02",
+      "dataset": "exhibition",
+      "name": "GLYPH Folio Case 13.3",
+      "brand": "GLYPH",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-BG02/master.png",
+        "provenance": "assets/masters/GL-BG02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-BG02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-BG02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-BG02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-BG02/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 13.3,
+        "type": "sleeve"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-BG01",
+      "dataset": "exhibition",
+      "name": "PULSE Campus Backpack 15.6",
+      "brand": "PULSE",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-BG01/master.png",
+        "provenance": "assets/masters/PL-BG01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-BG01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-BG01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-BG01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-BG01/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": 15.6,
+        "type": "backpack"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-HB01",
+      "dataset": "exhibition",
+      "name": "PULSE 4-Port USB-A Mini Hub",
+      "brand": "PULSE",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-HB01/master.png",
+        "provenance": "assets/masters/PL-HB01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-HB01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-HB01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-HB01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-HB01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-A",
+        "required_protocol": "USB-A Data",
+        "ports": 4
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-HB02",
+      "dataset": "exhibition",
+      "name": "PULSE USB-C 4-Port Data Bridge",
+      "brand": "PULSE",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-HB02/master.png",
+        "provenance": "assets/masters/PL-HB02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-HB02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-HB02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-HB02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-HB02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C Data",
+        "requires_dp_alt_mode": false,
+        "ports": 4
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-HB01",
+      "dataset": "exhibition",
+      "name": "VOLT Dock 6-in-1 HDMI Hub",
+      "brand": "VOLT",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-HB01/master.png",
+        "provenance": "assets/masters/VL-HB01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-HB01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-HB01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-HB01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-HB01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C DP Alt Mode",
+        "requires_dp_alt_mode": true,
+        "pd_passthrough_w": 100,
+        "ports": 6
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-HB02",
+      "dataset": "exhibition",
+      "name": "VOLT Gigabit Ethernet + 3xUSB-A",
+      "brand": "VOLT",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-HB02/master.png",
+        "provenance": "assets/masters/VL-HB02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-HB02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-HB02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-HB02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-HB02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C Data",
+        "requires_dp_alt_mode": false,
+        "ports": 4
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-HB03",
+      "dataset": "exhibition",
+      "name": "VOLT Dual-4K Workstation Hub",
+      "brand": "VOLT",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-HB03/master.png",
+        "provenance": "assets/masters/VL-HB03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-HB03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-HB03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-HB03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-HB03/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C DP Alt Mode",
+        "requires_dp_alt_mode": true,
+        "pd_passthrough_w": 100,
+        "ports": 9
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-HB04",
+      "dataset": "exhibition",
+      "name": "VOLT Apex 12 Thunderbolt 4 Dock",
+      "brand": "VOLT",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-HB04/master.png",
+        "provenance": "assets/masters/VL-HB04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-HB04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-HB04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-HB04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-HB04/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "required_protocol": "Thunderbolt 4",
+        "requires_thunderbolt": true,
+        "requires_dp_alt_mode": true,
+        "pd_passthrough_w": 96,
+        "ports": 12
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-HB05",
+      "dataset": "exhibition",
+      "name": "VOLT Pocket VGA/HDMI Presentation",
+      "brand": "VOLT",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-HB05/master.png",
+        "provenance": "assets/masters/VL-HB05/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-HB05/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-HB05/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-HB05/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-HB05/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C DP Alt Mode",
+        "requires_dp_alt_mode": true,
+        "ports": 3
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-HB01",
+      "dataset": "exhibition",
+      "name": "ATELIER Calibrate TB4 Studio Dock",
+      "brand": "ATELIER",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-HB01/master.png",
+        "provenance": "assets/masters/AT-HB01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-HB01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-HB01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-HB01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-HB01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "required_protocol": "Thunderbolt 4",
+        "requires_thunderbolt": true,
+        "requires_dp_alt_mode": true,
+        "pd_passthrough_w": 100,
+        "ports": 11
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-HB02",
+      "dataset": "exhibition",
+      "name": "ATELIER Tether USB-C Pro Reader",
+      "brand": "ATELIER",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-HB02/master.png",
+        "provenance": "assets/masters/AT-HB02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-HB02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-HB02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-HB02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-HB02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C Data",
+        "requires_dp_alt_mode": false,
+        "ports": 3
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-HB03",
+      "dataset": "exhibition",
+      "name": "ATELIER DualDisplay DP Adapter",
+      "brand": "ATELIER",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-HB03/master.png",
+        "provenance": "assets/masters/AT-HB03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-HB03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-HB03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-HB03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-HB03/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "required_protocol": "Thunderbolt 4",
+        "requires_thunderbolt": true,
+        "requires_dp_alt_mode": true,
+        "ports": 2
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-HB04",
+      "dataset": "exhibition",
+      "name": "ATELIER ColorDeck Gen2 Hub",
+      "brand": "ATELIER",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-HB04/master.png",
+        "provenance": "assets/masters/AT-HB04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-HB04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-HB04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-HB04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-HB04/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C DP Alt Mode",
+        "requires_dp_alt_mode": true,
+        "pd_passthrough_w": 85,
+        "ports": 7
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-HB01",
+      "dataset": "exhibition",
+      "name": "GLYPH GlassHub 5-in-1 Compact",
+      "brand": "GLYPH",
+      "category": "hubs-adapters",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 5/8 \u2014 Minimalist translucent smoked-glass 5-in-1 hub with exposed matrix detailing",
+      "expected_paths": {
+        "master": "assets/masters/GL-HB01/master.png",
+        "provenance": "assets/masters/GL-HB01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-HB01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-HB01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-HB01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-HB01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "required_protocol": "USB-C DP Alt Mode",
+        "requires_dp_alt_mode": true,
+        "pd_passthrough_w": 85,
+        "ports": 5
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-ST01",
+      "dataset": "exhibition",
+      "name": "PULSE Pocket 1TB USB-A HDD",
+      "brand": "PULSE",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-ST01/master.png",
+        "provenance": "assets/masters/PL-ST01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-ST01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-ST01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-ST01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-ST01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-A",
+        "capacity_gb": 1000,
+        "speed_mbps": 130
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-ST02",
+      "dataset": "exhibition",
+      "name": "PULSE FlashGo 256GB Dual Drive",
+      "brand": "PULSE",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-ST02/master.png",
+        "provenance": "assets/masters/PL-ST02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-ST02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-ST02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-ST02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-ST02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "capacity_gb": 256,
+        "speed_mbps": 400
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "PL-ST03",
+      "dataset": "exhibition",
+      "name": "PULSE Card 128GB SDXC UHS-I",
+      "brand": "PULSE",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/PL-ST03/master.png",
+        "provenance": "assets/masters/PL-ST03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/PL-ST03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/PL-ST03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/PL-ST03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/PL-ST03/gallery/"
+      },
+      "spec_cues": {
+        "interface": "SD",
+        "capacity_gb": 128,
+        "speed_mbps": 100
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-ST01",
+      "dataset": "exhibition",
+      "name": "FORGE Vault 1TB USB-C NVMe",
+      "brand": "FORGE",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-ST01/master.png",
+        "provenance": "assets/masters/FG-ST01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-ST01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-ST01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-ST01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-ST01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "capacity_gb": 1000,
+        "speed_mbps": 1050
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-ST02",
+      "dataset": "exhibition",
+      "name": "FORGE Nitro 2TB 20Gbps SSD",
+      "brand": "FORGE",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-ST02/master.png",
+        "provenance": "assets/masters/FG-ST02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-ST02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-ST02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-ST02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-ST02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "capacity_gb": 2000,
+        "speed_mbps": 2000
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-ST03",
+      "dataset": "exhibition",
+      "name": "FORGE RaidStick USB-A 512GB",
+      "brand": "FORGE",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-ST03/master.png",
+        "provenance": "assets/masters/FG-ST03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-ST03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-ST03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-ST03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-ST03/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-A",
+        "capacity_gb": 512,
+        "speed_mbps": 900
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-ST01",
+      "dataset": "exhibition",
+      "name": "ATELIER Scratch 1TB USB-C SSD",
+      "brand": "ATELIER",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-ST01/master.png",
+        "provenance": "assets/masters/AT-ST01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-ST01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-ST01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-ST01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-ST01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "capacity_gb": 1000,
+        "speed_mbps": 1050
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-ST02",
+      "dataset": "exhibition",
+      "name": "ATELIER CineDrive 2TB TB4 SSD",
+      "brand": "ATELIER",
+      "category": "storage",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 6/8 \u2014 Tool-grade brushed billet aluminum finned Thunderbolt 4 NVMe SSD",
+      "expected_paths": {
+        "master": "assets/masters/AT-ST02/master.png",
+        "provenance": "assets/masters/AT-ST02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-ST02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-ST02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-ST02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-ST02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "required_protocol": "Thunderbolt 4",
+        "requires_thunderbolt": true,
+        "capacity_gb": 2000,
+        "speed_mbps": 3200
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-ST03",
+      "dataset": "exhibition",
+      "name": "ATELIER MasterReel 4TB TB4 Array",
+      "brand": "ATELIER",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-ST03/master.png",
+        "provenance": "assets/masters/AT-ST03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-ST03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-ST03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-ST03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-ST03/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "required_protocol": "Thunderbolt 4",
+        "requires_thunderbolt": true,
+        "capacity_gb": 4000,
+        "speed_mbps": 3100
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "AT-ST04",
+      "dataset": "exhibition",
+      "name": "ATELIER ProCard 256GB SD UHS-II",
+      "brand": "ATELIER",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/AT-ST04/master.png",
+        "provenance": "assets/masters/AT-ST04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/AT-ST04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/AT-ST04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/AT-ST04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/AT-ST04/gallery/"
+      },
+      "spec_cues": {
+        "interface": "SD",
+        "capacity_gb": 256,
+        "speed_mbps": 300
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC01",
+      "dataset": "exhibition",
+      "name": "VOLT NanoGaN 45W USB-C Charger",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC01/master.png",
+        "provenance": "assets/masters/VL-AC01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC01/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "power_w": 45
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC02",
+      "dataset": "exhibition",
+      "name": "VOLT CubeGaN 65W PD Charger",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC02/master.png",
+        "provenance": "assets/masters/VL-AC02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC02/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "power_w": 65
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC03",
+      "dataset": "exhibition",
+      "name": "VOLT MatrixGaN 100W PD Charger",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 7/8 \u2014 Ceramic slate triple-port 100W GaN charger with copper-trim port rings",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC03/master.png",
+        "provenance": "assets/masters/VL-AC03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC03/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "power_w": 100
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC04",
+      "dataset": "exhibition",
+      "name": "VOLT TitanGaN 140W PD 3.1 Brick",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC04/master.png",
+        "provenance": "assets/masters/VL-AC04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC04/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "power_w": 140
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC05",
+      "dataset": "exhibition",
+      "name": "VOLT Aramid USB-C 240W Cable 2m",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC05/master.png",
+        "provenance": "assets/masters/VL-AC05/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC05/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC05/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC05/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC05/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "max_power_w": 240
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC06",
+      "dataset": "exhibition",
+      "name": "VOLT Active TB4 Pro Cable 1m",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC06/master.png",
+        "provenance": "assets/masters/VL-AC06/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC06/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC06/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC06/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC06/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "required_protocol": "Thunderbolt 4",
+        "requires_thunderbolt": true,
+        "max_power_w": 240
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC07",
+      "dataset": "exhibition",
+      "name": "VOLT Legacy USB-A to USB-C Cable",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC07/master.png",
+        "provenance": "assets/masters/VL-AC07/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC07/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC07/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC07/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC07/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A wired"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "VL-AC08",
+      "dataset": "exhibition",
+      "name": "VOLT Legacy Lightning Charge Cord",
+      "brand": "VOLT",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/VL-AC08/master.png",
+        "provenance": "assets/masters/VL-AC08/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/VL-AC08/card.webp",
+        "thumb": "shop/static/shop/img/catalog/VL-AC08/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/VL-AC08/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/VL-AC08/gallery/"
+      },
+      "spec_cues": {
+        "connector": "Lightning"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-AC01",
+      "dataset": "exhibition",
+      "name": "GLYPH Desk Stand Riser Alloy",
+      "brand": "GLYPH",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-AC01/master.png",
+        "provenance": "assets/masters/GL-AC01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-AC01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-AC01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-AC01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-AC01/gallery/"
+      },
+      "spec_cues": {
+        "compatible_category": "universal-stand"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "GL-AC02",
+      "dataset": "exhibition",
+      "name": "GLYPH Unverified Experimental Dock",
+      "brand": "GLYPH",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/GL-AC02/master.png",
+        "provenance": "assets/masters/GL-AC02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/GL-AC02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/GL-AC02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/GL-AC02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/GL-AC02/gallery/"
+      },
+      "spec_cues": {
+        "prototype": true
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU01",
+      "dataset": "exhibition",
+      "name": "ECHO Pulse Buds USB-C DAC",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU01/master.png",
+        "provenance": "assets/masters/EC-AU01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU01/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C DAC",
+        "dac_bit": 24
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU02",
+      "dataset": "exhibition",
+      "name": "ECHO Monitor 3.5mm Studio Cans",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU02/master.png",
+        "provenance": "assets/masters/EC-AU02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU02/gallery/"
+      },
+      "spec_cues": {
+        "connection": "3.5mm wired",
+        "driver_mm": 45
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU03",
+      "dataset": "exhibition",
+      "name": "ECHO Nimbus BT 5.3 ANC Over-Ear",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "pilot_prompt_ready",
+      "pilot_batch": true,
+      "pilot_rationale": "Pilot 8/8 \u2014 Exposed sprung-steel & acoustic fabric hybrid ANC wireless headphones",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU03/master.png",
+        "provenance": "assets/masters/EC-AU03/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU03/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU03/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU03/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU03/gallery/"
+      },
+      "spec_cues": {
+        "connection": "Bluetooth",
+        "anc_db": 42
+      },
+      "provenance": {
+        "source": "pending_studio_generation",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU04",
+      "dataset": "exhibition",
+      "name": "ECHO AirFeather Open-Fit BT",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU04/master.png",
+        "provenance": "assets/masters/EC-AU04/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU04/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU04/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU04/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU04/gallery/"
+      },
+      "spec_cues": {
+        "connection": "Bluetooth",
+        "anc_db": 20
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU05",
+      "dataset": "exhibition",
+      "name": "ECHO Clarity USB-C Desk Mic",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU05/master.png",
+        "provenance": "assets/masters/EC-AU05/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU05/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU05/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU05/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU05/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wired"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU06",
+      "dataset": "exhibition",
+      "name": "ECHO Reference USB-C Monitor",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU06/master.png",
+        "provenance": "assets/masters/EC-AU06/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU06/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU06/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU06/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU06/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C DAC",
+        "dac_bit": 32
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU07",
+      "dataset": "exhibition",
+      "name": "ECHO DeskBar Dual Bluetooth/USB-C",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU07/master.png",
+        "provenance": "assets/masters/EC-AU07/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU07/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU07/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU07/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU07/gallery/"
+      },
+      "spec_cues": {
+        "connection": "Bluetooth"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "EC-AU08",
+      "dataset": "exhibition",
+      "name": "ECHO Reference Balanced XLR Rig",
+      "brand": "ECHO",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/EC-AU08/master.png",
+        "provenance": "assets/masters/EC-AU08/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/EC-AU08/card.webp",
+        "thumb": "shop/static/shop/img/catalog/EC-AU08/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/EC-AU08/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/EC-AU08/gallery/"
+      },
+      "spec_cues": {
+        "connection": "XLR-balanced"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-AU01",
+      "dataset": "exhibition",
+      "name": "FORGE Comms USB-A Gaming Headset",
+      "brand": "FORGE",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-AU01/master.png",
+        "provenance": "assets/masters/FG-AU01/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-AU01/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-AU01/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-AU01/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-AU01/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A wired"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "FG-AU02",
+      "dataset": "exhibition",
+      "name": "FORGE Sonar Dual-Wireless Headset",
+      "brand": "FORGE",
+      "category": "audio",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/FG-AU02/master.png",
+        "provenance": "assets/masters/FG-AU02/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/FG-AU02/card.webp",
+        "thumb": "shop/static/shop/img/catalog/FG-AU02/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/FG-AU02/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/FG-AU02/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wireless"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+      }
+    },
+    {
+      "sku": "L1",
+      "dataset": "academic",
+      "name": "NovaBook Pro 15.6 USB-C",
+      "brand": "NovaBook",
+      "category": "laptops",
+      "status": "curated_legacy_photo",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/L1/master.png",
+        "provenance": "assets/masters/L1/prompt_provenance.json",
+        "card": "shop/static/shop/img/products/prod-novabook-pro.jpg",
+        "thumb": "shop/static/shop/img/catalog/L1/thumb.webp",
+        "hero": "shop/static/shop/img/products/prod-novabook-pro.jpg",
+        "gallery_dir": "shop/static/shop/img/catalog/L1/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": "15.6",
+        "ports": [
+          "USB-C",
+          "USB-A",
+          "HDMI"
+        ],
+        "connectivity": "wired-and-wireless",
+        "weight_kg": "1.9"
+      },
+      "provenance": {
+        "source": "pass02_legacy_studio_jpg",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "L2",
+      "dataset": "academic",
+      "name": "SwiftBook Air 13.3 Thunderbolt",
+      "brand": "SwiftBook",
+      "category": "laptops",
+      "status": "curated_legacy_photo",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/L2/master.png",
+        "provenance": "assets/masters/L2/prompt_provenance.json",
+        "card": "shop/static/shop/img/products/prod-swiftbook-air.jpg",
+        "thumb": "shop/static/shop/img/catalog/L2/thumb.webp",
+        "hero": "shop/static/shop/img/products/prod-swiftbook-air.jpg",
+        "gallery_dir": "shop/static/shop/img/catalog/L2/gallery/"
+      },
+      "spec_cues": {
+        "display_inch": "13.3",
+        "ports": [
+          "USB-C",
+          "Thunderbolt 4"
+        ],
+        "connectivity": "usb-c-only",
+        "weight_kg": "1.2"
+      },
+      "provenance": {
+        "source": "pass02_legacy_studio_jpg",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "M1",
+      "dataset": "academic",
+      "name": "BasicClick USB-A Mouse",
+      "brand": "BasicClick",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/M1/master.png",
+        "provenance": "assets/masters/M1/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/M1/card.webp",
+        "thumb": "shop/static/shop/img/catalog/M1/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/M1/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/M1/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-A wired",
+        "dpi": "1200"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "M2",
+      "dataset": "academic",
+      "name": "ErgoSlide Wireless Mouse",
+      "brand": "ErgoSlide",
+      "category": "mice",
+      "status": "curated_legacy_photo",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/M2/master.png",
+        "provenance": "assets/masters/M2/prompt_provenance.json",
+        "card": "shop/static/shop/img/products/prod-ergoslide-mouse.jpg",
+        "thumb": "shop/static/shop/img/catalog/M2/thumb.webp",
+        "hero": "shop/static/shop/img/products/prod-ergoslide-mouse.jpg",
+        "gallery_dir": "shop/static/shop/img/catalog/M2/gallery/"
+      },
+      "spec_cues": {
+        "connection": "wireless 2.4GHz",
+        "dpi": "3200",
+        "battery": "AA"
+      },
+      "provenance": {
+        "source": "pass02_legacy_studio_jpg",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "M3",
+      "dataset": "academic",
+      "name": "ProTrack USB-C Mouse",
+      "brand": "ProTrack",
+      "category": "mice",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/M3/master.png",
+        "provenance": "assets/masters/M3/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/M3/card.webp",
+        "thumb": "shop/static/shop/img/catalog/M3/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/M3/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/M3/gallery/"
+      },
+      "spec_cues": {
+        "connection": "USB-C wired",
+        "dpi": "2400"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "B1",
+      "dataset": "academic",
+      "name": "SlimCarry 15.6 Bag",
+      "brand": "SlimCarry",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/B1/master.png",
+        "provenance": "assets/masters/B1/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/B1/card.webp",
+        "thumb": "shop/static/shop/img/catalog/B1/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/B1/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/B1/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": "15.6",
+        "type": "shoulder bag"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "B2",
+      "dataset": "academic",
+      "name": "ProTech Backpack 15.6",
+      "brand": "ProTech",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/B2/master.png",
+        "provenance": "assets/masters/B2/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/B2/card.webp",
+        "thumb": "shop/static/shop/img/catalog/B2/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/B2/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/B2/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": "15.6",
+        "type": "backpack",
+        "compartments": 3
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "B3",
+      "dataset": "academic",
+      "name": "CompactCase 13.3 Sleeve",
+      "brand": "CompactCase",
+      "category": "bags-cases",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/B3/master.png",
+        "provenance": "assets/masters/B3/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/B3/card.webp",
+        "thumb": "shop/static/shop/img/catalog/B3/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/B3/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/B3/gallery/"
+      },
+      "spec_cues": {
+        "fits_inch": "13.3",
+        "type": "sleeve",
+        "material": "neoprene"
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "H1",
+      "dataset": "academic",
+      "name": "ConnectAll USB-C Hub 7-in-1",
+      "brand": "ConnectAll",
+      "category": "hubs-adapters",
+      "status": "curated_legacy_photo",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/H1/master.png",
+        "provenance": "assets/masters/H1/prompt_provenance.json",
+        "card": "shop/static/shop/img/products/prod-connectall-hub.jpg",
+        "thumb": "shop/static/shop/img/catalog/H1/thumb.webp",
+        "hero": "shop/static/shop/img/products/prod-connectall-hub.jpg",
+        "gallery_dir": "shop/static/shop/img/catalog/H1/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "ports": 7,
+        "power_delivery_w": 100
+      },
+      "provenance": {
+        "source": "pass02_legacy_studio_jpg",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "H2",
+      "dataset": "academic",
+      "name": "ProConnect Thunderbolt Hub",
+      "brand": "ProConnect",
+      "category": "hubs-adapters",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/H2/master.png",
+        "provenance": "assets/masters/H2/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/H2/card.webp",
+        "thumb": "shop/static/shop/img/catalog/H2/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/H2/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/H2/gallery/"
+      },
+      "spec_cues": {
+        "interface": "Thunderbolt 4",
+        "ports": 4,
+        "bandwidth_gbps": 40
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "S1",
+      "dataset": "academic",
+      "name": "SpeedDrive USB-C SSD 512GB",
+      "brand": "SpeedDrive",
+      "category": "storage",
+      "status": "curated_legacy_photo",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/S1/master.png",
+        "provenance": "assets/masters/S1/prompt_provenance.json",
+        "card": "shop/static/shop/img/products/prod-speeddrive-ssd.jpg",
+        "thumb": "shop/static/shop/img/catalog/S1/thumb.webp",
+        "hero": "shop/static/shop/img/products/prod-speeddrive-ssd.jpg",
+        "gallery_dir": "shop/static/shop/img/catalog/S1/gallery/"
+      },
+      "spec_cues": {
+        "capacity_gb": 512,
+        "interface": "USB-C",
+        "read_mbps": 1050
+      },
+      "provenance": {
+        "source": "pass02_legacy_studio_jpg",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "S2",
+      "dataset": "academic",
+      "name": "PocketDrive USB-A HDD 1TB",
+      "brand": "PocketDrive",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/S2/master.png",
+        "provenance": "assets/masters/S2/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/S2/card.webp",
+        "thumb": "shop/static/shop/img/catalog/S2/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/S2/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/S2/gallery/"
+      },
+      "spec_cues": {
+        "capacity_gb": 1000,
+        "interface": "USB-A",
+        "rpm": 5400
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "S3",
+      "dataset": "academic",
+      "name": "MicroSD Pro 128GB",
+      "brand": "SpeedDrive",
+      "category": "storage",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/S3/master.png",
+        "provenance": "assets/masters/S3/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/S3/card.webp",
+        "thumb": "shop/static/shop/img/catalog/S3/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/S3/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/S3/gallery/"
+      },
+      "spec_cues": {
+        "capacity_gb": 128,
+        "interface": "MicroSD",
+        "uhs_class": 1
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "CB1",
+      "dataset": "academic",
+      "name": "LightPath Lightning Cable 2m",
+      "brand": "LightPath",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/CB1/master.png",
+        "provenance": "assets/masters/CB1/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/CB1/card.webp",
+        "thumb": "shop/static/shop/img/catalog/CB1/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/CB1/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/CB1/gallery/"
+      },
+      "spec_cues": {
+        "connector": "Lightning",
+        "length_m": 2
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    },
+    {
+      "sku": "NB1",
+      "dataset": "academic",
+      "name": "FastCharge USB-C Charger 65W",
+      "brand": "FastCharge",
+      "category": "accessories",
+      "status": "placeholder_only",
+      "pilot_batch": false,
+      "pilot_rationale": "",
+      "expected_paths": {
+        "master": "assets/masters/NB1/master.png",
+        "provenance": "assets/masters/NB1/prompt_provenance.json",
+        "card": "shop/static/shop/img/catalog/NB1/card.webp",
+        "thumb": "shop/static/shop/img/catalog/NB1/thumb.webp",
+        "hero": "shop/static/shop/img/catalog/NB1/hero.webp",
+        "gallery_dir": "shop/static/shop/img/catalog/NB1/gallery/"
+      },
+      "spec_cues": {
+        "interface": "USB-C",
+        "power_w": 65,
+        "gan": true
+      },
+      "provenance": {
+        "source": "svg_placeholder",
+        "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
+        "license": "CartIQ Academic & Portfolio Asset"
+      }
+    }
+  ]
+}

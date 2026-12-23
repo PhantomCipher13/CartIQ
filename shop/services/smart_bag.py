@@ -277,7 +277,7 @@ def get_smart_bag_overlay_payload(cart: Optional[Cart]) -> Dict[str, Any]:
             'unit_price_paise': p.price_paise,
             'line_total_paise': it.subtotal_paise,
             'formatted_line_total': format_inr_paise(it.subtotal_paise),
-            'image_url': p.display_image_url,
+            'image_url': p.thumb_image_url,
             'compat_status': row['compat_status'],
             'compat_reason': row['compat_reason'],
         })
@@ -455,7 +455,7 @@ def compare_three_strategies(
                 'rating': pdict['rating'],
                 'role': pdict['role'],
                 'locked': is_locked,
-                'image_url': pobj.display_image_url if pobj else '',
+                'image_url': pobj.thumb_image_url if pobj else '',
                 'compat_status': compat_state,
             })
 

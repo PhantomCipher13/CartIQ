@@ -20,6 +20,21 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage F1: Product Art Direction & Asset Production Pipeline (`2026-12-23`)
+
+Date: `2026-12-23` / Branch: `frontend-redesign` / Status: **Stage F1 Verified — 174/174 Automated Tests + Structural Validation PASS (Pilot Approval Gate Ready)**
+
+1. **Scalable Drop-In Asset Pipeline (`imagery.py`, `models.py`, `catalog/manifest.json`)**:
+   - Defined `assets/masters/<SKU>/master.png` + `prompt_provenance.json` and web-optimized `shop/static/shop/img/catalog/<SKU>/{card,thumb,hero}.webp` + `gallery/*.webp`, backed by canonical 95-SKU `manifest.json`.
+   - Extended `shop/services/imagery.py` + `Product` (`display_image_url`, `thumb_image_url`, `hero_image_url`, `gallery_image_urls`) + `product_detail.html` interactive gallery strip so SKU assets activate across all views cleanly without template edits or DB resets.
+2. **8-Brand Art Direction, 8 Pilot Prompts & Mobile Audit ([`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md))**:
+   - Grounded visual systems for NOVA, GLYPH, FORGE, TERRA, PULSE, ATELIER, VOLT, and ECHO in actual `datasets/expanded/products.csv` specs and Dec 3 PDF blueprints.
+   - Authored production prompts (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03` across all 8 brands & 7 categories) and audited real `390px` mobile captures (catching Decision Studio `Ta...` 4th tab clip, Smart Bag unit/subtotal price label duplication + sticky bar overlap, and Canvas 7-row mobile header + 80-item linear list).
+3. **Reproducible Validator (`asset_validator.py`, `validate_assets`, `test_stage_f1_asset_pipeline.py`)**:
+   - Confirmed `0` errors & `0` warnings structurally on both exhibition (`0/80` photographed, `80/80` SVG) and academic (`5/15` photographed, `10/15` SVG) DBs without miscounting SVGs as photography; **152/152 Django + 22/22 Phase 00 = 174/174 tests pass**.
+
+---
+
 ## Session handoff — Stage E & Stage E0: Smart Bag, 3-Strategy Studio & Stabilization (`2026-12-23`)
 
 Date: `2026-12-23` / Branch: `frontend-redesign` / Status: **Stage E + Stage E0 Verified — 170/170 Automated Tests + Offline Academic & Exhibition Chrome E2E Passed**

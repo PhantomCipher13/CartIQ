@@ -22,10 +22,10 @@
   <div class="cartiq-card p-4 p-md-5 bg-white mb-5">
     <div class="row g-5 align-items-center">
 
-      <!-- LEFT: Vector Product Graphic -->
+      <!-- LEFT: Studio Product Visual & Optional Gallery -->
       <div class="col-lg-5">
         <div class="product-card-img-wrap rounded-4 p-4 text-center position-relative">
-          <img src="{{ product.display_image_url }}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
+          <img id="product-detail-main-img" src="{{ product.hero_image_url }}" alt="{{ product.name }}" class="img-fluid" style="max-height: 240px;">
 
           <div class="position-absolute top-0 start-0 m-3">
             {% if product.role == 'primary' %}
@@ -39,6 +39,20 @@
             <span class="badge bg-white text-secondary border font-monospace shadow-xs">SKU: {{ product.sku }}</span>
           </div>
         </div>
+        {% if product.gallery_image_urls %}
+          <div class="d-flex flex-wrap gap-2 mt-2" role="group" aria-label="Product angle gallery">
+            <button type="button" class="btn btn-sm btn-light border p-1 product-gallery-btn"
+                    data-gallery-src="{{ product.hero_image_url }}" aria-label="View primary angle">
+              <img src="{{ product.thumb_image_url }}" alt="" style="width: 48px; height: 48px; object-fit: contain;">
+            </button>
+            {% for gal_url in product.gallery_image_urls %}
+              <button type="button" class="btn btn-sm btn-light border p-1 product-gallery-btn"
+                      data-gallery-src="{{ gal_url }}" aria-label="View angle {{ forloop.counter }}">
+                <img src="{{ gal_url }}" alt="" style="width: 48px; height: 48px; object-fit: contain;">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
 
       <!-- RIGHT: Product Details & Add to Cart -->
@@ -198,4 +212,15 @@
   {% endif %}
 
 </div>
+{% if product.gallery_image_urls %}
+<script>
+document.querySelectorAll('.product-gallery-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById('product-detail-main-img');
+    const src = btn.getAttribute('data-gallery-src');
+    if (target && src) target.setAttribute('src', src);
+  });
+});
+</script>
+{% endif %}
 {% endblock %}

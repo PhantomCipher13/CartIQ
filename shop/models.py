@@ -148,11 +148,29 @@ class Product(models.Model):
     @property
     def display_image_url(self) -> str:
         """
-        Resolve canonical product image via centralized SKU-based resolver:
-        validated upload > explicit DB image > curated SKU photo > typed SVG fallback.
+        Resolve canonical catalogue card image URL via centralized SKU resolver:
+        uploaded image > DB override > catalog/<SKU>/card > curated SKU photo > typed SVG.
         """
         from shop.services.imagery import resolve_product_image_url
-        return resolve_product_image_url(self)
+        return resolve_product_image_url(self, variant='card')
+
+    @property
+    def thumb_image_url(self) -> str:
+        """Resolve 1:1 thumbnail URL for Canvas, Smart Bag, and Decision Studio."""
+        from shop.services.imagery import resolve_product_image_url
+        return resolve_product_image_url(self, variant='thumb')
+
+    @property
+    def hero_image_url(self) -> str:
+        """Resolve detail spotlight image URL for Product Detail."""
+        from shop.services.imagery import resolve_product_image_url
+        return resolve_product_image_url(self, variant='hero')
+
+    @property
+    def gallery_image_urls(self) -> list:
+        """Return sorted optional product detail gallery URLs from catalog/<SKU>/gallery/."""
+        from shop.services.imagery import get_product_gallery_urls
+        return get_product_gallery_urls(self)
 
 
 class Cart(models.Model):
