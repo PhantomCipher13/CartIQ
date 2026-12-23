@@ -137,17 +137,27 @@ async function removeCartItem(itemId) {
   }
 }
 
+function _parseInrStringToPaise(rawStr) {
+  if (rawStr == null) return null;
+  const cleaned = String(rawStr).replace(/,/g, '').trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const parts = cleaned.split('.');
+  const rupeesInt = parseInt(parts[0], 10);
+  const paiseInt = parseInt((parts[1] || '').padEnd(2, '0'), 10);
+  if (!Number.isSafeInteger(rupeesInt) || !Number.isSafeInteger(paiseInt)) return null;
+  const total = (rupeesInt * 100) + paiseInt;
+  return total >= 100 ? total : null;
+}
+
 async function setBudget() {
   const input = document.getElementById('budget-input');
   if (!input) return;
 
-  const rupees = parseFloat(input.value);
-  if (isNaN(rupees) || rupees < 1) {
-    showToast('Please enter a valid budget amount (minimum ₹1).', true);
+  const budgetPaise = _parseInrStringToPaise(input.value);
+  if (budgetPaise === null) {
+    showToast('Please enter a valid budget amount (minimum ₹1.00).', true);
     return;
   }
-
-  const budgetPaise = Math.round(rupees * 100);
 
   try {
     const data = await postJSON('/cart/budget/', { budget_paise: budgetPaise });
@@ -156,6 +166,40 @@ async function setBudget() {
     window.location.reload();
   } catch (err) {
     showToast(err.message, true);
+  }
+}
+
+async function clearCartBudget() {
+  try {
+    const data = await postJSON('/cart/budget/', { budget_paise: null });
+    updateCartUI(data);
+    showToast('Cart budget limit cleared (No Budget Cap).');
+    window.location.reload();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function executeSmartSwap(itemId, replacementProductId) {
+  const rootEl = document.querySelector('[data-cart-fingerprint]');
+  const fp = rootEl ? rootEl.getAttribute('data-cart-fingerprint') : null;
+  try {
+    const payload = {
+      item_id: itemId,
+      replacement_product_id: replacementProductId,
+    };
+    if (fp) payload.expected_cart_fingerprint = fp;
+    const data = await postJSON('/cart/swap/', payload);
+    updateCartUI(data);
+    showToast(data.message || 'Item swapped successfully!');
+    window.location.reload();
+  } catch (err) {
+    if (err.status === 409) {
+      showToast(err.message + ' Refreshing Smart Bag...', true);
+      window.setTimeout(() => window.location.reload(), 700);
+    } else {
+      showToast(err.message, true);
+    }
   }
 }
 
@@ -423,6 +467,16 @@ async function triggerOptimizationPreview() {
     _setText('prop-orig-total', formatInr(origTotal));
     _setText('prop-total-savings', formatInr(totalSav));
     _setText('prop-new-total', formatInr(newTotal));
+    const remEl = document.getElementById('prop-remaining-budget');
+    if (remEl) {
+      if (data.budget_paise !== undefined && data.budget_paise !== null) {
+        const remPaise = data.budget_paise - (data.proposed_total_paise !== undefined ? data.proposed_total_paise : Math.round(newTotal * 100));
+        remEl.textContent = remPaise >= 0 ? `₹${formatInr(remPaise / 100)}` : `-₹${formatInr(Math.abs(remPaise) / 100)} (Over)`;
+        remEl.className = remPaise >= 0 ? 'text-success fw-bold fs-6 text-tabular' : 'text-danger fw-bold fs-6 text-tabular';
+      } else {
+        remEl.textContent = '--';
+      }
+    }
 
     // Scroll to preview card
     if (previewCard) {
@@ -643,4 +697,167 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   });
+
+  // E3: Smart Bag Navbar Overlay (keyboard Focus + Escape + mobile full-screen sheet)
+  initSmartBagNavbarOverlay();
 });
+
+function initSmartBagNavbarOverlay() {
+  const triggerBtn = document.getElementById('navbar-smart-bag-trigger');
+  const panelEl = document.getElementById('smart-bag-overlay');
+  const backdropEl = document.getElementById('smart-bag-overlay-backdrop');
+  const closeBtn = document.getElementById('smart-bag-overlay-close');
+  const bodyEl = document.getElementById('smart-bag-overlay-body');
+  const totalEl = document.getElementById('overlay-total-display');
+  const budgetPill = document.getElementById('overlay-budget-pill');
+  const openBagBtn = document.getElementById('overlay-open-bag-btn');
+
+  if (!triggerBtn || !panelEl || !bodyEl) return;
+
+  const overlayUrl = panelEl.getAttribute('data-overlay-url') || '/cart/overlay/';
+  const cartUrl = panelEl.getAttribute('data-cart-url') || '/cart/';
+  const canvasUrl = panelEl.getAttribute('data-canvas-url') || '/canvas/';
+  const loginUrl = panelEl.getAttribute('data-login-url') || '/login/';
+
+  let overlaySeq = 0;
+
+  function closeOverlay() {
+    panelEl.classList.add('d-none');
+    if (backdropEl) backdropEl.classList.add('d-none');
+    triggerBtn.setAttribute('aria-expanded', 'false');
+    if (document.activeElement && panelEl.contains(document.activeElement)) {
+      triggerBtn.focus();
+    }
+  }
+
+  async function openOverlay() {
+    panelEl.classList.remove('d-none');
+    if (backdropEl) backdropEl.classList.remove('d-none');
+    triggerBtn.setAttribute('aria-expanded', 'true');
+    if (closeBtn) closeBtn.focus();
+
+    bodyEl.innerHTML = '<div class="text-center py-4 small text-secondary">Syncing Smart Bag...</div>';
+    const seq = ++overlaySeq;
+    try {
+      const data = await getJSON(overlayUrl);
+      if (seq !== overlaySeq) return;
+      renderOverlayData(data);
+    } catch (err) {
+      if (seq !== overlaySeq) return;
+      bodyEl.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${escapeHtml(err.message || 'Unable to load Smart Bag summary.')}</div>`;
+    }
+  }
+
+  function renderOverlayData(data) {
+    if (!data || !data.is_authenticated) {
+      if (totalEl) totalEl.textContent = '₹0';
+      if (budgetPill) {
+        budgetPill.textContent = 'Guest Session';
+        budgetPill.className = 'canvas-status-pill canvas-pill-neutral';
+      }
+      if (openBagBtn) {
+        openBagBtn.href = `${loginUrl}?next=${encodeURIComponent(cartUrl)}`;
+        openBagBtn.textContent = 'Sign In for Smart Bag';
+      }
+      bodyEl.innerHTML = `
+        <div class="text-center py-4">
+          <div class="mb-2 text-light fw-semibold small">Smart Bag requires an active shopper account</div>
+          <p class="small text-secondary mb-3">
+            Explore builds freely on <strong>CartIQ Canvas</strong> or sign in to save locked hardware setups and track budget utilization.
+          </p>
+          <a href="${escapeHtml(canvasUrl)}" class="canvas-btn-ghost text-decoration-none d-inline-block">Explore Anonymously in Canvas</a>
+        </div>
+      `;
+      return;
+    }
+
+    if (openBagBtn) {
+      openBagBtn.href = cartUrl;
+      openBagBtn.textContent = 'Open Smart Bag';
+    }
+    if (totalEl) totalEl.textContent = `₹${data.cart_total_inr || '0'}`;
+    if (budgetPill) {
+      const statusClsMap = {
+        within_budget: 'canvas-pill-compat',
+        near_limit: 'canvas-pill-unknown',
+        budget_reached: 'canvas-pill-compat',
+        over_budget: 'canvas-pill-incompat',
+        no_budget: 'canvas-pill-neutral',
+      };
+      budgetPill.className = `canvas-status-pill ${statusClsMap[data.budget_status] || 'canvas-pill-neutral'}`;
+      budgetPill.textContent = data.budget_status_label || 'Budget Status';
+    }
+
+    if (!data.has_items || !data.items || data.items.length === 0) {
+      bodyEl.innerHTML = `
+        <div class="text-center py-4">
+          <div class="small fw-semibold text-white mb-1">Your Smart Bag is empty</div>
+          <div class="small text-secondary">Add compatible electronics from the Catalogue or synthesize a 3-strategy build in Decision Studio.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const rowsHtml = data.items.map((it) => {
+      const statusDot = it.is_primary
+        ? '<span class="canvas-status-pill canvas-pill-compat">Primary</span>'
+        : it.compat_status === 'compatible'
+          ? '<span class="canvas-status-pill canvas-pill-compat">Compat</span>'
+          : it.compat_status === 'incompatible'
+            ? '<span class="canvas-status-pill canvas-pill-incompat">Incompat</span>'
+            : '<span class="canvas-status-pill canvas-pill-unknown">Unverified</span>';
+      return `
+        <div class="d-flex align-items-center gap-2 py-2 border-bottom" style="border-color: rgba(255,255,255,0.08) !important;">
+          <img src="${escapeHtml(it.image_url)}" alt="" class="rounded bg-white flex-shrink-0" style="width: 40px; height: 40px; object-fit: contain; padding: 3px;">
+          <div class="flex-grow-1 min-w-0">
+            <div class="small fw-semibold text-white text-truncate">${escapeHtml(it.name)}</div>
+            <div class="d-flex align-items-center gap-2 mt-1">
+              <span class="canvas-mono-num text-secondary" style="font-size: 0.72rem;">Qty: ${it.quantity}</span>
+              ${statusDot}
+              ${it.locked ? '<i class="bi bi-lock-fill text-success" title="Locked"></i>' : ''}
+            </div>
+          </div>
+          <div class="canvas-mono-num small fw-bold text-white flex-shrink-0">₹${escapeHtml(it.formatted_line_total)}</div>
+        </div>
+      `;
+    }).join('');
+
+    let highlightHtml = '';
+    if (data.warning) {
+      const isDanger = data.warning.severity === 'danger';
+      highlightHtml = `
+        <div class="mt-3 p-2 rounded-3 small ${isDanger ? 'canvas-pill-incompat' : 'canvas-pill-unknown'}" style="text-transform: none; display: block;">
+          <strong>${escapeHtml(data.warning.title)}:</strong> ${escapeHtml(data.warning.message)}
+        </div>
+      `;
+    } else if (data.recommendation) {
+      const rec = data.recommendation;
+      highlightHtml = `
+        <div class="mt-3 p-2 rounded-3 small" style="background: rgba(37, 99, 235, 0.12); border: 1px solid rgba(37, 99, 235, 0.32);">
+          <div class="canvas-mono-label" style="color: #93C5FD;">Top Compatible Suggestion</div>
+          <div class="fw-semibold text-white">${escapeHtml(rec.name)} (₹${escapeHtml(rec.formatted_price)})</div>
+          <div class="text-secondary" style="font-size: 0.75rem;">${escapeHtml(rec.reason)}</div>
+        </div>
+      `;
+    }
+
+    bodyEl.innerHTML = rowsHtml + highlightHtml;
+  }
+
+  triggerBtn.addEventListener('click', () => {
+    if (panelEl.classList.contains('d-none')) {
+      openOverlay();
+    } else {
+      closeOverlay();
+    }
+  });
+  if (closeBtn) closeBtn.addEventListener('click', closeOverlay);
+  if (backdropEl) backdropEl.addEventListener('click', closeOverlay);
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !panelEl.classList.contains('d-none')) {
+      ev.preventDefault();
+      closeOverlay();
+    }
+  });
+}

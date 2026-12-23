@@ -116,28 +116,8 @@
                 <span class="curated-badge-role">Verified Accessory</span>
               {% endif %}
 
-              {% if product.sku == 'L2' %}
-                <img src="{% static 'shop/img/products/prod-swiftbook-air.jpg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% elif product.sku == 'L1' %}
-                <img src="{% static 'shop/img/products/prod-novabook-pro.jpg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% elif product.sku == 'H1' or product.sku == 'H2' %}
-                <img src="{% static 'shop/img/products/prod-connectall-hub.jpg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% elif product.sku == 'M2' or product.sku == 'M1' or product.sku == 'M3' %}
-                <img src="{% static 'shop/img/products/prod-ergoslide-mouse.jpg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% elif product.sku == 'S1' or product.sku == 'S2' or product.sku == 'S3' %}
-                <img src="{% static 'shop/img/products/prod-speeddrive-ssd.jpg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% elif product.sku == 'NB1' %}
-                <img src="{% static 'shop/img/charger.svg' %}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% else %}
-                <img src="{{ product.display_image_url }}"
-                     alt="{{ product.name }}" class="curated-card-img">
-              {% endif %}
+              <img src="{{ product.display_image_url }}"
+                   alt="{{ product.name }}" class="curated-card-img">
             </div>
 
             <div class="curated-card-body">
@@ -394,6 +374,18 @@
         </a>
       </div>
     </div>
+
+    {% if categories %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-4 pt-2" aria-label="All hardware categories">
+        <span class="small text-secondary font-monospace text-uppercase me-1">All Categories:</span>
+        {% for cat in categories %}
+          <a href="{% url 'product_list' %}?category={{ cat.slug }}"
+             class="btn btn-sm btn-outline-dark rounded-pill px-3 py-1">
+            {{ cat.name }} <span class="text-secondary">({{ cat.product_count }})</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 </section>
 

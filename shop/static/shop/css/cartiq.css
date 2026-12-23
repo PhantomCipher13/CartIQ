@@ -1913,9 +1913,26 @@ html, body {
 }
 
 @media (max-width: 991.98px) {
+  .canvas-shell {
+    padding-bottom: calc(9.25rem + env(safe-area-inset-bottom));
+  }
   .canvas-grid {
     grid-template-columns: minmax(0, 1fr);
-    padding: 0.85rem 0.85rem 0;
+    padding: 0.75rem 0.75rem 0;
+  }
+  /* Dedicated 3-view mobile Canvas instead of long vertical stack */
+  .canvas-grid[data-mobile-view="products"] > .canvas-panel:not(.canvas-pane-products) {
+    display: none !important;
+  }
+  .canvas-grid[data-mobile-view="canvas"] > .canvas-panel:not(.canvas-pane-stage) {
+    display: none !important;
+  }
+  .canvas-grid[data-mobile-view="optimize"] > .canvas-panel:not(.canvas-pane-inspector) {
+    display: none !important;
+  }
+  .canvas-workspace-stage {
+    min-height: 380px;
+    padding: 0.9rem;
   }
 }
 
@@ -1942,7 +1959,8 @@ html, body {
 }
 @media (max-width: 991.98px) {
   .canvas-discovery-scroll {
-    max-height: 360px;
+    max-height: none;
+    overflow-y: visible;
   }
 }
 
@@ -2126,4 +2144,232 @@ html, body {
   border-top: 1px solid var(--border-dark-hairline);
   padding: 0.85rem 1rem;
 }
+
+/* ── 14. STAGE E: TECH DISCLOSURE, SMART BAG, STUDIO & MOBILE DESIGN SYSTEM ─ */
+.canvas-tech-details {
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+}
+.canvas-tech-details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-light-secondary);
+  min-height: 32px;
+}
+.canvas-tech-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.studio-tech-details > summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dark-secondary);
+}
+
+/* Dedicated Mobile Bottom Switcher & Sticky Bar */
+.canvas-mobile-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1040;
+  background: rgba(15, 17, 22, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+.canvas-mobile-tab-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-light-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.canvas-mobile-tab-btn.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #FFFFFF;
+}
+
+/* Touch targets & Mobile Sticky Action Bars */
+@media (max-width: 991.98px) {
+  .touch-target-44,
+  .canvas-btn-ghost,
+  .canvas-btn-accent,
+  .canvas-btn-success,
+  .canvas-cat-chip {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .canvas-node-detail-bar.mobile-sheet-open {
+    border-radius: 14px 14px 0 0;
+    border-top: 2px solid var(--color-accent);
+  }
+}
+
+.mobile-sticky-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1035;
+  background: rgba(255, 255, 255, 0.98);
+  border-top: 1px solid var(--border-titanium);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+  padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+}
+
+.smart-bag-page-pad {
+  padding-bottom: 1rem;
+}
+@media (max-width: 991.98px) {
+  .smart-bag-page-pad {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Smart Bag Navbar Overlay (Desktop Anchored Panel + Mobile Full-Screen Sheet) */
+.smart-bag-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 10, 13, 0.62);
+  backdrop-filter: blur(4px);
+  z-index: 1045;
+}
+
+.smart-bag-overlay-panel {
+  position: fixed;
+  top: 72px;
+  right: max(1rem, calc((100vw - 1320px) / 2 + 1rem));
+  width: min(410px, calc(100vw - 2rem));
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-graphite);
+  color: var(--text-light-primary);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  z-index: 1050;
+  overflow: hidden;
+}
+
+@media (max-width: 767.98px) {
+  .smart-bag-overlay-panel {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Smart Bag & Studio Mobile Layout Helpers */
+.smart-bag-mobile-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-titanium);
+  border-radius: 12px;
+  padding: 0.9rem;
+}
+
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+.studio-strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.studio-strategy-card {
+  min-width: 0;
+  overflow: hidden;
+}
+@media (max-width: 991.98px) {
+  .studio-strategy-grid[data-mobile-view="tabs"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-strategy-card.mobile-hidden {
+    display: none !important;
+  }
+}
+
+/* Spacious Card-Row Transformation for Smart Bag Table on Mobile (< 768px) */
+@media (max-width: 767.98px) {
+  .smart-bag-table,
+  .smart-bag-table tbody,
+  .smart-bag-table tr,
+  .smart-bag-table td {
+    display: block;
+    width: 100%;
+  }
+  .smart-bag-table thead {
+    display: none;
+  }
+  .smart-bag-table tbody tr {
+    border-bottom: 1px solid var(--border-titanium);
+    padding: 0.9rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 0.75rem;
+    align-items: center;
+  }
+  .smart-bag-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  .smart-bag-table tbody td {
+    border: none !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  .smart-bag-cell-main {
+    grid-column: 1 / -1;
+  }
+  .smart-bag-cell-price {
+    font-size: 0.85rem;
+    color: var(--text-dark-secondary);
+  }
+  .smart-bag-cell-total {
+    text-align: right !important;
+    font-size: 1rem;
+  }
+  .smart-bag-cell-qty input.form-control {
+    min-height: 44px;
+    width: 82px;
+  }
+  .smart-bag-cell-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .smart-bag-cell-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 

@@ -148,35 +148,11 @@ class Product(models.Model):
     @property
     def display_image_url(self) -> str:
         """
-        Return validated uploaded image URL when present; otherwise preserve
-        static product assets and category-level vector fallbacks.
+        Resolve canonical product image via centralized SKU-based resolver:
+        validated upload > explicit DB image > curated SKU photo > typed SVG fallback.
         """
-        if self.uploaded_image:
-            try:
-                return self.uploaded_image.url
-            except ValueError:
-                pass
-        if self.image:
-            cleaned = self.image.strip()
-            if cleaned.startswith('/') or cleaned.startswith('http://') or cleaned.startswith('https://'):
-                return cleaned
-            if cleaned.startswith('shop/'):
-                return static(cleaned)
-            return static(f'shop/img/{cleaned}')
-        cat_slug = self.category.slug if self.category_id else ''
-        cat_map = {
-            'laptops': 'shop/img/laptop.svg',
-            'mice': 'shop/img/mouse.svg',
-            'bags-cases': 'shop/img/bag.svg',
-            'hubs-adapters': 'shop/img/hub.svg',
-            'storage': 'shop/img/storage.svg',
-            'audio': 'shop/img/cable.svg',
-        }
-        if cat_slug in cat_map:
-            return static(cat_map[cat_slug])
-        if 'charger' in (self.slug or ''):
-            return static('shop/img/charger.svg')
-        return static('shop/img/cable.svg')
+        from shop.services.imagery import resolve_product_image_url
+        return resolve_product_image_url(self)
 
 
 class Cart(models.Model):

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none">
+  <rect width="200" height="150" rx="12" fill="#F1F5F9"/>
+  <!-- Headband Arch -->
+  <path d="M56 82C56 48.863 75.7 24 100 24C124.3 24 144 48.863 144 82" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M62 80C62 52 78.8 30 100 30C121.2 30 138 52 138 80" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <!-- Left Yoke & Earcup -->
+  <rect x="46" y="72" width="24" height="44" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <rect x="64" y="78" width="8" height="32" rx="4" fill="#334155"/>
+  <circle cx="58" cy="94" r="7" stroke="#6366F1" stroke-width="2"/>
+  <!-- Right Yoke & Earcup -->
+  <rect x="130" y="72" width="24" height="44" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <rect x="128" y="78" width="8" height="32" rx="4" fill="#334155"/>
+  <circle cx="142" cy="94" r="7" stroke="#6366F1" stroke-width="2"/>
+  <!-- Acoustic / USB-C Cable Tail -->
+  <path d="M58 116V124C58 128 62 131 66 131H84" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <rect x="84" y="128" width="12" height="6" rx="2" fill="#6366F1"/>
+</svg>

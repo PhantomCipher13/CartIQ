@@ -7,7 +7,7 @@
 [![Pandas](https://img.shields.io/badge/Pandas-Vectorized%20Scoring-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3%20(Local)-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-059669)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-154%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-170%20Passing%20(100%25)-brightgreen)](https://github.com/PhantomCipher13/CartIQ)
 [![License](https://img.shields.io/badge/License-Academic%20Evaluation-indigo)](LICENSE)
 
 ---
@@ -138,14 +138,16 @@ Builds a separate, gitignored SQLite DB from `datasets/expanded/` (`7` categorie
 # 1. Build isolated exhibition SQLite DB cleanly
 .venv\Scripts\python.exe manage.py prepare_exhibition_db --reset
 
-# 2. Launch CartIQ against db_exhibition.sqlite3 (runs 100% offline with zero internet!)
+# 2. Launch CartIQ against db_exhibition.sqlite3 (runs 100% offline with zero internet, never resets DB!)
+.\start_exhibition.ps1
+# Or set CARTIQ_ENV manually:
 $env:CARTIQ_ENV="exhibition"; .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
-*Override exhibition path anytime via `$env:CARTIQ_DB_PATH="path\to\custom.sqlite3"`. All booth assets (Bootstrap, Icons, Fonts, Plotly, images) load from `/static/`. Return to academic mode cleanly in PowerShell via `Remove-Item Env:CARTIQ_ENV`.*
+*Override exhibition path anytime via `$env:CARTIQ_DB_PATH="path\to\custom.sqlite3"`. Recover booth demo passwords locally if ever needed without altering orders or carts via `$env:CARTIQ_ENV="exhibition"; .venv\Scripts\python.exe manage.py recover_demo_accounts --confirm`. Return to academic mode cleanly in PowerShell via `Remove-Item Env:CARTIQ_ENV`.*
 
-### Step 6: Verification & Automated Tests (`142 / 142` Passing)
+### Step 6: Verification & Automated Tests (`170 / 170` Passing)
 ```powershell
-# Full Django unit, security, adversarial, Stage A/B/C tests (120 tests)
+# Full Django unit, security, adversarial, Stage A–E0 tests (148 tests)
 .venv\Scripts\python.exe manage.py test shop.tests
 
 # Standalone Phase 00 pure-Python tests (22 tests)

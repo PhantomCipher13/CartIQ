@@ -249,6 +249,7 @@ def main():
         chrome_profile.mkdir(parents=True, exist_ok=True)
 
         django.setup()
+        settings.CARTIQ_ENV = args.dataset
         settings.DATABASES["default"]["NAME"] = str(temp_db)
         connections["default"].settings_dict["NAME"] = str(temp_db)
         connections.close_all()
@@ -431,28 +432,50 @@ def main():
                 screenshot_dir=args.screenshot_dir,
             )
 
-            # Desktop -> Tablet (768px) -> Mobile (390px) overflow & visual verification
-            responsive_preset = "exhibition-tight-repair" if args.dataset == "exhibition" else "academic-tight-rescue"
-            cdp.call("Emulation.setDeviceMetricsOverride", {"width": 768, "height": 1024, "deviceScaleFactor": 1, "mobile": False})
-            cdp.navigate_and_wait(f"{base_url}/canvas/?preset={responsive_preset}")
-            wait_ready(0.9)
-            tablet_overflow = cdp.eval_js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
-            assert tablet_overflow == 0, f"Tablet 768px horizontal overflow on /canvas/: {tablet_overflow}"
-            capture_png(cdp, args.screenshot_dir, f"canvas_{args.dataset}_tablet_768.png")
-            results["8a_canvas_tablet_768px_overflow_px"] = tablet_overflow
+            # Stage E Desktop Flows: Smart Bag, 3-Strategy Studio, Navbar Overlay, and API latency
+            _run_stage_e_desktop_and_mobile_ux(
+                cdp,
+                base_url,
+                args.dataset,
+                check_events,
+                wait_ready,
+                results,
+                screenshot_dir=args.screenshot_dir,
+            )
 
-            # Mobile 390px overflow check
-            cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
-            overflows = {}
-            for route in ["/", "/products/", "/setup/builder/", f"/canvas/?preset={responsive_preset}"]:
-                cdp.navigate_and_wait(f"{base_url}{route}")
-                wait_ready(0.8)
-                clean_route = route.split("?")[0]
-                overflows[clean_route] = cdp.eval_js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
-                assert overflows[clean_route] == 0, f"Mobile horizontal overflow on {clean_route}: {overflows[clean_route]}"
-                if clean_route == "/canvas/":
-                    capture_png(cdp, args.screenshot_dir, f"canvas_{args.dataset}_mobile_390.png")
-            results["8_mobile_390px_overflow_px"] = overflows
+            # Tablet (768px) & Multi-Width Mobile (320, 360, 390, 430) Verification
+            responsive_preset = "exhibition-tight-repair" if args.dataset == "exhibition" else "academic-tight-rescue"
+            width_overflows = {}
+            for vw, vh in [(768, 1024), (430, 932), (390, 844), (360, 800), (320, 640)]:
+                is_mobile = vw < 768
+                cdp.call("Emulation.setDeviceMetricsOverride", {
+                    "width": vw,
+                    "height": vh,
+                    "deviceScaleFactor": 2 if is_mobile else 1,
+                    "mobile": is_mobile,
+                })
+                vw_map = {}
+                for route in ["/", "/cart/", "/setup/builder/", f"/canvas/?preset={responsive_preset}"]:
+                    cdp.navigate_and_wait(f"{base_url}{route}")
+                    wait_ready(0.65)
+                    clean_route = route.split("?")[0]
+                    ov = cdp.eval_js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+                    assert ov == 0, f"Viewport {vw}px horizontal overflow on {clean_route}: {ov}"
+                    vw_map[clean_route] = ov
+                    if vw == 390 and clean_route == "/canvas/":
+                        capture_png(cdp, args.screenshot_dir, f"stage_e_canvas_{args.dataset}_mobile_canvas_390.png")
+                        # Test 3-View Dedicated Mobile Switcher: Canvas -> Products -> Optimize
+                        cdp.eval_js("document.getElementById('mobile-tab-products').click();")
+                        wait_ready(0.25)
+                        assert cdp.eval_js("return document.getElementById('canvas-grid').getAttribute('data-mobile-view');") == "products"
+                        capture_png(cdp, args.screenshot_dir, f"stage_e_canvas_{args.dataset}_mobile_products_390.png")
+                        cdp.eval_js("document.getElementById('mobile-tab-optimize').click();")
+                        wait_ready(0.25)
+                        assert cdp.eval_js("return document.getElementById('canvas-grid').getAttribute('data-mobile-view');") == "optimize"
+                        capture_png(cdp, args.screenshot_dir, f"stage_e_canvas_{args.dataset}_mobile_optimize_390.png")
+                width_overflows[str(vw)] = vw_map
+
+            results["8_multi_width_overflow_px"] = width_overflows
 
             assert not console_errors, f"Console errors: {console_errors}"
             assert not network_errors, f"Network errors: {network_errors}"
@@ -534,6 +557,8 @@ def _run_academic_flows(cdp, base_url, check_events, wait_ready, results):
     assert "High-refresh" in cdp.eval_js("return document.getElementById('goal-desc-text').innerText;")
 
     cdp.eval_js("""
+        const lockCb = document.getElementById('studio-use-cart-locks');
+        if (lockCb) lockCb.checked = false;
         document.getElementById('goal-select').value = 'home_office';
         updateGoalDescription();
         document.getElementById('builder-budget-input').value = '52500';
@@ -747,7 +772,14 @@ def _run_canvas_anonymous_flow(cdp, base_url, dataset, check_events, wait_ready,
 def _run_canvas_authenticated_flow(cdp, base_url, dataset, check_events, wait_ready, results, screenshot_dir=""):
     """Verify kiosk isolation after sign-in, Undo/Redo, Reset confirm, and explicit Apply Setup to Cart."""
     # Re-login as demo_shopper since step 7 tested footer logout
+    # Verify login hints match dataset environment and never leak hardcoded password123
     cdp.navigate_and_wait(f"{base_url}/login/")
+    login_html = cdp.eval_js("return document.body.innerText;")
+    assert "password123" not in login_html, "Login page must never show outdated password123 hint"
+    if dataset == "exhibition":
+        assert "exhibition_coder" in login_html, f"Expected exhibition_coder booth hint, got: {login_html}"
+    capture_png(cdp, screenshot_dir, f"e0_login_{dataset}_desktop_1440.png")
+
     cdp.eval_js("""
         document.querySelector('input[name="username"]').value = 'demo_shopper';
         document.querySelector('input[name="password"]').value = 'StrongPass!987';
@@ -781,12 +813,14 @@ def _run_canvas_authenticated_flow(cdp, base_url, dataset, check_events, wait_re
     """)
     wait_ready(0.6)
 
-    # Test Undo then Redo
+    # Test Undo then Redo (Stage E0 fix verifies redoBtn toggles enabled after Undo)
     assert cdp.eval_js("return !document.getElementById('canvas-undo-btn').disabled;")
     cdp.eval_js("document.getElementById('canvas-undo-btn').click();")
     wait_ready(0.4)
+    assert cdp.eval_js("return !document.getElementById('canvas-redo-btn').disabled;"), "Redo button must enable immediately after Undo"
     cdp.eval_js("document.getElementById('canvas-redo-btn').click();")
     wait_ready(0.4)
+    assert cdp.eval_js("return document.getElementById('canvas-redo-btn').disabled;"), "Redo button must disable after consuming redo stack"
 
     # Explicitly Apply Setup to Cart (cart is empty after step 6 checkout)
     cdp.eval_js("document.getElementById('canvas-apply-cart-btn').click();")
@@ -803,6 +837,96 @@ def _run_canvas_authenticated_flow(cdp, base_url, dataset, check_events, wait_re
     assert cdp.eval_js("return document.getElementById('canvas-node-count-label').textContent.trim();") == "0 Nodes"
     check_events()
     results["7b_canvas_auth_iso_undo_apply_cart"] = "PASS"
+
+
+def _run_stage_e_desktop_and_mobile_ux(cdp, base_url, dataset, check_events, wait_ready, results, screenshot_dir=""):
+    """Verify Smart Bag, 3-Strategy Studio, Navbar Overlay + Escape, and representative API latencies."""
+    # Ensure desktop viewport first
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+
+    # 1. Measure representative Stage E API latencies in browser
+    cdp.navigate_and_wait(f"{base_url}/canvas/")
+    wait_ready(0.6)
+    p_sku = "NV-LP01" if dataset == "exhibition" else "L1"
+    m_sku = "PL-MS02" if dataset == "exhibition" else "M2"
+    latency = cdp.eval_js(f"""
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const measure = async (fn) => {{
+            const t0 = performance.now();
+            const r = await fn();
+            return {{ ms: Math.round((performance.now() - t0) * 100) / 100, ok: r.ok }};
+        }};
+        const ev = await measure(() => fetch('/canvas/evaluate/', {{
+            method: 'POST', headers: {{'Content-Type': 'application/json', 'X-CSRFToken': csrf}},
+            body: JSON.stringify({{ items: [{{sku: '{p_sku}', qty: 1, locked: true}}, {{sku: '{m_sku}', qty: 1, locked: false}}], goal: 'coding', strategy: 'balanced_value', budget_paise: 8500000 }})
+        }}));
+        const opt = await measure(() => fetch('/canvas/optimize/', {{
+            method: 'POST', headers: {{'Content-Type': 'application/json', 'X-CSRFToken': csrf}},
+            body: JSON.stringify({{ items: [{{sku: '{p_sku}', qty: 1, locked: true}}], goal: 'coding', strategy: 'balanced_value', algorithm: 'backtracking', budget_paise: 8500000 }})
+        }}));
+        const cmp = await measure(() => fetch('/setup/builder/compare/', {{
+            method: 'POST', headers: {{'Content-Type': 'application/json', 'X-CSRFToken': csrf}},
+            body: JSON.stringify({{ goal: 'coding', budget_paise: 9500000, algorithm: 'backtracking' }})
+        }}));
+        const ovl = await measure(() => fetch('/cart/overlay/'));
+        return {{ canvas_evaluate_ms: ev.ms, canvas_optimize_ms: opt.ms, studio_compare_ms: cmp.ms, cart_overlay_ms: ovl.ms }};
+    """)
+    results["stage_e_api_latency_ms"] = latency
+
+    # 2. Smart Bag Desktop + Smart Bag Navbar Overlay (E3) with Escape dismissal
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    wait_ready(0.6)
+    sb_text = cdp.eval_js("return document.body.innerText;")
+    assert "Live Hardware & Compatibility Audit" in sb_text
+    assert "Open in Canvas" in sb_text
+    capture_png(cdp, screenshot_dir, f"stage_e_smart_bag_{dataset}_desktop_1440.png")
+
+    # Test Desktop Navbar Overlay open + content + Escape close + focus return
+    cdp.eval_js("document.getElementById('navbar-smart-bag-trigger').click();")
+    wait_ready(0.5)
+    ov_text = cdp.eval_js("return document.getElementById('smart-bag-overlay').innerText;")
+    assert "Smart Bag Summary" in ov_text and "Open Smart Bag" in ov_text
+    capture_png(cdp, screenshot_dir, f"stage_e_overlay_{dataset}_desktop_1440.png")
+    cdp.eval_js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));")
+    wait_ready(0.2)
+    is_closed = cdp.eval_js("return document.getElementById('smart-bag-overlay').classList.contains('d-none');")
+    focused_id = cdp.eval_js("return document.activeElement ? document.activeElement.id : '';")
+    assert is_closed and focused_id == "navbar-smart-bag-trigger", f"Overlay Escape check failed: closed={is_closed}, focused={focused_id}"
+
+    # 3. Three-Strategy Decision Studio Desktop (1440px)
+    cdp.navigate_and_wait(f"{base_url}/setup/builder/?goal=coding")
+    wait_ready(0.5)
+    cdp.eval_js("document.getElementById('builder-budget-input').value = '95000'; compareThreeStrategies();")
+    time.sleep(0.9)
+    studio_txt = cdp.eval_js("return document.getElementById('studio-compare-grid').innerText;")
+    assert "Essential" in studio_txt and "Balanced" in studio_txt and "Performance" in studio_txt
+    capture_png(cdp, screenshot_dir, f"stage_e_studio_{dataset}_desktop_1440.png")
+
+    # 4. Dedicated Mobile (390px) Smart Bag, Mobile Overlay Sheet, and Mobile Decision Studio Tabs
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    wait_ready(0.6)
+    capture_png(cdp, screenshot_dir, f"stage_e_smart_bag_{dataset}_mobile_390.png")
+
+    # Open Smart Bag Overlay on 390px mobile -> verify near-full-screen width & Escape close
+    cdp.eval_js("document.getElementById('navbar-smart-bag-trigger').click();")
+    wait_ready(0.4)
+    ov_w = cdp.eval_js("return Math.round(document.getElementById('smart-bag-overlay').getBoundingClientRect().width);")
+    assert ov_w >= 380, f"Expected full-width mobile overlay, got {ov_w}px"
+    capture_png(cdp, screenshot_dir, f"stage_e_overlay_{dataset}_mobile_390.png")
+    cdp.eval_js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));")
+
+    cdp.navigate_and_wait(f"{base_url}/setup/builder/?goal=coding")
+    wait_ready(0.5)
+    cdp.eval_js("document.getElementById('builder-budget-input').value = '95000'; compareThreeStrategies();")
+    time.sleep(0.9)
+    cdp.eval_js("switchMobileStudioTab('Balanced');")
+    wait_ready(0.25)
+    visible_cards = cdp.eval_js("return [...document.querySelectorAll('.studio-strategy-card')].filter(c => getComputedStyle(c).display !== 'none').length;")
+    assert visible_cards == 1, f"Expected single focused strategy card on 390px mobile tab, found {visible_cards}"
+    capture_png(cdp, screenshot_dir, f"stage_e_studio_{dataset}_mobile_390.png")
+    check_events()
+    results["7c_stage_e_smart_bag_studio_overlay"] = "PASS"
 
 
 if __name__ == "__main__":

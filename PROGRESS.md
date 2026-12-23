@@ -20,6 +20,23 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage E & Stage E0: Smart Bag, 3-Strategy Studio & Stabilization (`2026-12-23`)
+
+Date: `2026-12-23` / Branch: `frontend-redesign` / Status: **Stage E + Stage E0 Verified — 170/170 Automated Tests + Offline Academic & Exhibition Chrome E2E Passed**
+
+1. **Stage E Core Capabilities (`smart_bag.py`, `cart.html`, `goal_builder.html`, `base.html`, `cart.js`, `canvas.js`)**:
+   - Upgraded Cart into Intelligent **Smart Bag** with inline Smart Swap (`/cart/swap/`), compatibility reasoning badges, goal essentials checklist, mobile sticky summary bar, and responsive navbar **Smart Bag Overlay** (`/cart/overlay/`).
+   - Upgraded Setup Builder into the **Three-Strategy Decision Studio** (`/setup/builder/compare/`) comparing Essential (`max_savings`), Balanced (`balanced_value`), and Performance (`max_suitability`) with identical-configuration notices, lock preservation (`allow_locked_override`), and Canvas handoff.
+   - Completed all **E0 Canvas Acceptance Fixes**: draft sync verification (`isEvalSynchronized`), `AbortController` pending preview invalidation (`optAbortController`), explicit `No Budget Cap` confirmation, locked cart item `409` protection, exact integer-paise inputs, and expandable technical solver telemetry.
+2. **Stage E0 Stabilization & Catalogue Correction**:
+   - **Priority 1 — Auth**: Replaced hardcoded `alice`/`bob`/`password123` login hints with `DEBUG`-gated environment-aware `ShopLoginView` + `login.html`, plus opt-in `recover_demo_accounts --confirm` CLI preserving carts/orders.
+   - **Priority 2 — Canvas Correctness**: Fixed `updateHistoryButtons()` synchronization inside `canvas.js` Undo/Redo handlers and verified E0 invariants in tests + offline Chromium.
+   - **Priority 3 — Catalogue & Startup**: Verified all `80` exhibition SKUs, `8` brands, and `7` categories across pagination, filters, search, details, homepage category bar, and Canvas; added non-destructive Windows `start_exhibition.ps1` / `.bat`.
+   - **Priority 4 — Centralized SKU Imagery**: Added [`shop/services/imagery.py`](shop/services/imagery.py), bespoke `audio.svg`, unified `Product.display_image_url` usage across Homepage, Product Detail, Catalogue, Canvas, Smart Bag, and Decision Studio, removed unrelated photo reuse, and generated [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md).
+3. **Verification**: `148 / 148` Django tests + `22 / 22` Phase 00 tests (`170/170`), `start_exhibition.ps1 -NoServer`, and offline Chromium E2E across both Academic and Exhibition datasets (`0` console/network errors, `0px` horizontal overflow across `768/430/390/360/320px`).
+
+---
+
 ## Session handoff — Stage D: Interactive CartIQ Canvas V1 (`2026-12-18`)
 
 Date: `2026-12-18` / Branch: `frontend-redesign` / Status: **Stage D Verified — 154/154 Automated Tests + Offline Academic & Exhibition Chrome E2E Passed**

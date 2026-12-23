@@ -353,6 +353,7 @@ def serialize_user_cart_snapshot(cart: Optional[Cart]) -> Dict[str, Any]:
         return {
             'has_items': False,
             'items': [],
+            'locked_skus': [],
             'budget_paise': DEFAULT_CANVAS_BUDGET_PAISE,
             'cart_fingerprint': '',
         }
@@ -369,6 +370,7 @@ def serialize_user_cart_snapshot(cart: Optional[Cart]) -> Dict[str, Any]:
             for item in items
             if item.product.active
         ],
+        'locked_skus': [item.product.sku for item in items if item.product.active and item.locked],
         'budget_paise': int(cart.budget * 100) if cart.budget is not None else None,
         'cart_fingerprint': generate_cart_fingerprint(cart),
     }
@@ -757,10 +759,13 @@ def evaluate_canvas_draft(
             suggestions_message = (
                 f'Showing top {len(suggestions)} compatible suggestions within ₹{format_inr_paise(remaining_paise)} remaining.'
                 if enforce_budget
-                else f'Showing top {len(suggestions)} compatible suggestions (set a budget for cost-fit B scoring).'
+                else f'Showing top {len(suggestions)} compatible suggestions (set a budget target to filter by affordability).'
             )
 
     draft_fingerprint = _compute_draft_fingerprint(resolved, goal_key, strategy, budget_paise)
+    draft_sync_key = f"{goal_key}|{strategy}|{budget_paise if budget_paise is not None else 'null'}|" + "|".join(
+        sorted(f"{item['product'].sku}:{item['qty']}:{1 if item['locked'] else 0}" for item in resolved)
+    )
     min_specs_status = _check_min_specs(primary_product, profile.get('min_specs', {}))
 
     all_compatible = (
@@ -773,6 +778,7 @@ def evaluate_canvas_draft(
     return {
         'status': 'ok',
         'draft_fingerprint': draft_fingerprint,
+        'draft_sync_key': draft_sync_key,
         'goal': {
             'key': goal_key,
             'name': profile['name'],

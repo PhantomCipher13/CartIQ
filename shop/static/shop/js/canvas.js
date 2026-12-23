@@ -74,10 +74,16 @@
   let searchQuery = '';
   let evalSeq = 0;
   let optSeq = 0;
+  let optAbortController = null;
   let evalTimer = null;
+  let evalInFlight = false;
   let latestEval = null;
   let latestPreview = null;
+  let pendingManualLockSku = null;
+  let mobileView = 'canvas';
   let serverCartHasItems = Boolean(USER_SNAPSHOT.has_items);
+  let serverCartBudgetPaise = CONFIG.is_authenticated ? USER_SNAPSHOT.budget_paise : null;
+  let serverCartLockedSkus = CONFIG.is_authenticated && Array.isArray(USER_SNAPSHOT.locked_skus) ? [...USER_SNAPSHOT.locked_skus] : [];
   let loadedCartFingerprint = CONFIG.is_authenticated ? (USER_SNAPSHOT.cart_fingerprint || '') : '';
 
   // ── DOM References ───────────────────────────────────────────────────────
@@ -134,10 +140,23 @@
 
   const applyCartBtn = document.getElementById('canvas-apply-cart-btn');
   const applyConfirmBox = document.getElementById('canvas-apply-confirm-box');
+  const applyConfirmDesc = document.getElementById('canvas-apply-confirm-desc');
+  const clearBudgetConfirmWrap = document.getElementById('canvas-confirm-clear-budget-wrap');
+  const clearBudgetConfirmCb = document.getElementById('canvas-confirm-clear-budget-cb');
+  const lockedOverrideWrap = document.getElementById('canvas-confirm-locked-override-wrap');
+  const lockedOverrideCb = document.getElementById('canvas-confirm-locked-override-cb');
+  const lockedOverrideLabel = document.getElementById('canvas-confirm-locked-override-label');
   const confirmReplaceBtn = document.getElementById('canvas-confirm-replace-btn');
   const confirmMergeBtn = document.getElementById('canvas-confirm-merge-btn');
   const confirmCancelBtn = document.getElementById('canvas-confirm-cancel-btn');
   const checkoutLink = document.getElementById('canvas-checkout-link');
+  const techDetailsBody = document.getElementById('canvas-tech-details-body');
+
+  const canvasGridEl = document.getElementById('canvas-grid');
+  const mobileDockEl = document.getElementById('canvas-mobile-dock');
+  const mobileTotalEl = document.getElementById('canvas-mobile-total-cost');
+  const mobileCompatEl = document.getElementById('canvas-mobile-compat-summary');
+  const mobilePrimaryCta = document.getElementById('canvas-mobile-primary-cta');
 
   // ── Utilities ────────────────────────────────────────────────────────────
   function cloneStateSnapshot(src) {
@@ -168,8 +187,8 @@
     return el ? el.value : '';
   }
 
-  async function apiPostJson(url, payload) {
-    const resp = await fetch(url, {
+  async function apiPostJson(url, payload, signal) {
+    const fetchOpts = {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -177,8 +196,58 @@
         'X-CSRFToken': getToken(),
       },
       body: JSON.stringify(payload),
-    });
+    };
+    if (signal) fetchOpts.signal = signal;
+    const resp = await fetch(url, fetchOpts);
     return resp.json();
+  }
+
+  /**
+   * Exact string-to-paise integer parser (never uses float arithmetic or rounding).
+   * Accepts "50000" -> 5000000 or "50000.50" / "50000.5" -> 5000050.
+   * Returns null if malformed or out of bounds [100, 10_000_000_00].
+   */
+  function parseInrStringToPaise(rawStr) {
+    if (rawStr == null) return null;
+    const cleaned = String(rawStr).replace(/,/g, '').trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+    const parts = cleaned.split('.');
+    const rupeesInt = parseInt(parts[0], 10);
+    const fracStr = (parts[1] || '').padEnd(2, '0');
+    const paisePart = parseInt(fracStr, 10);
+    if (!Number.isSafeInteger(rupeesInt) || !Number.isSafeInteger(paisePart)) return null;
+    const total = (rupeesInt * 100) + paisePart;
+    if (total < 100 || total > 10_000_000_00) return null;
+    return total;
+  }
+
+  function formatPaiseInputValue(paise) {
+    if (paise === null || paise === undefined) return '';
+    const absVal = Math.abs(Math.trunc(Number(paise)));
+    const rupees = Math.floor(absVal / 100);
+    const frac = absVal % 100;
+    return frac === 0 ? String(rupees) : `${rupees}.${String(frac).padStart(2, '0')}`;
+  }
+
+  function computeDraftSyncKey(s) {
+    const itemKey = (s.items || [])
+      .map((i) => `${i.sku}:${i.qty}:${i.locked ? 1 : 0}`)
+      .sort()
+      .join('|');
+    const bKey = s.budget_paise === null || s.budget_paise === undefined ? 'null' : String(s.budget_paise);
+    return `${s.goal}|${s.strategy}|${bKey}|${itemKey}`;
+  }
+
+  function isEvalSynchronized() {
+    if (evalInFlight || !latestEval || latestEval.status !== 'ok') return false;
+    return latestEval.draft_sync_key === computeDraftSyncKey(state);
+  }
+
+  function syncActionButtons() {
+    const ready = isEvalSynchronized() && (state.items || []).length > 0;
+    if (applyCartBtn) applyCartBtn.disabled = !ready;
+    if (confirmReplaceBtn) confirmReplaceBtn.disabled = !ready;
+    if (confirmMergeBtn) confirmMergeBtn.disabled = !ready;
   }
 
   function showBanner(msg, type) {
@@ -240,6 +309,16 @@
   }
 
   function clearOptimizationPreview() {
+    // E0 #2: Invalidate ANY in-flight or pending optimization responses immediately
+    optSeq += 1;
+    if (optAbortController) {
+      try { optAbortController.abort(); } catch (e) { /* Ignore abort error */ }
+      optAbortController = null;
+    }
+    if (optimizeBtn) {
+      optimizeBtn.disabled = false;
+      optimizeBtn.innerHTML = '<i class="bi bi-sliders2-vertical" aria-hidden="true"></i><span>Optimize Draft Setup</span>';
+    }
     latestPreview = null;
     if (optPreviewPanel) {
       optPreviewPanel.classList.add('d-none');
@@ -250,9 +329,12 @@
   function commitMutation(mutatorFn, recordHistory = true) {
     if (recordHistory) pushHistorySnapshot();
     clearOptimizationPreview();
+    pendingManualLockSku = null;
+    evalInFlight = true;
     hideBanner();
     mutatorFn();
     syncControlsFromState();
+    syncActionButtons();
     saveDraftToLocalStorage();
     renderDiscoveryList();
     scheduleEvaluate();
@@ -268,25 +350,40 @@
     if (noBudgetToggle) noBudgetToggle.checked = !hasBudget;
     if (budgetInput) {
       budgetInput.disabled = !hasBudget;
-      if (hasBudget) budgetInput.value = String(Math.round(state.budget_paise / 100));
+      if (hasBudget) budgetInput.value = formatPaiseInputValue(state.budget_paise);
     }
     if (budgetSlider) {
       budgetSlider.disabled = !hasBudget;
       if (hasBudget) {
-        const clamped = Math.min(250000, Math.max(15000, Math.round(state.budget_paise / 100)));
+        const clamped = Math.min(250000, Math.max(15000, Math.floor(state.budget_paise / 100)));
         budgetSlider.value = String(clamped);
       }
     }
     updateHistoryButtons();
+    updateMobileDockContext();
   }
 
-  // ── Draft Item Actions ───────────────────────────────────────────────────
-  function addProductToDraft(sku, { asPrimarySwap = false } = {}) {
+  // ── Draft Item Actions (E0 #6: Distinguish Manual Lock vs Auto Optimizer) ─
+  function addProductToDraft(sku, { forceManualPrimarySwap = false } = {}) {
     const prod = PRODUCT_BY_SKU[sku];
     if (!prod) return;
     if (!prod.in_stock) {
       showBanner(`${prod.name} is currently out of stock and cannot be added.`, 'warning');
       return;
+    }
+
+    if (prod.role === 'primary') {
+      const lockedPrimary = state.items.find((i) => i.locked && PRODUCT_BY_SKU[i.sku] && PRODUCT_BY_SKU[i.sku].role === 'primary');
+      if (lockedPrimary && lockedPrimary.sku !== sku && !forceManualPrimarySwap) {
+        pendingManualLockSku = lockedPrimary.sku;
+        showBanner(
+          `Your current primary (${PRODUCT_BY_SKU[lockedPrimary.sku].name}) is manually locked. Unlock it first or confirm manual replacement below.`,
+          'warning'
+        );
+        selectedSku = lockedPrimary.sku;
+        if (latestEval) renderNodeInspector(latestEval);
+        return;
+      }
     }
 
     commitMutation(() => {
@@ -299,11 +396,9 @@
         return;
       }
       if (prod.role === 'primary') {
-        // Keep one primary unless already present; swap existing primary cleanly
-        if (asPrimarySwap || state.items.some((i) => PRODUCT_BY_SKU[i.sku] && PRODUCT_BY_SKU[i.sku].role === 'primary')) {
-          state.items = state.items.filter((i) => !(PRODUCT_BY_SKU[i.sku] && PRODUCT_BY_SKU[i.sku].role === 'primary'));
-        }
-        state.items.unshift({ sku, qty: 1, locked: Boolean(state.preserve_primary) });
+        state.items = state.items.filter((i) => !(PRODUCT_BY_SKU[i.sku] && PRODUCT_BY_SKU[i.sku].role === 'primary'));
+        // Do NOT conflate optimizer preserve_primary toggle with explicit manual item lock
+        state.items.unshift({ sku, qty: 1, locked: false });
       } else {
         if (state.items.length >= 20) {
           showBanner('Canvas draft allows at most 20 items.', 'warning');
@@ -315,7 +410,20 @@
     });
   }
 
-  function removeProductFromDraft(sku) {
+  function removeProductFromDraft(sku, forceManualConfirm = false) {
+    const target = state.items.find((i) => i.sku === sku);
+    if (!target) return;
+    if (target.locked && !forceManualConfirm) {
+      if (pendingManualLockSku !== sku) {
+        pendingManualLockSku = sku;
+        const name = PRODUCT_BY_SKU[sku] ? PRODUCT_BY_SKU[sku].name : sku;
+        showBanner(`${name} is locked. Unlock it or click "Confirm Unlock & Remove" in the inspector to delete manually.`, 'warning');
+        selectedSku = sku;
+        if (latestEval) renderNodeInspector(latestEval);
+        return;
+      }
+    }
+
     commitMutation(() => {
       state.items = state.items.filter((i) => i.sku !== sku);
       if (selectedSku === sku) {
@@ -488,9 +596,11 @@
 
   // ── Debounced Server Evaluation ──────────────────────────────────────────
   function scheduleEvaluate() {
+    evalInFlight = true;
+    syncActionButtons();
     if (evalTimer) clearTimeout(evalTimer);
     if (syncPill) {
-      syncPill.textContent = 'Evaluating...';
+      syncPill.textContent = 'Syncing...';
       syncPill.className = 'canvas-status-pill canvas-pill-neutral';
     }
     evalTimer = setTimeout(runEvaluate, 110);
@@ -498,6 +608,8 @@
 
   async function runEvaluate() {
     const mySeq = ++evalSeq;
+    evalInFlight = true;
+    syncActionButtons();
     try {
       const resp = await apiPostJson(URLS.evaluate, {
         items: state.items,
@@ -511,6 +623,8 @@
       if (mySeq !== evalSeq) return; // Discard stale evaluation response
 
       if (!resp || resp.status !== 'ok') {
+        evalInFlight = false;
+        syncActionButtons();
         if (syncPill) {
           syncPill.textContent = 'Sync Error';
           syncPill.className = 'canvas-status-pill canvas-pill-incompat';
@@ -520,6 +634,8 @@
       }
 
       latestEval = resp;
+      evalInFlight = false;
+      syncActionButtons();
       if (syncPill) {
         syncPill.textContent = 'Live Sync';
         syncPill.className = 'canvas-status-pill canvas-pill-compat';
@@ -527,6 +643,8 @@
       renderWorkspaceAndInspector(resp);
     } catch (err) {
       if (mySeq !== evalSeq) return;
+      evalInFlight = false;
+      syncActionButtons();
       if (syncPill) {
         syncPill.textContent = 'Offline / Error';
         syncPill.className = 'canvas-status-pill canvas-pill-incompat';
@@ -759,10 +877,63 @@
     edgesSvg.innerHTML = paths.join('');
   }
 
+  function setMobileView(view) {
+    mobileView = view;
+    if (canvasGridEl) canvasGridEl.setAttribute('data-mobile-view', view);
+    if (mobileDockEl) {
+      mobileDockEl.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+        const isTarget = btn.getAttribute('data-mobile-tab') === view;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      });
+    }
+    updateMobileDockContext();
+    if (view === 'canvas' && latestEval) {
+      window.requestAnimationFrame(() => drawStageEdges(latestEval));
+    }
+  }
+
+  function updateMobileDockContext() {
+    if (mobileTotalEl) {
+      mobileTotalEl.textContent = latestEval ? `\u20B9${latestEval.formatted_total}` : '\u20B90';
+    }
+    if (mobileCompatEl) {
+      const nCount = (state.items || []).length;
+      if (evalInFlight) {
+        mobileCompatEl.className = 'canvas-status-pill canvas-pill-neutral';
+        mobileCompatEl.textContent = 'Syncing...';
+      } else if (latestEval && latestEval.compatibility_summary) {
+        const cs = latestEval.compatibility_summary;
+        if (cs.incompatible > 0 || cs.unknown > 0) {
+          mobileCompatEl.className = 'canvas-status-pill canvas-pill-incompat';
+          mobileCompatEl.textContent = `${cs.incompatible + cs.unknown} Issue${cs.incompatible + cs.unknown === 1 ? '' : 's'}`;
+        } else {
+          mobileCompatEl.className = 'canvas-status-pill canvas-pill-compat';
+          mobileCompatEl.textContent = `${nCount} Ready`;
+        }
+      } else {
+        mobileCompatEl.className = 'canvas-status-pill canvas-pill-neutral';
+        mobileCompatEl.textContent = `${nCount} Items`;
+      }
+    }
+    if (mobilePrimaryCta) {
+      if ((state.items || []).length === 0 && mobileView !== 'products') {
+        mobilePrimaryCta.textContent = '+ Browse Products';
+      } else if (mobileView === 'products') {
+        mobilePrimaryCta.textContent = `View Setup (${(state.items || []).length})`;
+      } else if (mobileView === 'canvas') {
+        mobilePrimaryCta.textContent = 'Optimize & Budget';
+      } else {
+        mobilePrimaryCta.textContent = CONFIG.is_authenticated ? 'Back to Canvas' : 'Sign In / Save';
+      }
+    }
+  }
+
   function renderNodeInspector(evalData) {
     if (!nodeInspectorEl) return;
     const node = (evalData.nodes || []).find((n) => n.sku === selectedSku);
     if (!node) {
+      nodeInspectorEl.classList.remove('mobile-sheet-open');
       nodeInspectorEl.innerHTML = `
         <div class="small text-secondary">
           Select any hardware node on the Canvas to inspect specifications, compatibility reasons, and quick swap alternatives.
@@ -771,6 +942,7 @@
       return;
     }
 
+    nodeInspectorEl.classList.add('mobile-sheet-open');
     const swaps = node.swap_alternatives || [];
     const swapsHtml = swaps.length > 0 ? `
       <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-2" style="border-color: rgba(255,255,255,0.08) !important;">
@@ -785,10 +957,22 @@
       </div>
     ` : '';
 
+    const manualLockWarningHtml = (pendingManualLockSku === node.sku && node.locked) ? `
+      <div class="mt-2 p-2 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35);">
+        <span class="small text-warning">Locked item protection active — intentional manual confirmation required:</span>
+        <div class="d-flex gap-2">
+          <button type="button" class="canvas-btn-ghost py-1 px-2 border-danger text-danger force-remove-locked-btn" data-sku="${escapeStr(node.sku)}">
+            Confirm Unlock &amp; Remove
+          </button>
+          <button type="button" class="canvas-btn-ghost py-1 px-2 cancel-manual-lock-btn">Cancel</button>
+        </div>
+      </div>
+    ` : '';
+
     nodeInspectorEl.innerHTML = `
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
         <div>
-          <span class="canvas-mono-label">Inspecting · ${escapeStr(node.sku)} · ${escapeStr(node.brand)}</span>
+          <span class="canvas-mono-label">Inspecting · ${escapeStr(node.sku)} · ${escapeStr(node.brand)} ${node.locked ? '· LOCKED' : ''}</span>
           <div class="fw-semibold text-white">${escapeStr(node.name)}</div>
           <div class="small text-secondary mt-1">${escapeStr(node.compat_reason)}</div>
         </div>
@@ -797,6 +981,7 @@
           <div class="small text-secondary">${escapeStr((node.specs_summary || []).join(' · '))}</div>
         </div>
       </div>
+      ${manualLockWarningHtml}
       ${swapsHtml}
     `;
   }
@@ -890,6 +1075,7 @@
       lockedSummaryEl.textContent = `${lc} locked`;
     }
 
+    updateMobileDockContext();
     renderSuggestionsList(evalData);
   }
 
@@ -898,29 +1084,41 @@
     const sugs = evalData.suggestions || [];
     if (sugs.length === 0) {
       suggestionsListEl.innerHTML = `<div class="small text-secondary">${escapeStr(evalData.suggestions_message || 'No eligible additions found.')}</div>`;
-      return;
-    }
-
-    suggestionsListEl.innerHTML = sugs.slice(0, 5).map((rec) => `
-      <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div class="min-w-0">
-            <div class="canvas-mono-label">${escapeStr(rec.category)} · Score ${escapeStr(rec.score)}</div>
-            <div class="small fw-semibold text-white text-truncate">${escapeStr(rec.name)}</div>
-            <div class="small text-secondary" style="font-size: 0.72rem; line-height: 1.35;">${escapeStr(rec.reason)}</div>
-            <div class="canvas-mono-num text-secondary mt-1" style="font-size: 0.68rem;">
-              C:${rec.components.compatibility} · P:${rec.components.priority} · B:${rec.components.budget} · R:${rec.components.rating}
+    } else {
+      suggestionsListEl.innerHTML = sugs.slice(0, 5).map((rec) => {
+        const fitLabel = rec.score >= 88 ? 'Top Match' : rec.score >= 78 ? 'Strong Fit' : 'Compatible Fit';
+        return `
+        <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="min-w-0">
+              <div class="canvas-mono-label">${escapeStr(rec.category)} · ${escapeStr(fitLabel)}</div>
+              <div class="small fw-semibold text-white text-truncate">${escapeStr(rec.name)}</div>
+              <div class="small text-secondary" style="font-size: 0.72rem; line-height: 1.35;">${escapeStr(rec.reason)}</div>
+            </div>
+            <div class="text-end flex-shrink-0">
+              <div class="canvas-mono-num small fw-bold text-white mb-1">\u20B9${escapeStr(rec.formatted_price)}</div>
+              <button type="button" class="canvas-btn-ghost py-0 px-2 suggestion-add-btn" data-sku="${escapeStr(rec.sku)}">
+                + Add
+              </button>
             </div>
           </div>
-          <div class="text-end flex-shrink-0">
-            <div class="canvas-mono-num small fw-bold text-white mb-1">\u20B9${escapeStr(rec.formatted_price)}</div>
-            <button type="button" class="canvas-btn-ghost py-0 px-2 suggestion-add-btn" data-sku="${escapeStr(rec.sku)}">
-              + Add
-            </button>
-          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+      }).join('');
+    }
+
+    // E0 #7: Keep raw formula breakdown and integer telemetry exclusively inside collapsible Technical Details
+    if (techDetailsBody) {
+      const sugRows = sugs.slice(0, 5).map((rec) => `
+        <div>&bull; <strong>${escapeStr(rec.sku)}</strong>: S=${escapeStr(rec.score)} [C=${rec.components.compatibility}, P=${rec.components.priority}, B=${rec.components.budget}, R=${rec.components.rating}]</div>
+      `).join('');
+      const bStr = evalData.budget_paise !== null && evalData.budget_paise !== undefined ? `${evalData.budget_paise} paise` : 'null (unlimited)';
+      techDetailsBody.innerHTML = `
+        <div>Draft total: <code>${evalData.total_cost_paise} paise</code> | Budget: <code>${escapeStr(bStr)}</code></div>
+        <div>Sync key hash: <code>${escapeStr(evalData.draft_fingerprint)}</code></div>
+        ${sugRows ? `<div class="mt-1">${sugRows}</div>` : ''}
+      `;
+    }
   }
 
   // ── Non-Mutating Optimization Preview ────────────────────────────────────
@@ -930,28 +1128,43 @@
       return;
     }
 
+    if (optAbortController) {
+      try { optAbortController.abort(); } catch (e) { /* Ignore */ }
+    }
+    optAbortController = window.AbortController ? new window.AbortController() : null;
     const myOptSeq = ++optSeq;
+
     optimizeBtn.disabled = true;
     optimizeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Searching Setup Space...';
 
     try {
-      const resp = await apiPostJson(URLS.optimize, {
-        items: state.items,
-        goal: state.goal,
-        strategy: state.strategy,
-        algorithm: state.algorithm,
-        budget_paise: state.budget_paise,
-        preserve_primary: state.preserve_primary,
-      });
+      const resp = await apiPostJson(
+        URLS.optimize,
+        {
+          items: state.items,
+          goal: state.goal,
+          strategy: state.strategy,
+          algorithm: state.algorithm,
+          budget_paise: state.budget_paise,
+          preserve_primary: state.preserve_primary,
+        },
+        optAbortController ? optAbortController.signal : undefined
+      );
 
       if (myOptSeq !== optSeq) return;
+      if (latestEval && resp && resp.draft_fingerprint && resp.draft_fingerprint !== latestEval.draft_fingerprint && isEvalSynchronized()) {
+        return; // Discard response belonging to an older draft state
+      }
       renderOptimizationPreview(resp);
     } catch (err) {
+      if (err && err.name === 'AbortError') return;
       if (myOptSeq !== optSeq) return;
       showBanner('Optimization preview request failed. Your draft remains unchanged.', 'error');
     } finally {
-      optimizeBtn.disabled = false;
-      optimizeBtn.innerHTML = '<i class="bi bi-sliders2-vertical" aria-hidden="true"></i><span>Optimize Draft Setup</span>';
+      if (myOptSeq === optSeq) {
+        optimizeBtn.disabled = false;
+        optimizeBtn.innerHTML = '<i class="bi bi-sliders2-vertical" aria-hidden="true"></i><span>Optimize Draft Setup</span>';
+      }
     }
   }
 
@@ -968,17 +1181,20 @@
       latestPreview = null;
       const badgeCls = preview.is_truncated ? 'canvas-pill-unknown' : 'canvas-pill-incompat';
       const badgeLbl = preview.search_status === 'truncated_infeasible'
-        ? 'Truncated Without Solution (Not Proven Infeasible)'
+        ? 'Search Limit Reached (Feasibility Unknown)'
         : preview.search_status === 'greedy_failure'
-          ? 'Greedy Failed to Find Feasible Setup'
-          : 'Proven Infeasible';
+          ? 'Greedy Heuristic Found No Match'
+          : 'No Feasible Setup Found Within Limits';
 
       optPreviewPanel.innerHTML = `
         <div class="d-flex justify-content-between align-items-center mb-2">
           <span class="canvas-status-pill ${badgeCls}">${escapeStr(badgeLbl)}</span>
-          <span class="canvas-mono-num small text-secondary">${escapeStr(preview.execution_time_ms || 0)} ms · ${escapeStr(preview.nodes_explored || 0)} nodes</span>
         </div>
         <div class="small text-light mb-2">${escapeStr(preview.reason || 'No feasible combination found under current locks and budget.')}</div>
+        <details class="canvas-tech-details mb-2">
+          <summary>Technical Solver Telemetry</summary>
+          <div class="small text-secondary mt-1">Status: <code>${escapeStr(preview.search_status)}</code> · ${escapeStr(preview.nodes_explored || 0)} states in ${escapeStr(preview.execution_time_ms || 0)} ms</div>
+        </details>
         <button type="button" class="canvas-btn-ghost py-1 px-2 preview-dismiss-btn">Dismiss</button>
       `;
       return;
@@ -986,9 +1202,9 @@
 
     latestPreview = preview;
     const statusMap = {
-      exact_optimal: ['canvas-pill-compat', 'Exact Optimum Verified'],
-      truncated_feasible: ['canvas-pill-unknown', 'Truncated · Feasible (Optimality Not Guaranteed)'],
-      greedy_feasible: ['canvas-pill-neutral', 'Greedy Heuristic Solution'],
+      exact_optimal: ['canvas-pill-compat', 'Best Match Verified'],
+      truncated_feasible: ['canvas-pill-unknown', 'Valid Match (Bounded Search)'],
+      greedy_feasible: ['canvas-pill-neutral', 'Fast Greedy Match'],
     };
     const [pillCls, pillText] = statusMap[preview.search_status] || ['canvas-pill-compat', preview.search_status];
 
@@ -1012,7 +1228,6 @@
     optPreviewPanel.innerHTML = `
       <div class="d-flex justify-content-between align-items-center gap-1 flex-wrap mb-2">
         <span class="canvas-status-pill ${pillCls}">${escapeStr(pillText)}</span>
-        <span class="canvas-mono-num small text-secondary">${escapeStr(preview.execution_time_ms)} ms · ${escapeStr(preview.nodes_explored)} nodes</span>
       </div>
       <div class="small text-secondary mb-2">${escapeStr(preview.optimality_note)}</div>
       <div class="d-flex justify-content-between small mb-1">
@@ -1023,9 +1238,15 @@
         <span>${deltaHtml}</span>
         <span>Remaining Budget: <strong class="canvas-mono-num text-success">\u20B9${escapeStr(preview.formatted_remaining_budget)}</strong></span>
       </div>
-      <div class="d-flex flex-column gap-1 mb-3" style="max-height: 150px; overflow-y: auto;">
+      <div class="d-flex flex-column gap-1 mb-2" style="max-height: 150px; overflow-y: auto;">
         ${diffListHtml}
       </div>
+      <details class="canvas-tech-details mb-2">
+        <summary>Technical Solver Telemetry</summary>
+        <div class="small text-secondary mt-1">
+          Algorithm: <code>${escapeStr(preview.algorithm)}</code> · Status: <code>${escapeStr(preview.search_status)}</code> · Objective: <code>${escapeStr(preview.objective_score)}</code> · ${escapeStr(preview.nodes_explored)} states (${escapeStr(preview.execution_time_ms)} ms)
+        </div>
+      </details>
       <div class="d-flex gap-2">
         <button type="button" id="canvas-apply-preview-btn" class="canvas-btn-accent flex-grow-1 py-1">Apply to Draft</button>
         <button type="button" class="canvas-btn-ghost py-1 preview-dismiss-btn">Discard</button>
@@ -1052,18 +1273,69 @@
     showBanner('Optimization preview applied to your Canvas draft (cart unchanged until Apply Setup to Cart).', 'success');
   }
 
+  function computeAffectedServerLocks(replaceCart) {
+    if (!serverCartLockedSkus || serverCartLockedSkus.length === 0) return [];
+    const bySku = Object.create(null);
+    (state.items || []).forEach((it) => { bySku[it.sku] = it; });
+    return serverCartLockedSkus.filter((sku) => {
+      const entry = bySku[sku];
+      if (replaceCart) return !entry || !entry.locked;
+      return Boolean(entry && !entry.locked);
+    });
+  }
+
+  function prepareConfirmDialog() {
+    if (!applyConfirmBox) return false;
+    const clearingBudget = state.budget_paise === null && serverCartBudgetPaise !== null;
+    const affectedLocks = computeAffectedServerLocks(true);
+
+    if (!serverCartHasItems && !clearingBudget && affectedLocks.length === 0) {
+      return false;
+    }
+
+    if (clearBudgetConfirmWrap && clearBudgetConfirmCb) {
+      clearBudgetConfirmWrap.classList.toggle('d-none', !clearingBudget);
+      clearBudgetConfirmCb.checked = false;
+    }
+    if (lockedOverrideWrap && lockedOverrideCb) {
+      lockedOverrideWrap.classList.toggle('d-none', affectedLocks.length === 0);
+      lockedOverrideCb.checked = false;
+      if (lockedOverrideLabel && affectedLocks.length > 0) {
+        lockedOverrideLabel.textContent = `Confirm overriding previously locked cart item(s): ${affectedLocks.join(', ')}`;
+      }
+    }
+    applyConfirmBox.classList.remove('d-none');
+    return true;
+  }
+
   // ── Explicit Apply Setup to Cart (Atomic Server Handoff) ─────────────────
   async function executeApplyToCart(replaceCart) {
     if (!CONFIG.is_authenticated) {
       showBanner('Sign in required to save a setup to your shopping cart.', 'warning');
       return;
     }
-    if (!latestEval || (latestEval.nodes || []).length === 0) {
-      showBanner('Add at least one item to your Canvas draft before applying to cart.', 'warning');
+    if (!isEvalSynchronized() || !latestEval || (latestEval.nodes || []).length === 0) {
+      showBanner('Setup evaluation is still syncing with your latest edits. Wait a moment and retry.', 'warning');
+      syncActionButtons();
       return;
     }
 
-    applyCartBtn.disabled = true;
+    const clearingBudget = state.budget_paise === null && serverCartBudgetPaise !== null;
+    if (state.budget_paise === null && clearingBudget && clearBudgetConfirmCb && !clearBudgetConfirmCb.checked) {
+      prepareConfirmDialog();
+      showBanner('Confirm clearing your existing cart budget limit before applying No Budget Cap.', 'warning');
+      return;
+    }
+    const allowClearBudget = state.budget_paise === null;
+
+    const affectedLocks = computeAffectedServerLocks(replaceCart);
+    if (affectedLocks.length > 0 && lockedOverrideCb && !lockedOverrideCb.checked) {
+      prepareConfirmDialog();
+      showBanner(`Confirm override for locked cart item(s): ${affectedLocks.join(', ')}.`, 'warning');
+      return;
+    }
+
+    if (applyCartBtn) applyCartBtn.disabled = true;
     try {
       const bundlePayload = {
         bundle_items: latestEval.nodes.map((n) => ({
@@ -1073,27 +1345,36 @@
           expected_unit_price_paise: n.price_paise,
         })),
         budget_paise: state.budget_paise,
+        confirm_clear_budget: Boolean(allowClearBudget),
+        allow_locked_override: Boolean(lockedOverrideCb && lockedOverrideCb.checked),
         replace_cart: Boolean(replaceCart),
+        expected_total_paise: latestEval.total_cost_paise,
         expected_cart_fingerprint: loadedCartFingerprint || '',
       };
 
       const resp = await apiPostJson(URLS.bundle_add, bundlePayload);
       if (resp && resp.status === 'ok') {
         if (applyConfirmBox) applyConfirmBox.classList.add('d-none');
-        serverCartHasItems = true;
-        loadedCartFingerprint = resp.cart_fingerprint || loadedCartFingerprint;
+        serverCartHasItems = (resp.item_count || 0) > 0;
+        serverCartBudgetPaise = resp.budget_paise !== undefined ? resp.budget_paise : null;
+        serverCartLockedSkus = Array.isArray(resp.locked_skus) ? [...resp.locked_skus] : [];
+        loadedCartFingerprint = resp.cart_fingerprint || '';
         if (checkoutLink) checkoutLink.classList.remove('d-none');
         if (typeof window.updateCartUI === 'function') {
           window.updateCartUI(resp);
         }
         showBanner('Setup validated and saved to your shopping cart. You may now review your cart or proceed to Checkout.', 'success');
+      } else if (resp && resp.status === 'locked_conflict') {
+        serverCartLockedSkus = Array.isArray(resp.locked_skus) ? [...resp.locked_skus] : serverCartLockedSkus;
+        prepareConfirmDialog();
+        showBanner(resp.message || 'Existing locked cart items require explicit override confirmation.', 'warning');
       } else {
         showBanner((resp && resp.message) || 'Could not apply setup to cart.', 'error');
       }
     } catch (err) {
       showBanner('Failed to apply setup to cart due to a network or validation error.', 'error');
     } finally {
-      applyCartBtn.disabled = false;
+      syncActionButtons();
     }
   }
 
@@ -1129,7 +1410,11 @@
       redoStack.push(cloneStateSnapshot(state));
       state = undoStack.pop();
       clearOptimizationPreview();
+      pendingManualLockSku = null;
+      evalInFlight = true;
+      updateHistoryButtons();
       syncControlsFromState();
+      syncActionButtons();
       saveDraftToLocalStorage();
       renderDiscoveryList();
       scheduleEvaluate();
@@ -1141,7 +1426,11 @@
       undoStack.push(cloneStateSnapshot(state));
       state = redoStack.pop();
       clearOptimizationPreview();
+      pendingManualLockSku = null;
+      evalInFlight = true;
+      updateHistoryButtons();
       syncControlsFromState();
+      syncActionButtons();
       saveDraftToLocalStorage();
       renderDiscoveryList();
       scheduleEvaluate();
@@ -1176,11 +1465,15 @@
     });
   }
 
-  // Budget controls
+  // Budget controls (E0 #5: exact string-based paise math — no rounding of fractional paise)
   if (noBudgetToggle) {
     noBudgetToggle.addEventListener('change', () => {
       commitMutation(() => {
-        state.budget_paise = noBudgetToggle.checked ? null : ((parseInt(budgetInput.value, 10) || 65000) * 100);
+        if (noBudgetToggle.checked) {
+          state.budget_paise = null;
+        } else {
+          state.budget_paise = parseInrStringToPaise(budgetInput ? budgetInput.value : '') || (BOOTSTRAP.default_budget_paise || 6500000);
+        }
       });
     });
   }
@@ -1188,7 +1481,7 @@
     budgetSlider.addEventListener('input', () => {
       if (state.budget_paise === null) return;
       const valPaise = (parseInt(budgetSlider.value, 10) || 65000) * 100;
-      budgetInput.value = String(Math.round(valPaise / 100));
+      if (budgetInput) budgetInput.value = formatPaiseInputValue(valPaise);
       state.budget_paise = valPaise;
       clearOptimizationPreview();
       saveDraftToLocalStorage();
@@ -1201,23 +1494,22 @@
   if (budgetInput) {
     budgetInput.addEventListener('input', () => {
       if (state.budget_paise === null) return;
-      const inr = parseInt(budgetInput.value, 10);
-      if (Number.isNaN(inr) || inr < 100 || inr > 10000000) return;
-      state.budget_paise = inr * 100;
+      const exactPaise = parseInrStringToPaise(budgetInput.value);
+      if (exactPaise === null) return;
+      state.budget_paise = exactPaise;
       clearOptimizationPreview();
       if (budgetSlider) {
-        budgetSlider.value = String(Math.min(250000, Math.max(15000, inr)));
+        budgetSlider.value = String(Math.min(250000, Math.max(15000, Math.floor(exactPaise / 100))));
       }
       saveDraftToLocalStorage();
       scheduleEvaluate();
     });
     budgetInput.addEventListener('change', () => {
       if (state.budget_paise === null) return;
-      let inr = parseInt(budgetInput.value, 10);
-      if (Number.isNaN(inr) || inr < 100) inr = 100;
-      if (inr > 10000000) inr = 10000000;
+      const parsed = parseInrStringToPaise(budgetInput.value);
+      const nextPaise = parsed !== null ? parsed : 10000;
       commitMutation(() => {
-        state.budget_paise = inr * 100;
+        state.budget_paise = nextPaise;
       });
     });
   }
@@ -1296,6 +1588,27 @@
         b.classList.toggle('active', b.getAttribute('data-cat-filter') === cat);
       });
       renderDiscoveryList();
+      if (window.innerWidth < 992) setMobileView('products');
+      return;
+    }
+
+    const forceRemoveLockedBtn = target.closest('.force-remove-locked-btn');
+    if (forceRemoveLockedBtn) {
+      removeProductFromDraft(forceRemoveLockedBtn.getAttribute('data-sku'), true);
+      return;
+    }
+
+    const cancelManualLockBtn = target.closest('.cancel-manual-lock-btn');
+    if (cancelManualLockBtn) {
+      pendingManualLockSku = null;
+      hideBanner();
+      if (latestEval) renderNodeInspector(latestEval);
+      return;
+    }
+
+    const mobileTabBtn = target.closest('[data-mobile-tab]');
+    if (mobileTabBtn) {
+      setMobileView(mobileTabBtn.getAttribute('data-mobile-tab'));
       return;
     }
 
@@ -1344,9 +1657,11 @@
 
   if (applyCartBtn) {
     applyCartBtn.addEventListener('click', () => {
-      if (serverCartHasItems && applyConfirmBox) {
-        applyConfirmBox.classList.remove('d-none');
-      } else {
+      if (!isEvalSynchronized()) {
+        showBanner('Waiting for latest evaluation sync before applying to cart.', 'warning');
+        return;
+      }
+      if (!prepareConfirmDialog()) {
         executeApplyToCart(true);
       }
     });
@@ -1359,6 +1674,20 @@
   }
   if (confirmCancelBtn && applyConfirmBox) {
     confirmCancelBtn.addEventListener('click', () => applyConfirmBox.classList.add('d-none'));
+  }
+
+  if (mobilePrimaryCta) {
+    mobilePrimaryCta.addEventListener('click', () => {
+      if ((state.items || []).length === 0 && mobileView !== 'products') {
+        setMobileView('products');
+      } else if (mobileView === 'products') {
+        setMobileView('canvas');
+      } else if (mobileView === 'canvas') {
+        setMobileView('optimize');
+      } else {
+        setMobileView('canvas');
+      }
+    });
   }
 
   if (window.ResizeObserver && stageEl) {
@@ -1374,14 +1703,26 @@
 
   // ── Boot Sequence ────────────────────────────────────────────────────────
   renderQuickStarters();
-  if (CONFIG.initial_preset && (BOOTSTRAP.presets || []).some((p) => p.id === CONFIG.initial_preset)) {
+  if (CONFIG.initial_transfer && Array.isArray(CONFIG.initial_transfer.items) && CONFIG.initial_transfer.items.length > 0) {
+    state.items = CONFIG.initial_transfer.items;
+    state.goal = CONFIG.initial_transfer.goal || state.goal;
+    state.strategy = CONFIG.initial_transfer.strategy || state.strategy;
+    if (CONFIG.initial_transfer.budget_paise !== null && CONFIG.initial_transfer.budget_paise !== undefined) {
+      state.budget_paise = CONFIG.initial_transfer.budget_paise;
+    }
+    selectedSku = state.items[0].sku;
+    syncControlsFromState();
+    saveDraftToLocalStorage();
+    renderDiscoveryList();
+    runEvaluate();
+  } else if (CONFIG.initial_preset && (BOOTSTRAP.presets || []).some((p) => p.id === CONFIG.initial_preset)) {
     applyPreset(CONFIG.initial_preset);
   } else {
     const restored = restoreDraftFromLocalStorage();
     if (!restored && CONFIG.is_authenticated && USER_SNAPSHOT.has_items) {
       // Load initial authenticated cart view safely without mutating localStorage of another user
       state.items = (USER_SNAPSHOT.items || []).map((i) => ({ sku: i.sku, qty: i.qty || 1, locked: Boolean(i.locked) }));
-      if (USER_SNAPSHOT.budget_paise !== null) state.budget_paise = USER_SNAPSHOT.budget_paise;
+      state.budget_paise = USER_SNAPSHOT.budget_paise;
     }
     syncControlsFromState();
     saveDraftToLocalStorage();

@@ -172,19 +172,7 @@
           <div class="col">
             <article class="product-card">
               <div class="product-card-img-wrap p-3">
-                {% if rel.category.slug == 'laptops' %}
-                  <img src="{% static 'shop/img/laptop.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
-                {% elif rel.category.slug == 'mice' %}
-                  <img src="{% static 'shop/img/mouse.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
-                {% elif rel.category.slug == 'bags-cases' %}
-                  <img src="{% static 'shop/img/bag.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
-                {% elif rel.category.slug == 'hubs-adapters' %}
-                  <img src="{% static 'shop/img/hub.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
-                {% elif rel.category.slug == 'storage' %}
-                  <img src="{% static 'shop/img/storage.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
-                {% else %}
-                  <img src="{% static 'shop/img/cable.svg' %}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
-                {% endif %}
+                <img src="{{ rel.display_image_url }}" alt="{{ rel.name }}" class="product-card-img" style="max-height: 90px;">
               </div>
               <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
                 <div>

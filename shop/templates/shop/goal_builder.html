@@ -1,132 +1,229 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}Setup Studio — Applied Combinatorial Decision Engine — CartIQ{% endblock %}
+{% block title %}Three-Strategy Decision Studio — CartIQ{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
-  <!-- Header Banner -->
+  <!-- ===== HEADER BANNER ===== -->
   <div class="cartiq-card p-4 p-md-5 bg-dark text-white border-0 mb-4 position-relative overflow-hidden">
     <div class="position-relative" style="z-index: 2;">
-      <div class="d-inline-flex align-items-center gap-1 badge bg-warning text-dark fw-bold mb-3 px-3 py-1">
-        <i class="bi bi-cpu-fill"></i> Applied Optimization &bull; Constraint Satisfaction Problem (CSP)
-      </div>
-      <h1 class="h2 fw-bold mb-2">Hardware Setup Decision Studio</h1>
-      <p class="text-secondary small mb-0 max-w-700">
-        Synthesize multi-category electronics setups subject to mutual connector compatibility, essential category requirements,
-        and hard budget limits. Compare exact Branch-and-Bound Backtracking against the fast Greedy heuristic.
+      <span class="font-monospace small text-info text-uppercase d-block mb-2" style="letter-spacing: 0.08em;">
+        Three-Strategy Decision Studio
+      </span>
+      <h1 class="h2 fw-bold mb-2">Compare Essential, Balanced &amp; Performance Setups</h1>
+      <p class="text-secondary small mb-0" style="max-width: 720px;">
+        Evaluate the exact same shopping goal, hardware locks, and compatibility rules across three distinct budget objectives. Identical configurations and infeasible limits are reported honestly.
       </p>
     </div>
   </div>
 
   <div class="row g-4 mb-5">
 
-    <!-- Controls Column -->
+    <!-- ===== LEFT: CONTROLS PANEL ===== -->
     <div class="col-lg-4">
       <div class="cartiq-card bg-white p-4">
         <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
-          <i class="bi bi-sliders2 text-primary fs-5"></i>
-          <h2 class="h6 fw-bold text-dark mb-0">Optimization Parameters</h2>
+          <i class="bi bi-sliders2 text-primary fs-5" aria-hidden="true"></i>
+          <h2 class="h6 fw-bold text-dark mb-0">Setup Parameters</h2>
         </div>
 
         <!-- 1. Goal Selection -->
         <div class="mb-3">
-          <label for="goal-select" class="form-label small fw-bold text-dark">1. Target Workstation Profile</label>
-          <select id="goal-select" class="form-select form-select-sm" onchange="updateGoalDescription()" aria-label="Select shopping goal">
+          <label for="goal-select" class="form-label small fw-bold text-dark">1. Shopping Goal</label>
+          <select id="goal-select" class="form-select form-select-sm touch-target-44" onchange="updateGoalDescription()" aria-label="Select shopping goal">
             {% for key, prof in profiles.items %}
               <option value="{{ key }}" {% if key == selected_goal %}selected{% endif %} data-desc="{{ prof.description }}" data-ess="{{ prof.essential_categories|join:', ' }}" data-pref="{{ prof.preferred_categories|join:', ' }}">
                 {{ prof.name }}
               </option>
             {% endfor %}
           </select>
-          <div id="goal-desc-text" class="small text-secondary mt-2 p-2 bg-light rounded border">
-            Optimized for high-productivity coding, dual-display workflows, and reliable peripherals.
-          </div>
+          <div id="goal-desc-text" class="small text-secondary mt-2 p-2 bg-light rounded border"></div>
         </div>
 
         <!-- 2. Budget Input -->
         <div class="mb-3">
           <label for="builder-budget-input" class="form-label small fw-bold text-dark d-flex justify-content-between">
-            <span>2. Budget Ceiling (₹)</span>
-            <span class="text-secondary font-monospace small">Integer Paise</span>
+            <span>2. Budget Limit (&#8377;)</span>
+            <span class="text-secondary small">Exact INR</span>
           </label>
           <div class="input-group input-group-sm mb-2">
-            <span class="input-group-text bg-light text-secondary">₹</span>
-            <input type="number" id="builder-budget-input" class="form-control" value="65000" min="1000" step="1000" aria-label="Budget ceiling in rupees">
+            <span class="input-group-text bg-light text-secondary">&#8377;</span>
+            <input type="number"
+                   id="builder-budget-input"
+                   class="form-control"
+                   value="{% if cart_snapshot.budget_paise %}{{ cart_snapshot.budget_paise|divisibleby:100|yesno:'' }}{% endif %}"
+                   min="100"
+                   step="0.01"
+                   aria-label="Budget ceiling in rupees">
           </div>
           <!-- Quick Preset Chips -->
           <div class="d-flex gap-1 flex-wrap">
-            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="document.getElementById('builder-budget-input').value=52500;">₹52.5k (Tight)</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="document.getElementById('builder-budget-input').value=65000;">₹65k (Standard)</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="document.getElementById('builder-budget-input').value=80000;">₹80k (Generous)</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.75rem;" onclick="setStudioBudget(52500)">&#8377;52.5k</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.75rem;" onclick="setStudioBudget(65000)">&#8377;65k</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.75rem;" onclick="setStudioBudget(95000)">&#8377;95k</button>
           </div>
         </div>
 
-        <!-- 3. Optimization Strategy -->
-        <div class="mb-3">
-          <label for="strategy-select" class="form-label small fw-bold text-dark">3. Objective Strategy</label>
-          <select id="strategy-select" class="form-select form-select-sm" aria-label="Select optimization strategy">
-            {% for s in strategies %}
-              <option value="{{ s.key }}">{{ s.label }}</option>
-            {% endfor %}
-          </select>
-          <div class="small text-secondary mt-1" style="font-size: 0.75rem;">
-            * Balanced Value uses Pareto scalarization (60% utility, 40% savings).
+        <!-- Active Cart Locks Summary -->
+        <div class="mb-3 p-2 bg-light rounded border small">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-dark">Cart Lock Preservation</strong>
+            <span class="badge bg-secondary-subtle text-dark">{{ cart_snapshot.locked_skus|length }} locked</span>
           </div>
+          {% if cart_snapshot.locked_skus %}
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="checkbox" id="studio-use-cart-locks" checked>
+              <label class="form-check-label text-dark" for="studio-use-cart-locks">
+                Preserve locked items ({{ cart_snapshot.locked_skus|join:", " }})
+              </label>
+            </div>
+          {% else %}
+            <div class="text-secondary" style="font-size: 0.75rem;">
+              No locked items in cart. Lock accessories in <a href="{% url 'cart' %}">Smart Bag</a> or <a href="{% url 'canvas' %}">Canvas</a> to pin them here.
+            </div>
+          {% endif %}
         </div>
 
-        <!-- 4. Search Algorithm -->
-        <div class="mb-4">
-          <label for="algorithm-select" class="form-label small fw-bold text-dark">4. Search Solver</label>
-          <select id="algorithm-select" class="form-select form-select-sm" aria-label="Select search algorithm">
-            {% for a in algorithms %}
-              <option value="{{ a.key }}">{{ a.label }}</option>
-            {% endfor %}
-          </select>
-          <div class="small text-secondary mt-1" style="font-size: 0.75rem;">
-            * Backtracking explores the combinatorial search space with cost bounding; Greedy is a fast local heuristic.
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-cartiq-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2" onclick="runSetupOptimizer()">
-          <i class="bi bi-cpu"></i>
-          <span>Synthesize Hardware Setup</span>
+        <!-- Primary Action: Compare All Three Strategies -->
+        <button type="button"
+                id="btn-compare-3-strategies"
+                class="btn btn-cartiq-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 touch-target-44 mb-3"
+                onclick="compareThreeStrategies()">
+          <i class="bi bi-columns-gap" aria-hidden="true"></i>
+          <span>Compare All 3 Strategies</span>
         </button>
 
+        <!-- Engineering Lab / Single-Solver Controls -->
+        <details class="border-top pt-3 mt-2 studio-tech-details" open>
+          <summary class="fw-semibold text-dark mb-2">
+            Single-Solver &amp; Algorithm Controls
+          </summary>
+
+          <div class="mb-2 mt-2">
+            <label for="strategy-select" class="form-label small fw-bold text-dark">Single Objective</label>
+            <select id="strategy-select" class="form-select form-select-sm" aria-label="Select optimization strategy">
+              {% for s in strategies %}
+                <option value="{{ s.key }}">{{ s.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="algorithm-select" class="form-label small fw-bold text-dark">Search Solver</label>
+            <select id="algorithm-select" class="form-select form-select-sm" aria-label="Select search algorithm">
+              {% for a in algorithms %}
+                <option value="{{ a.key }}">{{ a.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="button"
+                  id="btn-single-optimize"
+                  class="btn btn-cartiq-secondary btn-sm w-100 fw-semibold d-flex align-items-center justify-content-center gap-2 touch-target-44"
+                  onclick="runSetupOptimizer()">
+            <i class="bi bi-cpu" aria-hidden="true"></i>
+            <span>Run Single Strategy</span>
+          </button>
+        </details>
       </div>
     </div>
 
-    <!-- Results Column -->
+    <!-- ===== RIGHT: THREE-STRATEGY STUDIO + SINGLE-SOLVER OUTPUT ===== -->
     <div class="col-lg-8">
 
-      <!-- Loading State -->
-      <div id="builder-loading" class="cartiq-card bg-white p-5 text-center d-none">
+      <!-- Shared Loading Indicator -->
+      <div id="builder-loading" class="cartiq-card bg-white p-5 text-center d-none mb-4">
         <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
-        <h4 class="h5 fw-bold text-dark mb-1">Synthesizing Hardware Combinations...</h4>
-        <p class="text-secondary small mb-0">Evaluating candidate pools, checking pairwise pin compatibility, and bounding search tree...</p>
+        <h3 class="h5 fw-bold text-dark mb-1">Evaluating Compatible Setups...</h3>
+        <p class="text-secondary small mb-0">Checking hardware rules, essentials coverage, and locks within your budget.</p>
+      </div>
+
+      <!-- ===== THREE-STRATEGY COMPARISON PANEL ===== -->
+      <div id="studio-compare-section" class="mb-4">
+        <!-- Mobile Strategy Selector Tabs (< 992px) -->
+        <div class="d-lg-none mb-3 d-none" id="studio-mobile-switcher" role="tablist" aria-label="Select strategy tier">
+          <div class="btn-group w-100">
+            <button type="button" class="btn btn-sm btn-cartiq-primary touch-target-44 studio-mobile-tab active" data-tier="Essential" onclick="switchMobileStudioTab('Essential')">Essential</button>
+            <button type="button" class="btn btn-sm btn-cartiq-secondary touch-target-44 studio-mobile-tab" data-tier="Balanced" onclick="switchMobileStudioTab('Balanced')">Balanced</button>
+            <button type="button" class="btn btn-sm btn-cartiq-secondary touch-target-44 studio-mobile-tab" data-tier="Performance" onclick="switchMobileStudioTab('Performance')">Performance</button>
+            <button type="button" class="btn btn-sm btn-cartiq-secondary touch-target-44 studio-mobile-tab" data-tier="CompareAll" onclick="switchMobileStudioTab('CompareAll')">Table</button>
+          </div>
+        </div>
+
+        <!-- Status Notice for Identical / Infeasible Results -->
+        <div id="studio-compare-notice" class="alert alert-info py-2 px-3 small mb-3 d-none"></div>
+
+        <!-- 3-Card Responsive Grid -->
+        <div id="studio-compare-grid" class="studio-strategy-grid d-none" data-mobile-view="tabs"></div>
+
+        <!-- Compact Side-by-Side Metric Table (visible on desktop when compared, and selectable on mobile Table tab) -->
+        <div id="studio-compare-table-wrap" class="cartiq-card bg-white p-3 mt-3 d-none">
+          <h3 class="h6 fw-bold text-dark mb-2">Configuration Comparison Summary</h3>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" aria-label="Comparison across optimization strategies">
+              <thead class="table-light small">
+                <tr>
+                  <th>Strategy Tier</th>
+                  <th>Status</th>
+                  <th>Total Cost</th>
+                  <th>Remaining Budget</th>
+                  <th>Essentials</th>
+                  <th>Compatibility</th>
+                </tr>
+              </thead>
+              <tbody id="studio-compare-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Explicit Cart Application Confirmation Box -->
+        <div id="studio-apply-confirm" class="cartiq-card bg-white border-primary p-3 mt-3 d-none" aria-live="polite">
+          <div class="fw-bold text-dark small mb-1" id="studio-apply-title">Confirm Cart Application</div>
+          <p class="small text-secondary mb-2" id="studio-apply-desc"></p>
+          <div id="studio-locked-override-wrap" class="form-check mb-2 d-none">
+            <input class="form-check-input" type="checkbox" id="studio-locked-override-cb">
+            <label class="form-check-label small text-warning-emphasis fw-semibold" for="studio-locked-override-cb" id="studio-locked-override-label">
+              Confirm overriding existing locked items in my cart
+            </label>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-cartiq-success btn-sm fw-bold touch-target-44" onclick="confirmApplyStudioSelection(true)">
+              Replace Cart &amp; Apply
+            </button>
+            <button type="button" class="btn btn-cartiq-secondary btn-sm touch-target-44" onclick="confirmApplyStudioSelection(false)">
+              Merge with Existing Cart
+            </button>
+            <button type="button" class="btn btn-link btn-sm text-secondary touch-target-44" onclick="document.getElementById('studio-apply-confirm').classList.add('d-none')">
+              Cancel
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Initial Prompt -->
-      <div id="builder-initial" class="cartiq-card bg-white p-5 text-center">
-        <div class="p-3 bg-light rounded-circle d-inline-flex text-warning mb-3 fs-2">
-          <i class="bi bi-lightbulb"></i>
+      <div id="builder-initial" class="cartiq-card bg-white p-4 p-md-5 text-center mb-4">
+        <div class="p-3 bg-light rounded-circle d-inline-flex text-primary mb-3 fs-2">
+          <i class="bi bi-columns-gap" aria-hidden="true"></i>
         </div>
-        <h4 class="h5 fw-bold text-dark">Ready to Synthesize Your Setup</h4>
-        <p class="text-secondary small max-w-500 mx-auto mb-0">
-          Configure your shopping profile on the left and click <strong>Synthesize Hardware Setup</strong>.
-          The optimizer will find a mutually compatible configuration within your budget ceiling.
+        <h3 class="h5 fw-bold text-dark">Compare Three Setups Side by Side</h3>
+        <p class="text-secondary small mx-auto mb-3" style="max-width: 520px;">
+          Choose a workstation goal and budget ceiling on the left, then click <strong>Compare All 3 Strategies</strong> to inspect Essential, Balanced, and Performance hardware options.
         </p>
+        <button type="button" class="btn btn-cartiq-primary btn-sm touch-target-44" onclick="compareThreeStrategies()">
+          Evaluate 3 Configurations Now
+        </button>
       </div>
 
       <!-- Infeasible / Limit State -->
-      <div id="builder-infeasible" class="cartiq-card p-4 d-none bg-white border-warning">
+      <div id="builder-infeasible" class="cartiq-card p-4 d-none bg-white border-warning mb-4">
         <div class="d-flex align-items-start gap-3">
           <div class="p-3 bg-warning-subtle text-warning-emphasis rounded-3 fs-3">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
           </div>
           <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
               <h5 class="h6 fw-bold mb-0 text-dark">Optimization Constraint Alert</h5>
               <span id="infeasible-status-badge" class="badge bg-warning text-dark small">Constraint Unsatisfied</span>
             </div>
@@ -134,65 +231,66 @@
               Could not satisfy all essential category constraints within this budget.
             </p>
             <div class="p-3 bg-light rounded-3 border small text-secondary">
-              <strong>Evaluation Note:</strong> Try switching from Greedy to <em>Bounded Backtracking</em>, or increase the budget ceiling.
-              In Scenario 2, Greedy fails due to myopic early choices, while Backtracking discovers the feasible setup.
+              Try increasing your budget ceiling, unlocking pinned items, or switching from Greedy Heuristic to Bounded Backtracking.
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Solution Output -->
+      <!-- Single-Strategy Solution Output (Engineering Lab / Single-Run View) -->
       <div id="builder-solution" class="d-none">
-
-        <!-- Solution Header Card -->
         <div class="cartiq-card bg-white p-4 mb-4">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 pb-3 border-bottom">
             <div>
               <span id="solution-status-badge" class="badge bg-success-subtle text-success border border-success-subtle mb-1">
-                <i class="bi bi-check-circle-fill me-1"></i>Feasible Solution Discovered
+                <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Feasible Solution Discovered
               </span>
-              <h3 class="h5 fw-bold text-dark mb-0" id="solution-goal-title">Coding Setup (BALANCED VALUE)</h3>
+              <h3 class="h5 fw-bold text-dark mb-0" id="solution-goal-title">Coding Setup</h3>
             </div>
             <div class="d-flex flex-wrap gap-2">
-              <span class="badge bg-light text-dark border font-monospace" id="solution-algorithm-badge">BACKTRACKING</span>
-              <span class="badge bg-primary text-white" id="solution-cost-badge">Total: ₹58,600</span>
+              <span class="badge bg-primary text-white" id="solution-cost-badge">Total: &#8377;0</span>
             </div>
           </div>
 
-          <!-- Telemetry KPI Strip -->
+          <!-- Customer Summary Strip -->
           <div class="row g-2 text-center mb-3">
-            <div class="col-3">
+            <div class="col-6">
               <div class="p-2 bg-light rounded border">
                 <div class="text-secondary small">Total Cost</div>
-                <div class="fw-bold text-dark text-tabular">₹<span id="sol-cost">0</span></div>
+                <div class="fw-bold text-dark text-tabular">&#8377;<span id="sol-cost">0</span></div>
               </div>
             </div>
-            <div class="col-3">
+            <div class="col-6">
               <div class="p-2 bg-light rounded border">
                 <div class="text-secondary small">Remaining Budget</div>
-                <div class="fw-bold text-success text-tabular">₹<span id="sol-remaining">0</span></div>
+                <div class="fw-bold text-success text-tabular">&#8377;<span id="sol-remaining">0</span></div>
               </div>
             </div>
-            <div class="col-3">
-              <div class="p-2 bg-light rounded border">
-                <div class="text-secondary small">Nodes Explored</div>
+          </div>
+
+          <!-- Collapsible Engineering Telemetry -->
+          <details class="mb-3 p-2 bg-light rounded border studio-tech-details">
+            <summary>Technical Solver Telemetry (Nodes &amp; Latency)</summary>
+            <div class="row g-2 text-center mt-2">
+              <div class="col-4">
+                <div class="small text-secondary">Solver</div>
+                <div class="fw-bold small font-monospace" id="solution-algorithm-badge">BACKTRACKING</div>
+              </div>
+              <div class="col-4">
+                <div class="small text-secondary">States Explored</div>
                 <div class="fw-bold text-primary font-monospace"><span id="sol-nodes">0</span></div>
               </div>
-            </div>
-            <div class="col-3">
-              <div class="p-2 bg-light rounded border">
-                <div class="text-secondary small">Execution Time</div>
+              <div class="col-4">
+                <div class="small text-secondary">Latency</div>
                 <div class="fw-bold text-primary font-monospace"><span id="sol-time">0</span> ms</div>
               </div>
             </div>
-          </div>
+          </details>
 
-          <!-- Explainability Justification Narrative -->
           <div class="alert alert-info py-2 px-3 small border-0 mb-3" id="sol-explanation">
-            <strong>Optimization Justification:</strong> Solution rationale will appear here.
+            <strong>Trade-off Summary:</strong> Solution rationale will appear here.
           </div>
 
-          <!-- Solution Items Table -->
           <div class="table-responsive border rounded mb-3">
             <table class="table table-hover align-middle mb-0" aria-label="Synthesized setup items">
               <thead class="table-light small">
@@ -204,13 +302,10 @@
                   <th class="text-end pe-3">Price</th>
                 </tr>
               </thead>
-              <tbody id="solution-items-tbody">
-                <!-- Populated dynamically via JS -->
-              </tbody>
+              <tbody id="solution-items-tbody"></tbody>
             </table>
           </div>
 
-          <!-- Cart Import Form -->
           <div class="p-3 bg-light rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" type="checkbox" role="switch" id="builder-replace-cart" checked>
@@ -220,24 +315,59 @@
               <div class="text-secondary" style="font-size: 0.72rem;">Toggle off to merge with current cart items.</div>
             </div>
 
-            <button type="button" class="btn btn-cartiq-success fw-bold d-flex align-items-center gap-2" onclick="addSetupToCart()">
-              <i class="bi bi-cart-plus-fill"></i>
-              <span>Add Synthesized Setup to Cart</span>
+            <button type="button" class="btn btn-cartiq-success fw-bold d-flex align-items-center gap-2 touch-target-44" onclick="addSetupToCart()">
+              <i class="bi bi-cart-plus-fill" aria-hidden="true"></i>
+              <span>Add Setup to Cart</span>
             </button>
           </div>
-
         </div>
-
       </div>
 
     </div>
-
   </div>
-
 </div>
 
+{{ cart_snapshot|json_script:"studio-cart-snapshot-data" }}
+
 <script>
-// Dynamic Goal Selector Logic
+const STUDIO_SNAPSHOT = (() => {
+  try {
+    return JSON.parse(document.getElementById('studio-cart-snapshot-data').textContent);
+  } catch (e) {
+    return { has_items: false, items: [], locked_skus: [], budget_paise: 6500000, cart_fingerprint: '' };
+  }
+})();
+
+let activeCompareData = null;
+let pendingStudioCard = null;
+let activeMobileTier = 'Essential';
+
+function _parseStudioPaise(rawStr) {
+  if (rawStr == null) return null;
+  const cleaned = String(rawStr).replace(/,/g, '').trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const parts = cleaned.split('.');
+  const rupees = parseInt(parts[0], 10);
+  const paise = parseInt((parts[1] || '').padEnd(2, '0'), 10);
+  if (!Number.isSafeInteger(rupees) || !Number.isSafeInteger(paise)) return null;
+  const total = (rupees * 100) + paise;
+  return total >= 10000 && total <= 1000000000 ? total : null;
+}
+
+function setStudioBudget(inrVal) {
+  const input = document.getElementById('builder-budget-input');
+  if (input) input.value = String(inrVal);
+}
+
+function initBudgetFromSnapshot() {
+  const input = document.getElementById('builder-budget-input');
+  if (!input) return;
+  const bPaise = STUDIO_SNAPSHOT.budget_paise || 6500000;
+  const rupees = Math.floor(bPaise / 100);
+  const rem = bPaise % 100;
+  input.value = rem === 0 ? String(rupees) : `${rupees}.${String(rem).padStart(2, '0')}`;
+}
+
 function updateGoalDescription() {
   const sel = document.getElementById('goal-select');
   const opt = sel.options[sel.selectedIndex];
@@ -249,11 +379,290 @@ function updateGoalDescription() {
   }
 }
 
+function switchMobileStudioTab(tier) {
+  activeMobileTier = tier;
+  document.querySelectorAll('.studio-mobile-tab').forEach((btn) => {
+    const isSelf = btn.getAttribute('data-tier') === tier;
+    btn.classList.toggle('btn-cartiq-primary', isSelf);
+    btn.classList.toggle('btn-cartiq-secondary', !isSelf);
+    btn.classList.toggle('active', isSelf);
+  });
+
+  const gridEl = document.getElementById('studio-compare-grid');
+  const tableEl = document.getElementById('studio-compare-table-wrap');
+  if (!gridEl || !tableEl) return;
+
+  if (tier === 'CompareAll') {
+    gridEl.classList.add('d-none');
+    tableEl.classList.remove('d-none');
+  } else {
+    gridEl.classList.remove('d-none');
+    document.querySelectorAll('.studio-strategy-card').forEach((card) => {
+      card.classList.toggle('mobile-hidden', card.getAttribute('data-tier') !== tier);
+    });
+  }
+}
+
+async function compareThreeStrategies() {
+  const goal = document.getElementById('goal-select').value;
+  const algorithm = document.getElementById('algorithm-select').value;
+  const rawBudget = document.getElementById('builder-budget-input').value;
+  const budgetPaise = _parseStudioPaise(rawBudget);
+  const useLocksEl = document.getElementById('studio-use-cart-locks');
+  const useCartLocks = useLocksEl ? Boolean(useLocksEl.checked) : true;
+
+  const loading = document.getElementById('builder-loading');
+  const initial = document.getElementById('builder-initial');
+  const infeasible = document.getElementById('builder-infeasible');
+  const gridEl = document.getElementById('studio-compare-grid');
+  const noticeEl = document.getElementById('studio-compare-notice');
+  const tableWrap = document.getElementById('studio-compare-table-wrap');
+  const mobileSwitch = document.getElementById('studio-mobile-switcher');
+
+  initial.classList.add('d-none');
+  infeasible.classList.add('d-none');
+  gridEl.classList.add('d-none');
+  noticeEl.classList.add('d-none');
+  tableWrap.classList.add('d-none');
+  if (mobileSwitch) mobileSwitch.classList.add('d-none');
+  document.getElementById('studio-apply-confirm').classList.add('d-none');
+
+  if (budgetPaise === null) {
+    document.getElementById('infeasible-status-badge').textContent = 'Invalid Budget';
+    document.getElementById('infeasible-status-badge').className = 'badge bg-danger text-white';
+    document.getElementById('infeasible-reason').textContent = 'Enter a valid budget between ₹100 and ₹1,00,00,000 (up to 2 decimal places).';
+    infeasible.classList.remove('d-none');
+    return;
+  }
+
+  loading.classList.remove('d-none');
+  try {
+    const data = await postJSON("{% url 'goal_builder_compare_api' %}", {
+      goal: goal,
+      budget_paise: budgetPaise,
+      algorithm: algorithm,
+      use_cart_locks: useCartLocks,
+      locked_product_skus: useCartLocks ? undefined : [],
+    });
+    loading.classList.add('d-none');
+    activeCompareData = data;
+    renderThreeStrategyComparison(data);
+  } catch (err) {
+    loading.classList.add('d-none');
+    document.getElementById('infeasible-reason').textContent = err.message || 'Unable to compare strategies right now.';
+    infeasible.classList.remove('d-none');
+  }
+}
+
+function renderThreeStrategyComparison(data) {
+  const gridEl = document.getElementById('studio-compare-grid');
+  const noticeEl = document.getElementById('studio-compare-notice');
+  const tableWrap = document.getElementById('studio-compare-table-wrap');
+  const tbodyEl = document.getElementById('studio-compare-table-body');
+  const mobileSwitch = document.getElementById('studio-mobile-switcher');
+
+  if (!data || !Array.isArray(data.strategies)) return;
+
+  if (data.all_infeasible) {
+    noticeEl.className = 'alert alert-danger py-2 px-3 small mb-3';
+    noticeEl.textContent = `No strategy could build a compatible setup within ₹${data.formatted_budget} while respecting active constraints.`;
+    noticeEl.classList.remove('d-none');
+  } else if (data.all_identical) {
+    noticeEl.className = 'alert alert-info py-2 px-3 small mb-3';
+    noticeEl.textContent = 'All three strategies selected the same compatible hardware configuration under this tight constraint set (differences are never fabricated).';
+    noticeEl.classList.remove('d-none');
+  } else {
+    noticeEl.classList.add('d-none');
+  }
+
+  const statusLabels = {
+    exact_optimal: ['bg-success-subtle text-success border-success-subtle', 'Best Match Verified'],
+    truncated_feasible: ['bg-warning-subtle text-warning-emphasis border-warning-subtle', 'Valid (Bounded Search)'],
+    greedy_feasible: ['bg-info-subtle text-info-emphasis border-info-subtle', 'Greedy Match'],
+    truncated_infeasible: ['bg-warning-subtle text-warning-emphasis border-warning-subtle', 'Search Limit Reached'],
+    greedy_failure: ['bg-warning-subtle text-warning-emphasis border-warning-subtle', 'Greedy Failed'],
+    proven_infeasible: ['bg-danger-subtle text-danger border-danger-subtle', 'Infeasible Under Limits'],
+  };
+
+  gridEl.innerHTML = data.strategies.map((card, idx) => {
+    const [badgeCls, badgeTxt] = statusLabels[card.search_status] || ['bg-light text-dark border', card.search_status];
+    const hiddenCls = card.tier !== activeMobileTier ? 'mobile-hidden' : '';
+
+    const identicalBadge = (card.identical_to && card.identical_to.length > 0)
+      ? `<div class="badge bg-secondary-subtle text-dark border mb-2">Identical products to ${escapeHtml(card.identical_to.join(' & '))}</div>`
+      : '';
+
+    const itemsListHtml = card.feasible
+      ? card.products.map((p) => `
+          <div class="d-flex justify-content-between align-items-center gap-2 py-1 border-bottom small">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <img src="${escapeHtml(p.image_url || '')}" alt="" class="rounded bg-light flex-shrink-0" style="width: 28px; height: 28px; object-fit: contain; padding: 2px;">
+              <div class="min-w-0">
+                <div class="fw-semibold text-dark text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                <div class="text-secondary" style="font-size: 0.72rem;">${escapeHtml(p.category)}${p.locked ? ' · Locked' : ''}</div>
+              </div>
+            </div>
+            <span class="font-monospace fw-semibold text-dark flex-shrink-0">&#8377;${escapeHtml(p.formatted_price)}</span>
+          </div>
+        `).join('')
+      : `<div class="alert alert-light border small text-dark mb-2">${escapeHtml(card.reason)}</div>`;
+
+    const diffSummaryHtml = (card.diff && card.diff.has_baseline)
+      ? `<div class="small text-secondary mt-2">
+           <strong>vs Active Cart:</strong> ${card.diff.added_count} added, ${card.diff.removed_count} removed
+           (${card.diff.cheaper_than_baseline ? `-${escapeHtml(card.diff.formatted_cost_delta)} lower total` : `+₹${escapeHtml(card.diff.formatted_cost_delta)} total`})
+         </div>`
+      : '';
+
+    const actionsHtml = card.feasible
+      ? `
+        <div class="d-grid gap-2 mt-3">
+          <button type="button" class="btn btn-cartiq-success btn-sm fw-bold touch-target-44" onclick="requestApplyStudioCard(${idx})">
+            Apply ${escapeHtml(card.tier)} Setup to Cart
+          </button>
+          <a href="{% url 'canvas' %}?${card.canvas_query}" class="btn btn-cartiq-secondary btn-sm touch-target-44">
+            Open in CartIQ Canvas
+          </a>
+        </div>
+      `
+      : '';
+
+    return `
+      <article class="cartiq-card bg-white p-3 d-flex flex-column justify-content-between studio-strategy-card ${hiddenCls}" data-tier="${escapeHtml(card.tier)}">
+        <div>
+          <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+            <span class="badge bg-dark text-white">${escapeHtml(card.tier)}</span>
+            <span class="badge border ${badgeCls}" style="font-size: 0.7rem;">${escapeHtml(badgeTxt)}</span>
+          </div>
+          <h3 class="h6 fw-bold text-dark mb-1">${escapeHtml(card.subtitle)}</h3>
+          <p class="small text-secondary mb-2" style="font-size: 0.78rem;">${escapeHtml(card.description)}</p>
+          ${identicalBadge}
+
+          ${card.feasible ? `
+            <div class="p-2 bg-light rounded border mb-2 d-flex justify-content-between align-items-baseline">
+              <div>
+                <div class="text-secondary" style="font-size: 0.7rem;">Total Cost</div>
+                <div class="fw-bold text-dark font-monospace">&#8377;${escapeHtml(card.formatted_total_cost)}</div>
+              </div>
+              <div class="text-end">
+                <div class="text-secondary" style="font-size: 0.7rem;">Remaining Budget</div>
+                <div class="fw-bold text-success font-monospace">&#8377;${escapeHtml(card.formatted_remaining_budget)}</div>
+              </div>
+            </div>
+            <div class="mb-2 d-flex flex-wrap gap-1">
+              <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">Compat: ${escapeHtml(card.compat_summary)}</span>
+              <span class="badge ${card.essentials_met ? 'bg-success-subtle text-success border-success-subtle' : 'bg-warning-subtle text-warning-emphasis'} border" style="font-size: 0.68rem;">
+                ${card.essentials_met ? 'Essentials Met' : 'Missing Essential'}
+              </span>
+            </div>
+          ` : ''}
+
+          <div class="mb-2">${itemsListHtml}</div>
+          <div class="small text-secondary" style="font-size: 0.78rem;">${escapeHtml(card.tradeoff_note)}</div>
+          ${diffSummaryHtml}
+
+          <details class="mt-2 pt-2 border-top studio-tech-details">
+            <summary>Technical Solver Telemetry</summary>
+            <div class="small text-secondary mt-1">
+              Algorithm: <code>${escapeHtml(card.telemetry.algorithm)}</code> ·
+              Status: <code>${escapeHtml(card.telemetry.search_status)}</code> ·
+              ${escapeHtml(card.telemetry.nodes_explored)} states in ${escapeHtml(card.telemetry.execution_time_ms)} ms
+            </div>
+          </details>
+        </div>
+        ${actionsHtml}
+      </article>
+    `;
+  }).join('');
+
+  tbodyEl.innerHTML = data.strategies.map((c) => `
+    <tr>
+      <td><strong>${escapeHtml(c.tier)}</strong></td>
+      <td>${c.feasible ? (c.is_truncated ? 'Valid (Truncated)' : 'Verified') : 'Infeasible'}</td>
+      <td class="font-monospace">${c.feasible ? `₹${escapeHtml(c.formatted_total_cost)}` : '--'}</td>
+      <td class="font-monospace">${c.feasible ? `₹${escapeHtml(c.formatted_remaining_budget)}` : '--'}</td>
+      <td>${c.feasible ? (c.essentials_met ? 'Complete' : 'Incomplete') : 'No'}</td>
+      <td>${escapeHtml(c.compat_summary)}</td>
+    </tr>
+  `).join('');
+
+  gridEl.classList.remove('d-none');
+  if (window.innerWidth >= 992 || activeMobileTier === 'CompareAll') {
+    tableWrap.classList.remove('d-none');
+  }
+  if (mobileSwitch) mobileSwitch.classList.remove('d-none');
+}
+
+function requestApplyStudioCard(index) {
+  {% if not user.is_authenticated %}
+    window.location.href = "{% url 'login' %}?next={% url 'goal_builder' %}";
+    return;
+  {% endif %}
+  if (!activeCompareData || !activeCompareData.strategies[index]) return;
+  const card = activeCompareData.strategies[index];
+  pendingStudioCard = card;
+
+  const confirmEl = document.getElementById('studio-apply-confirm');
+  const titleEl = document.getElementById('studio-apply-title');
+  const descEl = document.getElementById('studio-apply-desc');
+  const lockWrap = document.getElementById('studio-locked-override-wrap');
+  const lockCb = document.getElementById('studio-locked-override-cb');
+  const lockLbl = document.getElementById('studio-locked-override-label');
+
+  titleEl.textContent = `Apply ${card.tier} Setup (₹${card.formatted_total_cost}) to Cart`;
+  descEl.textContent = STUDIO_SNAPSHOT.has_items
+    ? 'Your active cart currently holds items. Choose whether to replace your cart cleanly or merge these products.'
+    : 'Save this verified setup to your shopping cart.';
+
+  const incomingSkus = new Set(card.products.map((p) => p.sku));
+  const droppedLocks = (STUDIO_SNAPSHOT.locked_skus || []).filter((sku) => !incomingSkus.has(sku));
+  lockWrap.classList.toggle('d-none', droppedLocks.length === 0);
+  lockCb.checked = false;
+  if (droppedLocks.length > 0) {
+    lockLbl.textContent = `Replacing cart drops previously locked item(s): ${droppedLocks.join(', ')}. Confirm explicit override.`;
+  }
+
+  confirmEl.classList.remove('d-none');
+  confirmEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function confirmApplyStudioSelection(replaceCart) {
+  if (!pendingStudioCard || !pendingStudioCard.feasible) return;
+  const allowOverride = Boolean(document.getElementById('studio-locked-override-cb')?.checked);
+  try {
+    const payload = {
+      bundle_items: pendingStudioCard.products.map((p) => ({
+        product_id: p.product_id,
+        quantity: 1,
+        locked: Boolean(p.locked),
+        expected_unit_price_paise: p.price_paise,
+      })),
+      budget_paise: activeCompareData.budget_paise,
+      replace_cart: Boolean(replaceCart),
+      allow_locked_override: allowOverride,
+      expected_cart_fingerprint: STUDIO_SNAPSHOT.cart_fingerprint || '',
+    };
+    await postJSON("{% url 'cart_add_bundle' %}", payload);
+    showToast(`${pendingStudioCard.tier} setup applied to Smart Bag!`);
+    window.location.href = "{% url 'cart' %}";
+  } catch (err) {
+    if (err.data && err.data.status === 'locked_conflict') {
+      document.getElementById('studio-locked-override-wrap').classList.remove('d-none');
+      showToast(err.message, true);
+    } else {
+      showToast(err.message || 'Unable to apply configuration.', true);
+    }
+  }
+}
+
+/* Preserved Single-Solver Endpoint & Lab Functions */
 async function runSetupOptimizer() {
   const goal = document.getElementById('goal-select').value;
-  const budgetInr = document.getElementById('builder-budget-input').value;
+  const budgetPaise = _parseStudioPaise(document.getElementById('builder-budget-input').value);
   const strategy = document.getElementById('strategy-select').value;
   const algorithm = document.getElementById('algorithm-select').value;
+  const useLocksEl = document.getElementById('studio-use-cart-locks');
+  const useCartLocks = useLocksEl ? Boolean(useLocksEl.checked) : true;
 
   const loading = document.getElementById('builder-loading');
   const initial = document.getElementById('builder-initial');
@@ -265,25 +674,27 @@ async function runSetupOptimizer() {
   solution.classList.add('d-none');
   loading.classList.remove('d-none');
 
-  const parsedInr = parseInt(budgetInr, 10);
-  if (!Number.isInteger(parsedInr) || parsedInr < 100) {
+  if (budgetPaise === null) {
     loading.classList.add('d-none');
     document.getElementById('infeasible-status-badge').textContent = 'Invalid Budget';
     document.getElementById('infeasible-status-badge').className = 'badge bg-danger text-white';
-    document.getElementById('infeasible-reason').textContent = 'Please enter a valid whole-rupee budget of at least ₹100.';
+    document.getElementById('infeasible-reason').textContent = 'Please enter a valid budget between ₹100 and ₹1,00,00,000.';
     infeasible.classList.remove('d-none');
     return;
   }
-  const budgetPaise = parsedInr * 100;
 
   try {
-    const data = await postJSON("{% url 'goal_builder_optimize_api' %}", {
+    const reqBody = {
       goal: goal,
       budget_paise: budgetPaise,
       strategy: strategy,
       algorithm: algorithm,
-    });
+    };
+    if (useCartLocks && STUDIO_SNAPSHOT.locked_skus && STUDIO_SNAPSHOT.locked_skus.length > 0) {
+      reqBody.locked_product_skus = STUDIO_SNAPSHOT.locked_skus;
+    }
 
+    const data = await postJSON("{% url 'goal_builder_optimize_api' %}", reqBody);
     loading.classList.add('d-none');
 
     if (!data.feasible) {
@@ -307,7 +718,6 @@ async function runSetupOptimizer() {
       return;
     }
 
-    // Render Solution with exact search status badge (never overstate optimality when truncated/greedy)
     const statusBadge = document.getElementById('solution-status-badge');
     if (statusBadge) {
       if (data.search_status === 'truncated_feasible' || data.is_truncated) {
@@ -323,16 +733,16 @@ async function runSetupOptimizer() {
     }
 
     document.getElementById('solution-goal-title').textContent = `${data.goal} (${data.strategy.replace('_', ' ').toUpperCase()})`;
-    document.getElementById('solution-algorithm-badge').textContent = `${data.algorithm.toUpperCase()} • ${data.nodes_explored} states in ${data.execution_time_ms} ms`;
+    document.getElementById('solution-algorithm-badge').textContent = `${data.algorithm.toUpperCase()} · ${data.nodes_explored} states in ${data.execution_time_ms} ms`;
     document.getElementById('solution-cost-badge').textContent = `Total: ₹${formatInr(data.total_cost_paise / 100)}`;
 
     document.getElementById('sol-cost').textContent = formatInr(data.total_cost_paise / 100);
-    const remBudget = data.remaining_budget_paise !== undefined ? data.remaining_budget_paise / 100 : (data.savings_paise !== undefined ? data.savings_paise / 100 : data.savings_inr);
-    document.getElementById('sol-remaining').textContent = formatInr(remBudget);
+    const remPaise = data.remaining_budget_paise !== undefined ? data.remaining_budget_paise : (data.budget_paise - data.total_cost_paise);
+    document.getElementById('sol-remaining').textContent = formatInr(remPaise / 100);
     document.getElementById('sol-nodes').textContent = data.nodes_explored;
     document.getElementById('sol-time').textContent = data.execution_time_ms;
 
-    document.getElementById('sol-explanation').innerHTML = `<strong>Optimization Justification:</strong> ${escapeHtml(data.explanation.summary)}`;
+    document.getElementById('sol-explanation').innerHTML = `<strong>Trade-off Summary:</strong> ${escapeHtml(data.explanation.summary)}`;
 
     const tbody = document.getElementById('solution-items-tbody');
     tbody.innerHTML = '';
@@ -346,14 +756,17 @@ async function runSetupOptimizer() {
             ${isPrimary ? '<span class="badge-role-primary ms-1">Primary Device</span>' : ''}
           </td>
           <td><span class="badge bg-light text-secondary border font-monospace small">${escapeHtml(p.sku)}</span></td>
-          <td>⭐ ${p.rating.toFixed(1)}</td>
+          <td>${p.rating.toFixed(1)}</td>
           <td class="text-end fw-bold text-dark text-tabular pe-3">₹${formatInr(p.price_paise / 100)}</td>
         </tr>
       `);
     });
 
-    // Store products for one-click cart transfer
-    window.currentSetupProducts = data.products.map(p => ({ product_id: p.product_id, quantity: 1 }));
+    window.currentSetupProducts = data.products.map(p => ({
+      product_id: p.product_id,
+      quantity: 1,
+      expected_unit_price_paise: p.price_paise,
+    }));
     solution.classList.remove('d-none');
 
   } catch (err) {
@@ -370,27 +783,29 @@ async function addSetupToCart() {
   {% endif %}
 
   if (!window.currentSetupProducts || window.currentSetupProducts.length === 0) return;
-  const budgetInr = parseInt(document.getElementById('builder-budget-input').value, 10);
-  if (!Number.isInteger(budgetInr) || budgetInr < 100) {
-    showToast('Please enter a valid whole-rupee budget of at least ₹100.', true);
+  const budgetPaise = _parseStudioPaise(document.getElementById('builder-budget-input').value);
+  if (budgetPaise === null) {
+    showToast('Please enter a valid budget between ₹100 and ₹1,00,00,000.', true);
     return;
   }
-  const budgetPaise = budgetInr * 100;
   const replaceCart = document.getElementById('builder-replace-cart')?.checked || false;
 
   try {
-    const data = await postJSON("{% url 'cart_add_bundle' %}", {
+    await postJSON("{% url 'cart_add_bundle' %}", {
       bundle_items: window.currentSetupProducts,
       budget_paise: budgetPaise,
       replace_cart: replaceCart,
     });
-    showToast('Setup imported to cart!');
+    showToast('Setup imported to Smart Bag!');
     window.location.href = "{% url 'cart' %}";
   } catch (err) {
     showToast(err.message, true);
   }
 }
 
-document.addEventListener('DOMContentLoaded', updateGoalDescription);
+document.addEventListener('DOMContentLoaded', () => {
+  initBudgetFromSnapshot();
+  updateGoalDescription();
+});
 </script>
 {% endblock %}

@@ -105,11 +105,11 @@
     </div>
   </div>
 
-  <!-- ===== 3-PANE INTERACTIVE CANVAS GRID ===== -->
-  <div class="canvas-grid">
+  <!-- ===== 3-PANE INTERACTIVE CANVAS GRID (3-View Dedicated on Mobile <= 991px) ===== -->
+  <div class="canvas-grid" id="canvas-grid" data-mobile-view="canvas">
 
     <!-- PANE A: LEFT HARDWARE DISCOVERY PANEL -->
-    <aside class="canvas-panel" aria-label="Hardware Discovery Panel">
+    <aside class="canvas-panel canvas-pane-products" aria-label="Hardware Discovery Panel">
       <div class="canvas-panel-header">
         <div>
           <span class="canvas-mono-label">[01] Hardware Discovery</span>
@@ -143,7 +143,7 @@
     </aside>
 
     <!-- PANE B: CENTER VISUAL SETUP WORKSPACE -->
-    <section class="canvas-panel d-flex flex-column" aria-label="Visual Setup Graph Workspace">
+    <section class="canvas-panel canvas-pane-stage d-flex flex-column" aria-label="Visual Setup Graph Workspace">
       <div class="canvas-panel-header flex-wrap">
         <div class="d-flex align-items-center gap-2">
           <span class="canvas-mono-label">[02] Setup Graph</span>
@@ -238,7 +238,7 @@
         </div>
         <div class="d-flex align-items-center gap-2 mb-2">
           <input type="number" id="canvas-budget-input" class="canvas-input canvas-mono-num w-100"
-                 min="100" max="10000000" step="500" aria-label="Target budget in rupees" value="65000">
+                 min="1" max="10000000" step="0.01" aria-label="Target budget in rupees" value="65000">
         </div>
         <input type="range" id="canvas-budget-slider" class="form-range"
                min="15000" max="250000" step="1000" aria-label="Adjust target budget slider" value="65000">
@@ -274,10 +274,21 @@
       <!-- 4. Explainable Compatible Additions -->
       <div class="canvas-inspector-section">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="canvas-mono-label">Explainable Suggestions</span>
-          <span class="small text-secondary">Ranked via Formula S</span>
+          <span class="canvas-mono-label">Compatible Suggestions</span>
+          <span class="small text-secondary">Filtered &amp; Ranked</span>
         </div>
         <div id="canvas-suggestions-list" class="d-flex flex-column gap-2"></div>
+
+        <!-- Collapsible Engineering Telemetry Disclosure (collapsed by default) -->
+        <details class="canvas-tech-details" id="canvas-tech-details">
+          <summary>
+            <i class="bi bi-terminal" aria-hidden="true"></i>
+            <span>Technical Details (Engineering Lab)</span>
+          </summary>
+          <div id="canvas-tech-details-body" class="small text-secondary mt-2" style="font-size: 0.74rem; line-height: 1.45;">
+            Formula weights (0.40 C + 0.25 P + 0.20 B + 0.15 R), exact integer paise totals, and solver node/runtime metrics appear here on inspect.
+          </div>
+        </details>
       </div>
 
       <!-- 5. Explicit Apply to Cart & Separate Checkout -->
@@ -288,20 +299,32 @@
           </div>
 
           <div class="d-grid gap-2">
-            <button type="button" id="canvas-apply-cart-btn" class="canvas-btn-success w-100">
+            <button type="button" id="canvas-apply-cart-btn" class="canvas-btn-success w-100" disabled>
               <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Apply Setup to Cart
             </button>
 
             <div id="canvas-apply-confirm-box" class="canvas-diff-box d-none">
               <div class="small text-white fw-semibold mb-1" id="canvas-apply-confirm-title">Confirm Cart Update</div>
               <div class="small text-secondary mb-2" id="canvas-apply-confirm-desc">
-                Your live shopping cart currently holds items. Replace your active cart with this Canvas setup or merge into it?
+                Review and confirm before updating your saved shopping cart.
+              </div>
+              <div id="canvas-confirm-clear-budget-wrap" class="form-check mb-2 d-none">
+                <input class="form-check-input" type="checkbox" id="canvas-confirm-clear-budget-cb">
+                <label class="form-check-label small text-warning" for="canvas-confirm-clear-budget-cb">
+                  Confirm clearing my saved cart budget limit (switch to No Budget Cap)
+                </label>
+              </div>
+              <div id="canvas-confirm-locked-override-wrap" class="form-check mb-2 d-none">
+                <input class="form-check-input" type="checkbox" id="canvas-confirm-locked-override-cb">
+                <label class="form-check-label small text-warning" for="canvas-confirm-locked-override-cb" id="canvas-confirm-locked-override-label">
+                  Confirm replacing or unlocking existing locked items in my cart
+                </label>
               </div>
               <div class="d-flex flex-wrap gap-2">
-                <button type="button" id="canvas-confirm-replace-btn" class="canvas-btn-success flex-grow-1">
+                <button type="button" id="canvas-confirm-replace-btn" class="canvas-btn-success flex-grow-1" disabled>
                   Replace Cart &amp; Apply
                 </button>
-                <button type="button" id="canvas-confirm-merge-btn" class="canvas-btn-ghost flex-grow-1">
+                <button type="button" id="canvas-confirm-merge-btn" class="canvas-btn-ghost flex-grow-1" disabled>
                   Merge Items
                 </button>
                 <button type="button" id="canvas-confirm-cancel-btn" class="canvas-btn-ghost">
@@ -326,6 +349,33 @@
       </div>
     </aside>
   </div>
+
+  <!-- ===== DEDICATED MOBILE 3-VIEW DOCK & CONTEXTUAL BAR (< 992px) ===== -->
+  <nav class="canvas-mobile-dock d-lg-none" id="canvas-mobile-dock" aria-label="Mobile Canvas view switcher">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 px-1">
+      <div class="min-w-0">
+        <div class="canvas-mono-label" style="font-size: 0.65rem;">Setup Total</div>
+        <div class="d-flex align-items-center gap-2">
+          <strong class="canvas-mono-num text-white small" id="canvas-mobile-total-cost">&#8377;0</strong>
+          <span class="canvas-status-pill canvas-pill-neutral" id="canvas-mobile-compat-summary" style="font-size: 0.62rem;">0 Items</span>
+        </div>
+      </div>
+      <button type="button" id="canvas-mobile-primary-cta" class="canvas-btn-accent py-1 px-3 small">
+        Inspect &amp; Optimize
+      </button>
+    </div>
+    <div class="d-flex gap-2" role="tablist" aria-label="Mobile Canvas panels">
+      <button type="button" class="canvas-mobile-tab-btn" role="tab" aria-selected="false" data-mobile-tab="products" id="mobile-tab-products">
+        <i class="bi bi-grid" aria-hidden="true"></i><span>Products</span>
+      </button>
+      <button type="button" class="canvas-mobile-tab-btn active" role="tab" aria-selected="true" data-mobile-tab="canvas" id="mobile-tab-canvas">
+        <i class="bi bi-diagram-3" aria-hidden="true"></i><span>Canvas</span>
+      </button>
+      <button type="button" class="canvas-mobile-tab-btn" role="tab" aria-selected="false" data-mobile-tab="optimize" id="mobile-tab-optimize">
+        <i class="bi bi-sliders2-vertical" aria-hidden="true"></i><span>Optimize</span>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <!-- Safe JSON Bootstrap Payloads -->

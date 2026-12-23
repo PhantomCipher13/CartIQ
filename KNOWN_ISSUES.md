@@ -1,20 +1,25 @@
 # CartIQ — Known Issues, Risk Matrix & Audit Findings
 
-**Updated Date**: 2026-12-18 (Stage D)  
+**Updated Date**: 2026-12-23 (Stage E & Stage E0 Stabilization)  
 **Branch**: `frontend-redesign`  
-**Audit Conducted By**: Stage D Interactive CartIQ Canvas V1 Sprint
+**Audit Conducted By**: Stage E Smart Bag / 3-Strategy Studio & Stage E0 Stabilization Sprint
 
 ---
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, Stage C **Performance / Exhibition / Offline Asset**, and Stage D **CartIQ Canvas V1** findings have been **RESOLVED** and covered by automated tests (`154 / 154`: adds `test_stage_d_canvas.py` spanning academic and 80-SKU exhibition tests) and verified in offline headless Chrome across desktop (`1440px`), tablet (`768px`), and mobile (`390px`).
+- All **Critical**, **High**, Stage C **Performance / Exhibition / Offline Asset**, Stage D **CartIQ Canvas V1**, Stage E **Smart Bag / Decision Studio / Navbar Overlay**, and Stage E0 **Auth / Imagery / Catalogue Stabilization** items are **RESOLVED**, covered by **`170 / 170` passing automated tests** (`148` Django + `22` Phase 00), and verified in offline headless Chrome across `1440px`, `768px`, `430px`, `390px`, `360px`, and `320px`.
+- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) for the exact per-SKU asset status across all `80` exhibition SKUs and `15` academic SKUs.
 
 ---
 
-## 2. Issues Resolved in Recovery, Stage A/B & Stage C
+## 2. Issues Resolved in Recovery, Stage A/B, Stage C & Stage E/E0
 
-*(Includes earlier Audit / Phase 06–07 / Stage A & B items plus Stage C engineering improvements:)*
+*(Includes earlier Audit / Phase 06–07 / Stage A–D items plus Stage E & Stage E0 stabilization fixes:)*
+
+1. **[AUTH-E0] Stale Login Demo Credentials & Non-Debug Safety (`Stage E0`)** (`shop/views.py`, `cartiq/urls.py`, `shop/templates/shop/login.html`, `recover_demo_accounts.py`): Replaced hardcoded `alice`/`bob`/`password123` hints with environment-aware `ShopLoginView` context strictly gated behind `DEBUG=True` (showing `exhibition_*` booth accounts only in exhibition mode, never exposing fixed demo passphrases when `DEBUG=False`) plus explicit opt-in `recover_demo_accounts --confirm` CLI recovery preserving existing customer orders and carts.
+2. **[IMG-E0] Inconsistent Template Photo Overrides & Audio Placeholder (`Stage E0`)** (`shop/services/imagery.py`, `shop/models.py`, `home.html`, `product_detail.html`, `goal_builder.html`, `audio.svg`, `docs/ASSET_COVERAGE_REPORT.md`): Removed ad-hoc SKU/category image overrides that reused `M2`/`H1`/`S1` photos for unrelated products on `/` and ignored SKU photos on related detail cards; centralized resolution in `shop/services/imagery.py` so every page renders identical imagery per SKU and `80/80` exhibition SKUs use verified typed SVG placeholders until dedicated photography generation.
+3. **[CANVAS-E0] Undo/Redo History Button Sync & E0 Acceptance Guards (`Stage E` / `Stage E0`)** (`canvas.js`, `shop/views.py`): Synchronized `undoBtn`/`redoBtn` enabled state immediately inside Undo/Redo handlers alongside draft-sync keys (`isEvalSynchronized`), `AbortController` pending optimization cancellation (`optAbortController`), explicit null budget confirmation (`confirm_clear_budget`), and locked item `409` override confirmation on replace/merge.
 
 1. **[PERF-01] N+1 Compatibility ORM Queries & Unpruned Objective Search (`Stage C`)** (`compatibility.py`, `advanced_optimization.py`, `benchmarks.py`): Added request-scoped bulk loader `load_compatibility_map` + ephemeral `RequestCompatibilityChecker` (never global), lazy per-primary slice caching, strategy-aware ordering, and exact sound Branch-and-Bound upper-bound pruning. Reduced 80-SKU Backtracking SQL queries from **`17,227 -> 16`** (`<= 2` queries per optimization call), runtime from **`6,020.69 ms -> 49.29 ms`**, and truncated 80-SKU benchmark runs from **`3 / 8 -> 0 / 8`** without relaxing constraints or the 2.0s limit. Live DB `check_compatibility()` validation in `accept_optimization_proposal` remains uncached.
 2. **[ENV-02] External CDN Offline Exhibition Dependency (`Stage C`)** (`base.html`, `cartiq.css`, `shop/static/shop/vendor/`): Replaced external `cdn.jsdelivr.net` Bootstrap/Icons links and external Google Fonts `@import` with locally hosted vendored Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Inter/Plus Jakarta Sans/JetBrains Mono WOFF2 fonts (with OFL/MIT licenses), alongside vendored Plotly.js `2.35.2`. Verified with Chrome `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"`.

@@ -31,11 +31,13 @@ urlpatterns = [
     path('products/', views.product_list, name='product_list'),
     path('products/<slug:slug>/', views.product_detail, name='product_detail'),
 
-    # Cart — JSON API (POST only except cart_detail)
+    # Cart — JSON API (POST only except cart_detail & cart_overlay_api)
     path('cart/', views.cart_detail, name='cart'),
+    path('cart/overlay/', views.cart_overlay_api, name='cart_overlay_api'),
     path('cart/add/', views.cart_add, name='cart_add'),
     path('cart/update/', views.cart_update, name='cart_update'),
     path('cart/remove/', views.cart_remove, name='cart_remove'),
+    path('cart/swap/', views.cart_swap, name='cart_swap'),
     path('cart/budget/', views.cart_set_budget, name='cart_set_budget'),
     path('cart/lock/', views.cart_toggle_lock, name='cart_toggle_lock'),
 
@@ -45,9 +47,10 @@ urlpatterns = [
     path('cart/optimize/accept/', views.cart_optimize_accept, name='cart_optimize_accept'),
     path('cart/bundle/add/', views.cart_add_bundle, name='cart_add_bundle'),
 
-    # V2 Innovation Extension: Goal-based Setup Builder
+    # V2 Innovation Extension: Goal-based Setup Builder & Three-Strategy Studio
     path('setup/builder/', views.goal_builder_view, name='goal_builder'),
     path('setup/builder/optimize/', views.goal_builder_optimize_api, name='goal_builder_optimize_api'),
+    path('setup/builder/compare/', views.goal_builder_compare_api, name='goal_builder_compare_api'),
 
     # Stage D: Interactive CartIQ Canvas V1
     path('canvas/', views.canvas_view, name='canvas'),

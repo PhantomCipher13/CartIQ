@@ -1,104 +1,223 @@
 {% extends "shop/base.html" %}
 {% load static %}
 
-{% block title %}Smart Shopping Cart &amp; Optimizer — CartIQ{% endblock %}
+{% block title %}Smart Bag &amp; Budget Optimizer — CartIQ{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container py-4 smart-bag-page-pad" data-cart-fingerprint="{{ smart_bag.cart_fingerprint }}">
 
   <!-- ===== PAGE HEADER ===== -->
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
       <div class="d-flex align-items-center gap-2 mb-1">
-        <h1 class="h2 fw-bold text-dark mb-0">Smart Cart &amp; Optimizer</h1>
+        <span class="font-monospace small text-primary text-uppercase" style="letter-spacing: 0.06em;">Smart Bag</span>
         {% if analytics.item_count > 0 %}
           <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill font-monospace" id="cart-item-count-text">
             {{ analytics.item_count }} line{{ analytics.item_count|pluralize }}
           </span>
         {% endif %}
       </div>
-      <p class="text-secondary small mb-0">Real-time budget defense, hardware lock protection, and greedy substitution proposals.</p>
+      <h1 class="h2 fw-bold text-dark mb-1">Smart Shopping Bag</h1>
+      <p class="text-secondary small mb-0">Verified compatibility checks, hardware locks, missing essentials detection, and smart swap savings.</p>
     </div>
 
-    <div class="d-flex gap-2">
-      <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-secondary btn-sm">
-        <i class="bi bi-cpu me-1 text-primary"></i>Decision Studio
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'canvas' %}{% if smart_bag.canvas_transfer_skus %}?goal={{ smart_bag.goal_key }}&skus={{ smart_bag.canvas_transfer_skus|urlencode }}{% if smart_bag.canvas_transfer_locked %}&locked={{ smart_bag.canvas_transfer_locked|urlencode }}{% endif %}{% if analytics.budget_paise %}&budget_paise={{ analytics.budget_paise }}{% endif %}{% endif %}"
+         class="btn btn-cartiq-primary btn-sm touch-target-44">
+        <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>Open in Canvas
       </a>
-      <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary btn-sm">
-        <i class="bi bi-plus-lg me-1"></i>Add Hardware
+      <a href="{% url 'goal_builder' %}?goal={{ smart_bag.goal_key }}" class="btn btn-cartiq-secondary btn-sm touch-target-44">
+        <i class="bi bi-cpu me-1 text-primary" aria-hidden="true"></i>Decision Studio
+      </a>
+      <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary btn-sm touch-target-44">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Hardware
       </a>
     </div>
   </div>
 
   {% if not items %}
-    <!-- ===== EMPTY CART STATE ===== -->
+    <!-- ===== EMPTY SMART BAG STATE ===== -->
     <div class="cartiq-card text-center py-5 px-3 bg-white" id="empty-cart-message" role="status">
       <div class="p-4 bg-light rounded-circle d-inline-flex text-secondary mb-3 fs-1">
-        <i class="bi bi-cart-x"></i>
+        <i class="bi bi-bag-x" aria-hidden="true"></i>
       </div>
-      <h2 class="h4 fw-bold text-dark">Your shopping cart is empty</h2>
-      <p class="text-secondary small mb-4">Select a primary laptop or launch the Setup Studio to synthesize a complete hardware bundle.</p>
-      <div class="d-flex justify-content-center gap-3">
-        <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-primary">
-          <i class="bi bi-cpu me-1"></i>Launch Setup Studio
+      <h2 class="h4 fw-bold text-dark">Your Smart Bag is empty</h2>
+      <p class="text-secondary small mx-auto mb-4" style="max-width: 460px;">
+        Start assembling a compatible workstation on <strong>CartIQ Canvas</strong>, compare 3 curated tiers in <strong>Decision Studio</strong>, or browse individual products.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{% url 'canvas' %}" class="btn btn-cartiq-primary touch-target-44">
+          <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>Launch CartIQ Canvas
         </a>
-        <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary">
-          <i class="bi bi-grid-3x3-gap me-1"></i>Browse Catalogue
+        <a href="{% url 'goal_builder' %}" class="btn btn-cartiq-secondary touch-target-44">
+          <i class="bi bi-cpu me-1" aria-hidden="true"></i>Compare 3 Strategies
+        </a>
+        <a href="{% url 'product_list' %}" class="btn btn-cartiq-secondary touch-target-44">
+          <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>Browse Catalogue
         </a>
       </div>
     </div>
 
   {% else %}
+    <!-- ===== GOAL ESSENTIALS & LIVE COMPATIBILITY SUMMARY STRIP ===== -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="cartiq-card bg-white p-3 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check {% if smart_bag.compat_summary.all_verified %}text-success{% else %}text-warning{% endif %} fs-5" aria-hidden="true"></i>
+              <strong class="small text-dark">Live Hardware &amp; Compatibility Audit</strong>
+            </div>
+            {% if smart_bag.compat_summary.all_verified %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle">
+                {{ smart_bag.compat_summary.verified }}/{{ smart_bag.compat_summary.total_accessories }} Accessories Verified
+              </span>
+            {% elif smart_bag.compat_summary.incompatible > 0 %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                {{ smart_bag.compat_summary.incompatible }} Incompatible Item{{ smart_bag.compat_summary.incompatible|pluralize }}
+              </span>
+            {% else %}
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                Verification Attention Required
+              </span>
+            {% endif %}
+          </div>
+
+          {% if smart_bag.warnings %}
+            <div class="d-flex flex-column gap-2" id="smart-bag-warnings-list">
+              {% for w in smart_bag.warnings %}
+                <div class="alert alert-{% if w.severity == 'danger' %}danger{% else %}warning{% endif %} py-2 px-3 mb-0 small border-0">
+                  <strong>{{ w.title }}:</strong> {{ w.message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-secondary mb-0">
+              All configured accessories satisfy explicit pin, protocol, power, and physical size rules against your primary device.
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="cartiq-card bg-white p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <label for="smart-bag-goal-select" class="small fw-bold text-dark mb-0">Setup Goal Checklist</label>
+            <select id="smart-bag-goal-select" class="form-select form-select-sm w-auto"
+                    aria-label="Select goal for missing essentials check"
+                    onchange="if (this.value) window.location.search='?goal=' + encodeURIComponent(this.value);">
+              {% for gkey, prof in smart_bag.goal_profiles.items %}
+                <option value="{{ gkey }}" {% if gkey == smart_bag.goal_key %}selected{% endif %}>{{ prof.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="d-flex flex-wrap gap-1 mb-2">
+            {% for slot in smart_bag.essential_slots %}
+              <span class="badge {% if slot.covered %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% endif %}">
+                {% if slot.covered %}&#10003;{% else %}!{% endif %} {{ slot.name }}
+              </span>
+            {% endfor %}
+          </div>
+          {% if smart_bag.missing_essentials %}
+            <div class="small text-warning-emphasis">
+              Missing essential{{ smart_bag.missing_essentials|length|pluralize }}:
+              {% for m in smart_bag.missing_essentials %}<strong>{{ m.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.
+              <a href="{% url 'product_list' %}?category={{ smart_bag.missing_essentials.0.slug }}" class="fw-semibold text-decoration-none">Browse options &rarr;</a>
+            </div>
+          {% else %}
+            <div class="small text-success fw-medium">All essential hardware categories covered for this goal.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
     <!-- ===== CART ACTIVE WORKSPACE ===== -->
     <div class="row g-4 mb-5">
 
-      <!-- LEFT COLUMN: Cart Items Table & Optimizer Preview -->
+      <!-- LEFT COLUMN: Spacious Smart Bag Items & Optimizer Preview -->
       <div class="col-lg-8">
 
-        <!-- Line Items Table Card -->
+        <!-- Line Items Card (Desktop Table -> Mobile Spacious Cards via .smart-bag-table) -->
         <div class="cartiq-card bg-white mb-4">
-          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-            <h5 class="h6 fw-bold mb-0 text-dark">
-              <i class="bi bi-list-check me-2 text-primary"></i>Configured Hardware Items
-            </h5>
-            <span class="text-secondary small">Locked items are protected from substitution</span>
+          <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h6 fw-bold mb-0 text-dark">
+              <i class="bi bi-list-check me-2 text-primary" aria-hidden="true"></i>Configured Hardware Items
+            </h2>
+            <span class="text-secondary small">Locked items are protected from Smart Swap &amp; Optimizer</span>
           </div>
 
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" aria-label="Shopping cart items">
+          <div>
+            <table class="table table-hover align-middle mb-0 smart-bag-table" aria-label="Shopping cart items">
               <thead class="table-light small text-secondary">
                 <tr>
-                  <th scope="col" class="ps-3">Item Details</th>
+                  <th scope="col" class="ps-3">Item &amp; Compatibility</th>
                   <th scope="col" class="d-none d-md-table-cell">SKU</th>
                   <th scope="col">Unit Price</th>
-                  <th scope="col" style="width: 80px;">Qty</th>
+                  <th scope="col" style="width: 90px;">Qty</th>
                   <th scope="col">Line Total</th>
-                  <th scope="col" class="text-center" style="width: 70px;" title="Protect item from optimizer substitutions">Lock</th>
-                  <th scope="col" class="text-center pe-3" style="width: 60px;">Remove</th>
+                  <th scope="col" class="text-center" style="width: 72px;" title="Protect item from optimizer substitutions">Lock</th>
+                  <th scope="col" class="text-center pe-3" style="width: 64px;">Remove</th>
                 </tr>
               </thead>
               <tbody id="cart-items-tbody">
-                {% for item in items %}
-                  <tr id="cart-row-{{ item.id }}" class="{% if item.product.role == 'primary' %}table-warning table-opacity-25{% endif %} {% if item.locked %}table-info table-opacity-25{% endif %}">
+                {% for row in smart_bag.enriched_rows %}
+                  {% with item=row.item %}
+                  <tr id="cart-row-{{ item.id }}" class="{% if item.product.role == 'primary' %}table-warning table-opacity-25{% elif row.compat_status == 'incompatible' %}table-danger table-opacity-25{% elif item.locked %}table-info table-opacity-25{% endif %}">
 
-                    <!-- Product Details -->
-                    <td class="ps-3 py-3">
-                      <div>
-                        <a href="{% url 'product_detail' item.product.slug %}" class="fw-bold text-dark text-decoration-none hover-primary">
-                          {{ item.product.name }}
-                        </a>
-                        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                          <span class="badge bg-light text-secondary border small">{{ item.product.category.name }}</span>
-                          {% if item.product.role == 'primary' %}
-                            <span class="badge-role-primary">
-                              <i class="bi bi-shield-lock-fill me-1"></i>Primary Device
-                            </span>
-                          {% endif %}
-                          {% if item.locked %}
-                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle small" id="locked-badge-{{ item.id }}">
-                              <i class="bi bi-lock-fill me-1"></i>Customer Locked
-                            </span>
-                          {% endif %}
+                    <!-- Product Details, Compatibility Disclosure & Smart Swap -->
+                    <td class="ps-3 py-3 smart-bag-cell-main">
+                      <div class="d-flex align-items-start gap-2">
+                        <img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}"
+                             class="rounded border bg-light flex-shrink-0"
+                             style="width: 44px; height: 44px; object-fit: contain; padding: 3px;">
+                        <div class="flex-grow-1 min-w-0">
+                          <a href="{% url 'product_detail' item.product.slug %}" class="fw-bold text-dark text-decoration-none hover-primary d-block">
+                            {{ item.product.name }}
+                          </a>
+                          <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                            <span class="badge bg-light text-secondary border small">{{ item.product.category.name }}</span>
+                            {% if item.product.role == 'primary' %}
+                              <span class="badge-role-primary">
+                                <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>Primary Device
+                              </span>
+                            {% else %}
+                              {% if row.compat_status == 'compatible' %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle small">Compatible</span>
+                              {% elif row.compat_status == 'incompatible' %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle small">Incompatible</span>
+                              {% else %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle small">Unverified (Default-Deny)</span>
+                              {% endif %}
+                            {% endif %}
+                            {% if item.locked %}
+                              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle small" id="locked-badge-{{ item.id }}">
+                                <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Customer Locked
+                              </span>
+                            {% endif %}
+                          </div>
+
+                          <!-- Collapsible Compatibility Explanation & Smart Swap -->
+                          <details class="mt-2 small">
+                            <summary class="text-secondary fw-medium" style="cursor: pointer;">
+                              Why compatible / swap alternatives{% if row.swaps %} ({{ row.swaps|length }}){% endif %}
+                            </summary>
+                            <div class="pt-2 ps-2 border-start border-2 mt-1">
+                              <div class="text-dark mb-1">{{ row.compat_reason }}</div>
+                              {% if row.swaps %}
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                  {% for swap in row.swaps %}
+                                    <button type="button"
+                                            class="btn btn-sm {% if swap.saves_money %}btn-outline-success{% else %}btn-outline-primary{% endif %} py-1 px-2"
+                                            onclick="executeSmartSwap({{ item.id }}, {{ swap.product_id }})">
+                                      Swap to {{ swap.name }} (&#8377;{{ swap.formatted_price }} · {% if swap.saves_money %}saves &#8377;{{ swap.formatted_line_delta }}{% else %}+&#8377;{{ swap.formatted_line_delta }}{% endif %})
+                                    </button>
+                                  {% endfor %}
+                                </div>
+                              {% elif item.product.role != 'primary' and item.locked %}
+                                <span class="text-secondary">Unlock this item to enable Smart Swap alternatives.</span>
+                              {% endif %}
+                            </div>
+                          </details>
                         </div>
                       </div>
                     </td>
@@ -109,12 +228,12 @@
                     </td>
 
                     <!-- Unit Price -->
-                    <td class="text-nowrap text-tabular text-dark fw-medium">
-                      ₹{{ item.product.price|floatformat:0 }}
+                    <td class="text-nowrap text-tabular text-dark fw-medium smart-bag-cell-price">
+                      &#8377;{{ item.product.formatted_price }}
                     </td>
 
                     <!-- Quantity Input -->
-                    <td>
+                    <td class="smart-bag-cell-qty">
                       <input type="number"
                              id="qty-{{ item.id }}"
                              class="form-control form-control-sm text-center"
@@ -127,15 +246,15 @@
                     </td>
 
                     <!-- Subtotal -->
-                    <td class="text-nowrap text-tabular fw-bold text-dark">
-                      ₹<span id="subtotal-{{ item.id }}">{{ item.subtotal|floatformat:0 }}</span>
+                    <td class="text-nowrap text-tabular fw-bold text-dark smart-bag-cell-total">
+                      &#8377;<span id="subtotal-{{ item.id }}">{{ item.subtotal|floatformat:0 }}</span>
                     </td>
 
-                    <!-- Lock Toggle -->
-                    <td class="text-center">
+                    <!-- Lock & Remove Actions (grouped smoothly on mobile) -->
+                    <td class="text-center smart-bag-cell-actions">
                       {% if item.product.role == 'primary' %}
                         <span class="text-warning" title="Primary devices are permanently protected">
-                          <i class="bi bi-shield-fill-check fs-5"></i>
+                          <i class="bi bi-shield-fill-check fs-5" aria-hidden="true"></i>
                         </span>
                       {% else %}
                         <button type="button"
@@ -143,29 +262,29 @@
                                 onclick="toggleLock({{ item.id }})"
                                 id="lock-btn-{{ item.id }}"
                                 aria-label="{% if item.locked %}Unlock{% else %}Lock{% endif %} {{ item.product.name }}"
-                                title="{% if item.locked %}Locked: optimizer will not replace this{% else %}Unlocked: optimizer may suggest cheaper alternative{% endif %}"
+                                title="{% if item.locked %}Locked: optimizer will not replace this{% else %}Unlocked: optimizer may suggest compatible alternatives{% endif %}"
                                 aria-pressed="{{ item.locked|yesno:'true,false' }}">
                           {% if item.locked %}
-                            <i class="bi bi-lock-fill"></i>
+                            <i class="bi bi-lock-fill" aria-hidden="true"></i>
                           {% else %}
-                            <i class="bi bi-unlock"></i>
+                            <i class="bi bi-unlock" aria-hidden="true"></i>
                           {% endif %}
                         </button>
                       {% endif %}
                     </td>
 
-                    <!-- Remove Button -->
-                    <td class="text-center pe-3">
+                    <td class="text-center pe-3 smart-bag-cell-actions">
                       <button type="button"
                               class="btn btn-sm btn-outline-danger border-0"
                               onclick="removeCartItem({{ item.id }})"
                               aria-label="Remove {{ item.product.name }} from cart"
                               title="Remove item">
-                        <i class="bi bi-trash3"></i>
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
                       </button>
                     </td>
 
                   </tr>
+                  {% endwith %}
                 {% endfor %}
               </tbody>
             </table>
@@ -175,19 +294,19 @@
         <!-- ===================================================================
              OPTIMIZER PREVIEW PANEL (Before vs After Comparison)
              =================================================================== -->
-        <div id="optimizer-preview-card" class="cartiq-card border-primary mb-4 d-none shadow-md">
+        <div id="optimizer-preview-card" class="cartiq-card border-primary mb-4 d-none shadow-md" aria-live="polite">
           <div class="p-3 bg-primary-subtle border-bottom border-primary-subtle d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-magic fs-5 text-primary"></i>
-              <h5 class="h6 fw-bold mb-0 text-dark">Cart Optimization Proposal Preview</h5>
+              <i class="bi bi-magic fs-5 text-primary" aria-hidden="true"></i>
+              <h5 class="h6 fw-bold mb-0 text-dark">Smart Bag Optimization Proposal Preview</h5>
             </div>
             <span id="proposal-strategy-badge" class="badge bg-primary text-uppercase">Min Changes</span>
           </div>
 
           <div class="p-4">
             <div id="proposal-summary-alert" class="alert alert-info py-2 small mb-3 border-0 d-flex align-items-center gap-2">
-              <i class="bi bi-info-circle-fill"></i>
-              <span>Review proposed substitutions below. Your primary laptop and locked items remain untouched.</span>
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span>Review proposed substitutions below. Your primary device and locked items remain untouched.</span>
             </div>
 
             <!-- Before / After Table -->
@@ -199,38 +318,40 @@
                     <th>Current Item (Before)</th>
                     <th>Proposed Substitute (After)</th>
                     <th>Action</th>
-                    <th class="text-end">Savings</th>
+                    <th class="text-end">Price Diff</th>
                   </tr>
                 </thead>
-                <tbody id="proposal-lines-tbody">
-                  <!-- Populated dynamically via cart.js -->
-                </tbody>
+                <tbody id="proposal-lines-tbody"></tbody>
               </table>
             </div>
 
-            <!-- Financial Comparison Row -->
+            <!-- Financial Comparison Row (Distinguishes Proposed Swap Savings from Remaining Budget) -->
             <div class="row g-2 p-3 bg-light rounded-3 border mb-3 text-center">
-              <div class="col-4">
-                <div class="text-secondary small">Current Cart Total</div>
-                <div class="fw-bold fs-6 text-dark text-tabular">₹<span id="prop-orig-total">0</span></div>
+              <div class="col-6 col-md-3">
+                <div class="text-secondary small">Current Total</div>
+                <div class="fw-bold fs-6 text-dark text-tabular">&#8377;<span id="prop-orig-total">0</span></div>
               </div>
-              <div class="col-4">
-                <div class="text-secondary small">Total Cash Savings</div>
-                <div class="text-success fw-bold fs-6 text-tabular">₹<span id="prop-total-savings">0</span></div>
+              <div class="col-6 col-md-3">
+                <div class="text-secondary small">Proposed Swap Savings</div>
+                <div class="text-success fw-bold fs-6 text-tabular">&#8377;<span id="prop-total-savings">0</span></div>
               </div>
-              <div class="col-4">
-                <div class="text-secondary small">New Cart Total</div>
-                <div class="text-primary fw-bold fs-6 text-tabular">₹<span id="prop-new-total">0</span></div>
+              <div class="col-6 col-md-3">
+                <div class="text-secondary small">New Total</div>
+                <div class="text-primary fw-bold fs-6 text-tabular">&#8377;<span id="prop-new-total">0</span></div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="text-secondary small">Remaining Budget</div>
+                <div class="text-dark fw-bold fs-6 text-tabular" id="prop-remaining-budget">--</div>
               </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="d-flex justify-content-end gap-2">
-              <button type="button" class="btn btn-cartiq-secondary btn-sm" onclick="dismissOptimizationPreview()">
-                Discard Proposal
+            <!-- Explicit Accept / Reject Controls -->
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+              <button type="button" class="btn btn-cartiq-secondary btn-sm touch-target-44" onclick="dismissOptimizationPreview()">
+                Reject Proposal
               </button>
-              <button type="button" class="btn btn-cartiq-success fw-bold btn-sm" id="btn-accept-proposal" onclick="acceptActiveProposal()">
-                <i class="bi bi-check2-circle me-1"></i>Accept &amp; Apply Changes
+              <button type="button" class="btn btn-cartiq-success fw-bold btn-sm touch-target-44" id="btn-accept-proposal" onclick="acceptActiveProposal()">
+                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Accept &amp; Apply Swaps
               </button>
             </div>
           </div>
@@ -244,31 +365,37 @@
         <!-- Budget & Utilization Card -->
         <div class="cartiq-card p-4 bg-white mb-4">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="h6 fw-bold mb-0 text-dark">
-              <i class="bi bi-wallet2 text-primary me-2"></i>Budget Management
-            </h5>
-            <span class="badge bg-light text-secondary border font-monospace small">Integer Paise</span>
+            <h2 class="h6 fw-bold mb-0 text-dark">
+              <i class="bi bi-wallet2 text-primary me-2" aria-hidden="true"></i>Budget Control
+            </h2>
+            <span class="badge bg-light text-secondary border font-monospace small">INR Ceiling</span>
           </div>
 
           <!-- Budget Input Form -->
           <div class="mb-4">
-            <label for="budget-input" class="form-label small text-secondary fw-semibold">Target Spending Limit (₹)</label>
-            <div class="input-group">
-              <span class="input-group-text bg-light text-secondary">₹</span>
+            <label for="budget-input" class="form-label small text-secondary fw-semibold">Target Spending Limit (&#8377;)</label>
+            <div class="input-group mb-2">
+              <span class="input-group-text bg-light text-secondary">&#8377;</span>
               <input type="number"
                      id="budget-input"
                      class="form-control"
-                     placeholder="{{ analytics.budget_inr|default:'Enter budget (e.g. 60000)' }}"
+                     value="{% if analytics.budget_paise %}{{ cart.budget|floatformat:2 }}{% endif %}"
+                     placeholder="Enter limit (e.g. 60000)"
                      min="1"
-                     step="100"
+                     step="0.01"
                      aria-label="Set cart budget in rupees">
               <button type="button" class="btn btn-cartiq-primary" onclick="setBudget()">
                 Save
               </button>
             </div>
+            {% if analytics.budget_paise %}
+              <button type="button" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none" onclick="clearCartBudget()">
+                Clear budget limit (No Budget Cap)
+              </button>
+            {% endif %}
           </div>
 
-          <!-- Progress Meter -->
+          <!-- Progress Meter (All 5 Budget States) -->
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center small mb-2">
               <span class="text-secondary">Budget Status</span>
@@ -280,7 +407,7 @@
             <div class="d-flex justify-content-between small mb-1">
               <span class="text-secondary">Utilization Progress</span>
               <span class="fw-bold text-dark text-tabular">
-                ₹<span id="display-total">{{ analytics.cart_total_inr }}</span> of <span id="display-budget">{% if analytics.budget_inr %}₹{{ analytics.budget_inr }}{% else %}Not set{% endif %}</span>
+                &#8377;<span id="display-total">{{ analytics.cart_total_inr }}</span> of <span id="display-budget">{% if analytics.budget_inr %}&#8377;{{ analytics.budget_inr }}{% else %}Not set{% endif %}</span>
               </span>
             </div>
 
@@ -289,6 +416,7 @@
                    class="budget-progress-fill {% if analytics.budget_status == 'over_budget' %}progress-danger{% elif analytics.budget_status == 'near_limit' or analytics.budget_status == 'budget_reached' %}progress-caution{% else %}progress-safe{% endif %}"
                    style="width: {% if analytics.utilization_pct > 100 %}100{% else %}{{ analytics.utilization_pct|default:0 }}{% endif %}%;"
                    role="progressbar"
+                   aria-label="Cart budget utilization percentage"
                    aria-valuenow="{{ analytics.utilization_pct|default:0 }}"
                    aria-valuemin="0"
                    aria-valuemax="100">
@@ -299,13 +427,13 @@
               <span class="text-secondary">Budget Margin:</span>
               <span class="fw-bold {% if analytics.is_over_budget %}text-danger{% elif analytics.budget_status == 'near_limit' or analytics.budget_status == 'budget_reached' %}text-warning-emphasis{% elif analytics.budget_status == 'within_budget' %}text-success{% else %}text-secondary{% endif %}" id="display-remaining">
                 {% if analytics.budget_status == 'over_budget' %}
-                  −₹{{ analytics.remaining_inr }} (Over Budget)
+                  &minus;&#8377;{{ analytics.remaining_inr }} (Over Budget)
                 {% elif analytics.budget_status == 'budget_reached' %}
-                  ₹0 Remaining (Budget Reached)
+                  &#8377;0 Remaining (Budget Reached)
                 {% elif analytics.budget_status == 'near_limit' %}
-                  ₹{{ analytics.remaining_inr }} Remaining (Near Budget Limit)
+                  &#8377;{{ analytics.remaining_inr }} Remaining (Near Budget Limit)
                 {% elif analytics.remaining_inr is not None %}
-                  ₹{{ analytics.remaining_inr }} Available
+                  &#8377;{{ analytics.remaining_inr }} Available
                 {% else %}
                   No budget limit set
                 {% endif %}
@@ -315,8 +443,8 @@
 
           {% if analytics.is_over_budget %}
             <div class="alert alert-danger p-2 small mb-3 border-0 d-flex align-items-center gap-2">
-              <i class="bi bi-exclamation-octagon-fill fs-5 text-danger"></i>
-              <span>Cart exceeds budget! Run Optimizer to restore affordability.</span>
+              <i class="bi bi-exclamation-octagon-fill fs-5 text-danger" aria-hidden="true"></i>
+              <span>Over budget! Review swaps or run the Optimizer to restore affordability before checkout.</span>
             </div>
           {% endif %}
 
@@ -325,38 +453,38 @@
           <!-- Optimizer Trigger Section -->
           <div class="mb-4">
             <label class="form-label fw-bold small text-dark d-flex align-items-center justify-content-between mb-2">
-              <span><i class="bi bi-cpu text-primary me-1"></i>Greedy Cart Optimizer</span>
+              <span><i class="bi bi-cpu text-primary me-1" aria-hidden="true"></i>Smart Bag Optimizer</span>
               <span class="badge bg-light text-secondary border small">Deterministic</span>
             </label>
 
             <!-- Strategy Picker -->
             <div class="btn-group w-100 mb-2" role="group" aria-label="Optimization Strategy">
-              <button type="button" class="btn btn-sm btn-outline-primary active" id="strat-btn-min" onclick="setOptimizationStrategy('min_changes')">
+              <button type="button" class="btn btn-sm btn-outline-primary active touch-target-44" id="strat-btn-min" onclick="setOptimizationStrategy('min_changes')">
                 Min Changes
               </button>
-              <button type="button" class="btn btn-sm btn-outline-primary" id="strat-btn-max" onclick="setOptimizationStrategy('max_savings')">
+              <button type="button" class="btn btn-sm btn-outline-primary touch-target-44" id="strat-btn-max" onclick="setOptimizationStrategy('max_savings')">
                 Max Savings
               </button>
             </div>
 
-            <button type="button" class="btn btn-warning w-100 fw-bold d-flex align-items-center justify-content-center gap-2" id="btn-run-optimizer" onclick="triggerOptimizationPreview()">
-              <i class="bi bi-magic"></i>
+            <button type="button" class="btn btn-warning w-100 fw-bold d-flex align-items-center justify-content-center gap-2 touch-target-44" id="btn-run-optimizer" onclick="triggerOptimizationPreview()">
+              <i class="bi bi-magic" aria-hidden="true"></i>
               <span>Optimize My Cart</span>
             </button>
             <div class="text-secondary small mt-2" style="font-size: 0.75rem;">
-              * Replaces unlocked accessories with cheaper compatible alternatives. Primary laptop is never altered.
+              Proposes cheaper verified alternatives for unlocked accessories only. Primary laptop and locked items are never modified automatically.
             </div>
           </div>
 
           <hr class="my-4">
 
           <!-- Checkout Action -->
-          <div class="d-grid">
+          <div class="d-grid gap-2">
             <a href="{% url 'checkout' %}"
                class="btn btn-cartiq-success btn-lg fw-bold d-flex align-items-center justify-content-center gap-2 {% if analytics.is_over_budget or not items %}disabled{% endif %}"
                {% if analytics.is_over_budget or not items %}aria-disabled="true" tabindex="-1"{% endif %}
                id="checkout-btn">
-              <i class="bi bi-lock-fill"></i>
+              <i class="bi bi-lock-fill" aria-hidden="true"></i>
               <span>{% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}</span>
             </a>
           </div>
@@ -367,19 +495,19 @@
     </div><!-- /row -->
 
     <!-- ===================================================================
-         TAILORED ACCESSORY RECOMMENDATIONS CAROUSEL/GRID
+         TAILORED ACCESSORY RECOMMENDATIONS
          =================================================================== -->
     <div class="cartiq-card bg-white p-4 mb-5">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 pb-3 border-bottom">
         <div>
           <h2 class="h5 fw-bold text-dark mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-stars text-warning"></i>
-            <span>Tailored Accessory Recommendations</span>
+            <i class="bi bi-stars text-warning" aria-hidden="true"></i>
+            <span>Compatible Additions &amp; Alternatives</span>
           </h2>
-          <p class="text-secondary small mb-0">Ranked using deterministic Pandas formula: S = 0.40C + 0.25P + 0.20B + 0.15R</p>
+          <p class="text-secondary small mb-0">Verified hardware matching your primary device and remaining budget headroom.</p>
         </div>
         <div id="rejected-stats-pill" class="badge bg-light text-secondary border">
-          0 excluded
+          0 gated
         </div>
       </div>
 
@@ -387,17 +515,15 @@
         <div class="spinner-border text-primary" role="status">
           <span class="visually-hidden">Loading recommendations...</span>
         </div>
-        <p class="text-secondary small mt-2">Evaluating compatibility gates and remaining budget...</p>
+        <p class="text-secondary small mt-2">Checking compatibility rules and remaining budget...</p>
       </div>
 
       <div id="recommendations-content" class="d-none">
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="recommendations-grid">
-          <!-- Populated dynamically via cart.js -->
-        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="recommendations-grid"></div>
       </div>
 
       <div id="recommendations-empty" class="text-center py-5 d-none">
-        <i class="bi bi-info-circle text-secondary fs-3"></i>
+        <i class="bi bi-info-circle text-secondary fs-3" aria-hidden="true"></i>
         <p class="text-secondary small mt-2 mb-0" id="recommendations-empty-msg">No eligible recommendations found within available budget.</p>
       </div>
     </div>
@@ -406,23 +532,40 @@
          CURATED ACCESSORY BUNDLES
          =================================================================== -->
     <div class="cartiq-card bg-white p-4 mb-5" id="bundles-container">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
         <div>
           <h2 class="h5 fw-bold text-dark mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-collection-play text-primary"></i>
+            <i class="bi bi-collection-play text-primary" aria-hidden="true"></i>
             <span>Curated Accessory Bundles</span>
           </h2>
-          <p class="text-secondary small mb-0">Jointly affordable multi-item accessory kits.</p>
+          <p class="text-secondary small mb-0">Jointly affordable multi-item accessory kits verified within remaining budget.</p>
         </div>
         <span class="badge bg-success-subtle text-success border border-success-subtle">Collective Affordability Verified</span>
       </div>
 
-      <div class="row row-cols-1 row-cols-md-3 g-4" id="bundles-grid">
-        <!-- Populated dynamically via cart.js -->
-      </div>
+      <div class="row row-cols-1 row-cols-md-3 g-4" id="bundles-grid"></div>
 
       <div id="bundles-empty" class="text-center py-4 d-none">
         <p class="text-secondary small mb-0">No bundles currently feasible within remaining budget margin.</p>
+      </div>
+    </div>
+
+    <!-- Sticky Mobile Action Bar (< 992px) -->
+    <div class="mobile-sticky-action-bar d-lg-none" aria-label="Mobile Smart Bag quick summary">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <div class="small text-secondary" style="font-size: 0.72rem;">Bag Total · {{ analytics.budget_status_label }}</div>
+          <div class="fw-bold text-dark text-tabular">&#8377;{{ analytics.cart_total_inr }}</div>
+        </div>
+        {% if analytics.is_over_budget %}
+          <button type="button" class="btn btn-warning fw-bold touch-target-44" onclick="triggerOptimizationPreview()">
+            Optimize Now
+          </button>
+        {% else %}
+          <a href="{% url 'checkout' %}" class="btn btn-cartiq-success fw-bold touch-target-44">
+            Checkout &rarr;
+          </a>
+        {% endif %}
       </div>
     </div>
 
@@ -430,7 +573,7 @@
 
 </div>
 
-<!-- Score Breakdown Modal -->
+<!-- Score Breakdown Modal (Engineering Telemetry On Demand) -->
 <div class="modal fade" id="scoreModal" tabindex="-1" aria-labelledby="scoreModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-xl">
@@ -440,11 +583,11 @@
       </div>
       <div class="modal-body p-4">
         <p class="small text-secondary mb-3">
-          CartIQ uses an explicit, deterministic weighted ranking formula to score eligible candidates.
+          CartIQ ranks eligible candidates deterministically after compatibility, stock, and budget gates pass.
         </p>
         <div class="p-3 bg-light rounded-3 border mb-3">
           <div class="small fw-bold text-primary mb-1">Ranking Formula:</div>
-          <code class="small text-dark fw-bold">Score S = 0.40×C + 0.25×P + 0.20×B + 0.15×R</code>
+          <code class="small text-dark fw-bold">Score S = 0.40&times;C + 0.25&times;P + 0.20&times;B + 0.15&times;R</code>
         </div>
         <table class="table table-sm align-middle mb-0">
           <tbody>
@@ -466,7 +609,7 @@
             <tr>
               <td><strong>R (Rating Score)</strong></td>
               <td id="modal-r-val" class="text-end fw-bold">0.0</td>
-              <td class="text-secondary small">20 × Customer rating (0–100)</td>
+              <td class="text-secondary small">20 &times; Customer rating (0–100)</td>
             </tr>
             <tr class="table-primary fw-bold">
               <td>Total Score S</td>

@@ -219,10 +219,22 @@ class StageAFacultyTests(TestCase):
                 with self.assertRaises(ValidationError):
                     bomb_prod.full_clean()
 
-        # Static fallback remains preserved when no uploaded_image exists
+        # Centralized SKU-based resolution preserves verified photo for L1 and SVG fallback for unphotographed items
         l1 = Product.objects.get(sku='L1')
         self.assertFalse(l1.uploaded_image)
-        self.assertIn('/static/shop/img/laptop.svg', l1.display_image_url)
+        self.assertIn('/static/shop/img/products/prod-novabook-pro.jpg', l1.display_image_url)
+
+        unphotographed_laptop = Product.objects.create(
+            sku='L_SVG_TEST',
+            name='SVG Fallback Test Laptop',
+            brand='NOVA',
+            slug='svg-fallback-test-laptop',
+            category=l1.category,
+            price=Decimal('45000.00'),
+            stock=2,
+            role=Product.ROLE_PRIMARY,
+        )
+        self.assertIn('/static/shop/img/laptop.svg', unphotographed_laptop.display_image_url)
 
     # ── FR-13: Local Plotly.js Analytics & Honest Data Serialization ──────────
     def test_analytics_uses_local_plotly_bundle_and_real_chart_data(self):

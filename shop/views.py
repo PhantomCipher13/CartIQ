@@ -24,13 +24,16 @@ Security rules enforced here:
 """
 
 import json
+import os
 import uuid
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
@@ -53,8 +56,13 @@ from .services.canvas import (
     serialize_user_cart_snapshot,
     validate_canvas_inputs,
 )
-from .services.compatibility import RequestCompatibilityChecker
+from .services.compatibility import RequestCompatibilityChecker, check_compatibility
 from .services.recommendation import get_recommendations
+from .services.smart_bag import (
+    compare_three_strategies,
+    evaluate_smart_bag,
+    get_smart_bag_overlay_payload,
+)
 from .services.advanced_optimization import (
     optimize_goal_setup,
     GOAL_CODING,
@@ -123,9 +131,13 @@ def _parse_strict_int(value):
 def _cart_response(cart) -> JsonResponse:
     """Build a standard JSON response for cart state after a mutation."""
     analytics = compute_cart_analytics(cart)
+    locked_skus = list(
+        cart.items.select_related('product').filter(locked=True).values_list('product__sku', flat=True)
+    )
     return JsonResponse({
         'status': 'ok',
         'cart_fingerprint': generate_cart_fingerprint(cart),
+        'locked_skus': locked_skus,
         **analytics,
     })
 
@@ -133,6 +145,45 @@ def _cart_response(cart) -> JsonResponse:
 # ─────────────────────────────────────────────────────────────────────────────
 # Auth views
 # ─────────────────────────────────────────────────────────────────────────────
+
+class ShopLoginView(auth_views.LoginView):
+    """
+    Environment-aware login view.
+
+    Displays local demo account hints ONLY when DEBUG=True and reflects the
+    active dataset environment (exhibition vs academic) without exposing
+    fixed demo passwords when DEBUG=False.
+    """
+    template_name = 'shop/login.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        cartiq_env = getattr(settings, 'CARTIQ_ENV', 'academic')
+        show_demo_hints = bool(settings.DEBUG)
+        context['cartiq_env'] = cartiq_env
+        context['show_demo_hints'] = show_demo_hints
+
+        if show_demo_hints:
+            if cartiq_env == 'exhibition':
+                target_names = ['exhibition_coder', 'exhibition_gamer', 'exhibition_creator']
+                existing = set(
+                    User.objects.filter(username__in=target_names).values_list('username', flat=True)
+                )
+                context['demo_usernames'] = [u for u in target_names if u in existing] or target_names
+                context['demo_accounts_seeded'] = len(existing) > 0
+                context['demo_password_hint'] = os.environ.get('CARTIQ_EXHIBITION_DEMO_PASSWORD', 'CartIQDemo!27')
+                context['recovery_command_hint'] = 'manage.py recover_demo_accounts --env exhibition --confirm'
+            else:
+                dev_demo = User.objects.filter(username='demo_student').first()
+                context['demo_usernames'] = ['demo_student'] if dev_demo else []
+                context['demo_accounts_seeded'] = dev_demo is not None
+                context['demo_password_hint'] = (
+                    os.environ.get('CARTIQ_ACADEMIC_DEMO_PASSWORD', 'CartIQStudent!26')
+                    if dev_demo else ''
+                )
+                context['recovery_command_hint'] = 'manage.py recover_demo_accounts --env academic --confirm'
+        return context
+
 
 def register_view(request):
     """Registration page (GET) and form submission handler (POST)."""
@@ -379,16 +430,156 @@ def product_detail(request, slug):
 
 @login_required
 def cart_detail(request):
-    """Render the cart page (GET only)."""
+    """Render the Smart Bag page (GET only)."""
     cart = _get_or_create_cart(request.user)
-    items = cart.items.select_related('product', 'product__category').all()
-    analytics = compute_cart_analytics(cart)
+    items = cart.items.select_related('product', 'product__category').order_by('-product__role', 'id')
+    requested_goal = request.GET.get('goal', GOAL_CODING).strip()
+    smart_bag = evaluate_smart_bag(cart, goal_key=requested_goal)
+    analytics = smart_bag['analytics']
 
     return render(request, 'shop/cart.html', {
         'cart': cart,
         'items': items,
         'analytics': analytics,
+        'smart_bag': smart_bag,
     })
+
+
+@login_required
+@require_POST
+def cart_swap(request):
+    """
+    POST /cart/swap/
+    Atomically swap one unlocked accessory in the user's Cart with a live-verified
+    compatible same-category replacement product.
+    """
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+
+    try:
+        item_id = _parse_strict_int(data['item_id'])
+        replacement_id = _parse_strict_int(data['replacement_product_id'])
+    except (KeyError, TypeError, ValueError):
+        return JsonResponse(
+            {'status': 'error', 'message': 'item_id and replacement_product_id (int) are required.'},
+            status=400,
+        )
+
+    expected_fp = data.get('expected_cart_fingerprint')
+    if expected_fp is not None and not isinstance(expected_fp, str):
+        return JsonResponse({'status': 'error', 'message': 'expected_cart_fingerprint must be a string.'}, status=400)
+
+    cart = _get_or_create_cart(request.user)
+    with transaction.atomic():
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
+        if expected_fp is not None and expected_fp != generate_cart_fingerprint(cart):
+            return JsonResponse(
+                {'status': 'conflict', 'message': 'Cart changed before swap completed. Refresh and retry.'},
+                status=409,
+            )
+
+        item = CartItem.objects.select_for_update().select_related('product', 'product__category').filter(
+            pk=item_id,
+            cart=cart,
+        ).first()
+        if not item:
+            return JsonResponse({'status': 'error', 'message': 'Cart item not found.'}, status=404)
+
+        if item.product.role == Product.ROLE_PRIMARY or item.locked:
+            return JsonResponse(
+                {'status': 'locked_conflict', 'message': f'{item.product.name} is locked and cannot be swapped until unlocked.'},
+                status=409,
+            )
+
+        replacement = Product.objects.select_for_update().select_related('category').filter(
+            pk=replacement_id,
+            active=True,
+        ).first()
+        if not replacement:
+            return JsonResponse({'status': 'error', 'message': 'Replacement product is unavailable.'}, status=404)
+
+        if replacement.role != Product.ROLE_ACCESSORY or replacement.category_id != item.product.category_id:
+            return JsonResponse(
+                {'status': 'error', 'message': 'Replacement must be an active accessory in the same category.'},
+                status=400,
+            )
+
+        if replacement.stock < item.quantity:
+            return JsonResponse(
+                {'status': 'error', 'message': f'Only {replacement.stock} units of {replacement.name} available.'},
+                status=400,
+            )
+
+        if CartItem.objects.filter(cart=cart, product=replacement).exclude(pk=item.pk).exists():
+            return JsonResponse(
+                {'status': 'error', 'message': f'{replacement.name} is already present in your Smart Bag.'},
+                status=400,
+            )
+
+        all_cart_items = list(cart.items.select_related('product').all())
+        primaries = [ci.product for ci in all_cart_items if ci.product.role == Product.ROLE_PRIMARY]
+        if len(primaries) > 1:
+            return JsonResponse(
+                {'status': 'error', 'message': 'Resolve multiple primary devices in cart before swapping accessories.'},
+                status=400,
+            )
+        if len(primaries) == 1:
+            is_ok, _, compat_reason = check_compatibility(primaries[0], replacement)
+            if not is_ok:
+                return JsonResponse(
+                    {'status': 'error', 'message': f'{replacement.name} is incompatible: {compat_reason}'},
+                    status=400,
+                )
+
+        old_product = item.product
+        swap_savings_paise = (old_product.price_paise - replacement.price_paise) * item.quantity
+        item.product = replacement
+        item.save()
+
+    if swap_savings_paise > 0:
+        prev_savings = request.session.get('last_accepted_savings_paise', 0)
+        request.session['last_accepted_savings_paise'] = (
+            prev_savings if isinstance(prev_savings, int) and prev_savings > 0 else 0
+        ) + swap_savings_paise
+        request.session.modified = True
+
+    analytics = compute_cart_analytics(cart)
+    return JsonResponse({
+        'status': 'ok',
+        'message': f'Swapped {old_product.name} → {replacement.name}.',
+        'cart_fingerprint': generate_cart_fingerprint(cart),
+        'locked_skus': list(cart.items.filter(locked=True).values_list('product__sku', flat=True)),
+        **analytics,
+    })
+
+
+@require_GET
+def cart_overlay_api(request):
+    """
+    GET /cart/overlay/
+    Lightweight read-only payload for the navbar Smart Bag overlay (E3).
+    Anonymous visitors receive a safe unauthenticated state with empty items.
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            'status': 'ok',
+            'is_authenticated': False,
+            'has_items': False,
+            'item_count': 0,
+            'items': [],
+            'cart_total_paise': 0,
+            'cart_total_inr': '0',
+            'budget_status': 'no_budget',
+            'budget_status_label': 'Sign in for Smart Bag',
+            'warning': None,
+            'recommendation': None,
+        })
+
+    cart = Cart.objects.filter(user=request.user).first()
+    payload = get_smart_bag_overlay_payload(cart)
+    payload['is_authenticated'] = True
+    return JsonResponse(payload)
 
 
 @login_required
@@ -521,16 +712,22 @@ def cart_remove(request):
 @login_required
 @require_POST
 def cart_set_budget(request):
-    """Set the cart budget in paise."""
+    """Set or explicitly clear the cart budget (stored in Decimal; exact paise on wire)."""
     data, err = _parse_json_body(request)
     if err:
         return err
+
+    cart = _get_or_create_cart(request.user)
+    if ('budget_paise' in data and data['budget_paise'] is None) or data.get('clear_budget') is True:
+        cart.budget = None
+        cart.save()
+        return _cart_response(cart)
 
     try:
         budget_paise = _parse_strict_int(data['budget_paise'])
     except (KeyError, TypeError, ValueError):
         return JsonResponse(
-            {'status': 'error', 'message': 'budget_paise (positive int) is required.'},
+            {'status': 'error', 'message': 'budget_paise (positive int or null) is required.'},
             status=400,
         )
 
@@ -540,7 +737,6 @@ def cart_set_budget(request):
             status=400,
         )
 
-    cart = _get_or_create_cart(request.user)
     cart.budget = Decimal(budget_paise) / 100
     cart.save()
 
@@ -723,6 +919,16 @@ def cart_add_bundle(request):
         return JsonResponse({'status': 'error', 'message': 'replace_cart must be a boolean.'}, status=400)
     replace_cart = raw_replace
 
+    raw_clear_confirmed = data.get('confirm_clear_budget', False)
+    if not isinstance(raw_clear_confirmed, bool):
+        return JsonResponse({'status': 'error', 'message': 'confirm_clear_budget must be a boolean.'}, status=400)
+    confirm_clear_budget = raw_clear_confirmed
+
+    raw_locked_override = data.get('allow_locked_override', False)
+    if not isinstance(raw_locked_override, bool):
+        return JsonResponse({'status': 'error', 'message': 'allow_locked_override must be a boolean.'}, status=400)
+    allow_locked_override = raw_locked_override
+
     expected_cart_fingerprint = data.get('expected_cart_fingerprint')
     if expected_cart_fingerprint is not None and not isinstance(expected_cart_fingerprint, str):
         return JsonResponse({'status': 'error', 'message': 'expected_cart_fingerprint must be a string.'}, status=400)
@@ -734,8 +940,19 @@ def cart_add_bundle(request):
         except ValueError:
             return JsonResponse({'status': 'error', 'message': 'expected_total_paise must be an integer.'}, status=400)
 
+    has_budget_key = 'budget_paise' in data
+    budget_explicit_null = has_budget_key and data['budget_paise'] is None
+    if budget_explicit_null and not confirm_clear_budget:
+        return JsonResponse(
+            {
+                'status': 'error',
+                'message': 'Explicit confirmation is required to clear the cart budget limit (No Budget Cap).',
+            },
+            status=400,
+        )
+
     parsed_budget_paise = None
-    if 'budget_paise' in data and data['budget_paise'] is not None:
+    if has_budget_key and data['budget_paise'] is not None:
         try:
             parsed_budget_paise = _parse_strict_int(data['budget_paise'])
         except ValueError:
@@ -804,7 +1021,7 @@ def cart_add_bundle(request):
         aggregated_qty_by_id[prod_id] += qty
 
     cart = _get_or_create_cart(request.user)
-    if cart.budget is None and parsed_budget_paise is None:
+    if cart.budget is None and parsed_budget_paise is None and not (budget_explicit_null and confirm_clear_budget):
         return JsonResponse(
             {'status': 'error', 'message': 'Please set a budget before adding a bundle.'},
             status=400,
@@ -826,8 +1043,10 @@ def cart_add_bundle(request):
                     status=409,
                 )
 
-        # Determine effective budget (initialize if None, or update on explicit replace_cart)
-        if parsed_budget_paise is not None and (cart.budget is None or replace_cart):
+        # Determine effective budget (explicit null+confirm clears; explicit integer initializes or updates on replace)
+        if budget_explicit_null and confirm_clear_budget:
+            effective_budget_paise = None
+        elif parsed_budget_paise is not None and (cart.budget is None or replace_cart):
             effective_budget_paise = parsed_budget_paise
         elif cart.budget is not None:
             effective_budget_paise = int(cart.budget * 100)
@@ -942,18 +1161,50 @@ def cart_add_bundle(request):
                             status=400,
                         )
 
+        # Protect previously locked cart items from silent removal or unlocking (E0 #4)
+        previously_locked = {item.product_id: item.product for item in existing_items if item.locked}
+        if previously_locked and not allow_locked_override:
+            conflicted_locked = []
+            incoming_id_set = set(ordered_product_ids)
+            for pid, locked_prod in previously_locked.items():
+                if replace_cart:
+                    if pid not in incoming_id_set or explicit_locked_by_id.get(pid) is False:
+                        conflicted_locked.append(locked_prod)
+                else:
+                    if explicit_locked_by_id.get(pid) is False:
+                        conflicted_locked.append(locked_prod)
+            if conflicted_locked:
+                return JsonResponse(
+                    {
+                        'status': 'locked_conflict',
+                        'locked_skus': [p.sku for p in conflicted_locked],
+                        'locked_names': [p.name for p in conflicted_locked],
+                        'message': (
+                            'Locked items in your cart would be removed or unlocked: '
+                            f"{', '.join(p.name for p in conflicted_locked)}. "
+                            'Confirm an explicit locked-item override to proceed.'
+                        ),
+                    },
+                    status=409,
+                )
+
         # All validations passed -> now commit budget update, optional replace, and item additions atomically
-        if parsed_budget_paise is not None and (cart.budget is None or replace_cart):
+        if budget_explicit_null and confirm_clear_budget:
+            cart.budget = None
+            cart.save()
+        elif parsed_budget_paise is not None and (cart.budget is None or replace_cart):
             cart.budget = Decimal(parsed_budget_paise) / 100
             cart.save()
 
+        prev_locked_ids = set(previously_locked.keys())
         if replace_cart:
             cart.items.all().delete()
             request.session.pop('last_accepted_savings_paise', None)
 
         for prod, qty in products_to_add:
             has_explicit_lock = prod.id in explicit_locked_by_id
-            lock_val = bool(explicit_locked_by_id.get(prod.id, False))
+            preserved_lock = prod.id in prev_locked_ids
+            lock_val = bool(explicit_locked_by_id[prod.id]) if has_explicit_lock else preserved_lock
             item, created = CartItem.objects.get_or_create(
                 cart=cart,
                 product=prod,
@@ -963,6 +1214,8 @@ def cart_add_bundle(request):
                 item.quantity += qty
                 if has_explicit_lock:
                     item.locked = lock_val
+                elif preserved_lock:
+                    item.locked = True
                 item.save()
 
     return _cart_response(cart)
@@ -1205,15 +1458,28 @@ def analytics_dashboard_view(request):
 
 def goal_builder_view(request):
     """
-    Renders the interactive Goal-based Setup Optimizer page (V2 Lab).
-    Respects optional '?goal=<key>' query parameter for pre-selection.
+    Renders the interactive Goal-based Decision Studio page (Three-Strategy Comparison + Lab).
+    Respects optional '?goal=<key>' and authenticated cart budget/locks cleanly.
     """
     requested_goal = request.GET.get('goal', '').strip()
     selected_goal = requested_goal if requested_goal in GOAL_PROFILES else GOAL_CODING
 
+    cart_snapshot = None
+    if request.user.is_authenticated:
+        user_cart = Cart.objects.filter(user=request.user).first()
+        if user_cart is not None:
+            cart_snapshot = serialize_user_cart_snapshot(user_cart)
+
     return render(request, 'shop/goal_builder.html', {
         'profiles': GOAL_PROFILES,
         'selected_goal': selected_goal,
+        'cart_snapshot': cart_snapshot or {
+            'has_items': False,
+            'items': [],
+            'locked_skus': [],
+            'budget_paise': DEFAULT_CANVAS_BUDGET_PAISE,
+            'cart_fingerprint': '',
+        },
         'strategies': [
             {'key': STRATEGY_BALANCED_VALUE, 'label': 'Balanced Value (Pareto Trade-off)'},
             {'key': SETUP_STRATEGY_MAX_SAVINGS, 'label': 'Lowest Cost Within Constraints'},
@@ -1224,6 +1490,78 @@ def goal_builder_view(request):
             {'key': SEARCH_ALGO_GREEDY, 'label': 'Greedy Baseline (Fast Heuristic)'},
         ]
     })
+
+
+@require_POST
+def goal_builder_compare_api(request):
+    """
+    POST /setup/builder/compare/
+    Evaluate Essential (max_savings), Balanced (balanced_value), and Performance (max_suitability)
+    on identical goal, budget, locks, and live catalogue state.
+    """
+    if len(request.body) > MAX_CANVAS_PAYLOAD_BYTES:
+        return JsonResponse({'status': 'error', 'message': 'Comparison payload exceeds 32 KB limit.'}, status=400)
+
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+
+    goal = data.get('goal', GOAL_CODING)
+    if not isinstance(goal, str) or goal not in GOAL_PROFILES:
+        return JsonResponse({'status': 'error', 'message': 'Invalid setup goal specified.'}, status=400)
+
+    algorithm = data.get('algorithm', SEARCH_ALGO_BACKTRACKING)
+    if algorithm not in (SEARCH_ALGO_BACKTRACKING, SEARCH_ALGO_GREEDY):
+        return JsonResponse({'status': 'error', 'message': 'Invalid search algorithm specified.'}, status=400)
+
+    if 'budget_paise' in data and data['budget_paise'] is not None:
+        try:
+            budget_paise = _parse_strict_int(data['budget_paise'])
+        except ValueError:
+            return JsonResponse({'status': 'error', 'message': 'budget_paise must be an integer.'}, status=400)
+    else:
+        budget_paise = 65000 * 100
+
+    if budget_paise < 10000 or budget_paise > 10_000_000_00:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Budget must be between ₹100 and ₹10,000,000.'},
+            status=400,
+        )
+
+    locked_skus = data.get('locked_product_skus')
+    if locked_skus is not None:
+        if (
+            not isinstance(locked_skus, list)
+            or len(locked_skus) > 20
+            or not all(isinstance(s, str) and s.strip() for s in locked_skus)
+        ):
+            return JsonResponse(
+                {'status': 'error', 'message': 'locked_product_skus must be a list of up to 20 non-empty SKUs.'},
+                status=400,
+            )
+
+    baseline_skus = []
+    if request.user.is_authenticated:
+        user_cart = Cart.objects.filter(user=request.user).first()
+        if user_cart is not None:
+            cart_items = list(user_cart.items.select_related('product').all())
+            baseline_skus = [ci.product.sku for ci in cart_items if ci.product.active]
+            if locked_skus is None and data.get('use_cart_locks', True):
+                locked_skus = [ci.product.sku for ci in cart_items if ci.locked and ci.product.active]
+
+    node_limit = CANVAS_AUTH_NODE_LIMIT if request.user.is_authenticated else CANVAS_ANON_NODE_LIMIT
+    timeout_seconds = CANVAS_AUTH_TIMEOUT_SECONDS if request.user.is_authenticated else CANVAS_ANON_TIMEOUT_SECONDS
+
+    result = compare_three_strategies(
+        goal_key=goal,
+        budget_paise=budget_paise,
+        search_algorithm=algorithm,
+        locked_product_skus=locked_skus,
+        baseline_skus=baseline_skus,
+        node_limit=node_limit,
+        timeout_seconds=timeout_seconds,
+    )
+    return JsonResponse(result)
 
 
 @require_POST
@@ -1328,6 +1666,40 @@ def canvas_view(request):
 
     requested_preset = request.GET.get('preset', '').strip()
 
+    # Optional clean client-side transfer from Smart Bag or Decision Studio (?skus=L1,M2&locked=L1&budget_paise=...)
+    initial_transfer = None
+    raw_skus = request.GET.get('skus', '').strip()
+    if raw_skus:
+        transfer_skus = [s.strip() for s in raw_skus.split(',') if s.strip()][:20]
+        locked_set = {s.strip() for s in request.GET.get('locked', '').split(',') if s.strip()}
+        valid_active_skus = set(
+            Product.objects.filter(sku__in=transfer_skus, active=True).values_list('sku', flat=True)
+        )
+        transfer_items = [
+            {'sku': sku, 'qty': 1, 'locked': sku in locked_set}
+            for sku in dict.fromkeys(transfer_skus)
+            if sku in valid_active_skus
+        ]
+        if transfer_items:
+            t_budget = None
+            raw_tb = request.GET.get('budget_paise', '').strip()
+            if raw_tb:
+                try:
+                    t_budget_val = _parse_strict_int(raw_tb)
+                    if 10000 <= t_budget_val <= 10_000_000_00:
+                        t_budget = t_budget_val
+                except ValueError:
+                    t_budget = None
+            t_strat = request.GET.get('strategy', '').strip()
+            if t_strat not in ('max_savings', 'balanced_value', 'max_suitability'):
+                t_strat = STRATEGY_BALANCED_VALUE
+            initial_transfer = {
+                'items': transfer_items,
+                'goal': initial_goal,
+                'strategy': t_strat,
+                'budget_paise': t_budget,
+            }
+
     if request.user.is_authenticated:
         user_key = f'user_{request.user.id}'
         user_cart = Cart.objects.filter(user=request.user).first()
@@ -1337,6 +1709,7 @@ def canvas_view(request):
         initial_cart_snapshot = {
             'has_items': False,
             'items': [],
+            'locked_skus': [],
             'budget_paise': DEFAULT_CANVAS_BUDGET_PAISE,
             'cart_fingerprint': '',
         }
@@ -1350,6 +1723,7 @@ def canvas_view(request):
             'username': request.user.username if request.user.is_authenticated else '',
             'initial_goal': initial_goal,
             'initial_preset': requested_preset,
+            'initial_transfer': initial_transfer,
         },
         'dataset_mode': bootstrap_payload['dataset_mode'],
         'product_count': bootstrap_payload['product_count'],

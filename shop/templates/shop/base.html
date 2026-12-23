@@ -79,16 +79,21 @@
               <i class="bi bi-receipt me-1" aria-hidden="true"></i>Orders
             </a>
           </li>
-          <li class="nav-item">
-            <a class="cart-pill-badge text-decoration-none {% if request.resolver_match.url_name == 'cart' %}active{% endif %}" href="{% url 'cart' %}" aria-label="Shopping Cart">
+          <li class="nav-item d-flex align-items-center gap-1">
+            <button type="button"
+                    id="navbar-smart-bag-trigger"
+                    class="cart-pill-badge border-0 {% if request.resolver_match.url_name == 'cart' %}active{% endif %}"
+                    aria-expanded="false"
+                    aria-controls="smart-bag-overlay"
+                    aria-label="Toggle Smart Bag summary">
               <i class="bi bi-bag" aria-hidden="true"></i>
-              <span>Cart</span>
+              <span>Smart Bag</span>
               <span id="cart-badge"
                     class="cart-count-bubble {% if cart_item_count == 0 %}d-none{% endif %}"
                     aria-label="{{ cart_item_count }} items in cart">
                 {{ cart_item_count }}
               </span>
-            </a>
+            </button>
           </li>
           <li class="nav-item ms-lg-2">
             <div class="dropdown">
@@ -115,6 +120,18 @@
           </li>
         {% else %}
           <li class="nav-item">
+            <button type="button"
+                    id="navbar-smart-bag-trigger"
+                    class="cart-pill-badge border-0"
+                    aria-expanded="false"
+                    aria-controls="smart-bag-overlay"
+                    aria-label="Toggle Smart Bag preview">
+              <i class="bi bi-bag" aria-hidden="true"></i>
+              <span>Smart Bag</span>
+              <span id="cart-badge" class="cart-count-bubble d-none">0</span>
+            </button>
+          </li>
+          <li class="nav-item">
             <a class="nav-link-cartiq" href="{% url 'login' %}">
               Sign In
             </a>
@@ -129,6 +146,54 @@
     </div>
   </div>
 </nav>
+
+<!-- ===== E3: NAVBAR SMART BAG OVERLAY (Desktop Popover / Mobile Sheet) ===== -->
+<div id="smart-bag-overlay-backdrop" class="smart-bag-overlay-backdrop d-none" aria-hidden="true"></div>
+<section id="smart-bag-overlay"
+         class="smart-bag-overlay-panel d-none"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="smart-bag-overlay-title"
+         data-overlay-url="{% url 'cart_overlay_api' %}"
+         data-cart-url="{% url 'cart' %}"
+         data-canvas-url="{% url 'canvas' %}"
+         data-login-url="{% url 'login' %}">
+  <div class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom" style="border-color: var(--border-dark-hairline) !important;">
+    <div>
+      <span class="canvas-mono-label d-block" style="color: #60A5FA;">LIVE INTELLIGENT BAG</span>
+      <h2 class="h6 mb-0 fw-bold text-white" id="smart-bag-overlay-title">Smart Bag Summary</h2>
+    </div>
+    <button type="button"
+            id="smart-bag-overlay-close"
+            class="canvas-btn-ghost py-1 px-2 touch-target-44"
+            aria-label="Close Smart Bag overlay">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div id="smart-bag-overlay-body" class="flex-grow-1 overflow-auto p-3">
+    <div class="text-center py-4 small text-secondary">Loading Smart Bag state...</div>
+  </div>
+
+  <div class="p-3 border-top" style="border-color: var(--border-dark-hairline) !important; background: rgba(9, 10, 13, 0.72);">
+    <div class="d-flex justify-content-between align-items-center small mb-2">
+      <span class="text-secondary">Cart Total</span>
+      <strong class="canvas-mono-num text-white fs-6" id="overlay-total-display">&#8377;0</strong>
+    </div>
+    <div class="d-flex justify-content-between align-items-center small mb-3">
+      <span class="text-secondary">Budget Status</span>
+      <span class="canvas-status-pill canvas-pill-neutral" id="overlay-budget-pill">No Budget</span>
+    </div>
+    <div class="d-grid gap-2">
+      <a href="{% url 'cart' %}" id="overlay-open-bag-btn" class="canvas-btn-accent text-center text-decoration-none touch-target-44">
+        Open Smart Bag
+      </a>
+      <a href="{% url 'canvas' %}" class="canvas-btn-ghost text-center text-decoration-none touch-target-44">
+        Inspect in CartIQ Canvas
+      </a>
+    </div>
+  </div>
+</section>
 
 <!-- ===== FLASH MESSAGES ===== -->
 {% if messages %}

@@ -1,9 +1,9 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Stage D — Interactive CartIQ Canvas V1 (`2026-12-18`)  
+> **Updated By**: Stage E & Stage E0 — Smart Bag, 3-Strategy Decision Studio & Stabilization (`2026-12-23`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (after `f112d63` Stage C checkpoint)  
+> **Repository Branch**: `frontend-redesign` (continuing from `3f32ef4` Stage D checkpoint)  
 > **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
 
 ---
@@ -12,9 +12,10 @@
 
 - **Active Local Workspace**: `CartIQ_Antigravity_Kit/` (repository root)
 - **Active Branch**: `frontend-redesign`
-- **Prior Verified Checkpoints**: `0b5d8f2` (Stage B 80-SKU Ecosystem), `609829d` (Stage A Faculty Completion), `c066d30` (Recovery & Innovation Village Prep)
+- **Prior Verified Checkpoints**: `3f32ef4` (Stage D Canvas V1), `f112d63` (Stage C Performance & Exhibition DB), `0b5d8f2` (Stage B 80-SKU Ecosystem), `609829d` (Stage A Faculty Completion), `c066d30` (Recovery)
 - **Recent Commit History**:
-  - Stage D (`frontend-redesign`): Interactive **CartIQ Canvas V1** (`/canvas/`, `/canvas/evaluate/`, `/canvas/optimize/`), 3-pane dot-matrix workspace, stateless evaluation (`4` queries) & lock-preserving optimization preview, shared `classify_budget_status` + `score_eligible_recommendations`, hardened `cart_add_bundle` conflict/rollback safety, booth kiosk draft isolation, responsive `1440`/`768`/`390` polish, and **`154/154` tests**
+  - **Stage E & E0 (`frontend-redesign`)**: Intelligent **Smart Bag** (`/cart/`, `/cart/swap/`), **Three-Strategy Decision Studio** (`/setup/builder/compare/`), **Smart Bag Navbar Overlay** (`/cart/overlay/`), dedicated mobile UX (`320–768px`), E0 Canvas acceptance guards & Undo/Redo sync, environment-aware & `DEBUG`-gated `ShopLoginView` + `recover_demo_accounts`, centralized SKU imagery (`shop/services/imagery.py`) + [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md), Windows `start_exhibition.ps1`/`.bat`, and **`170 / 170` passing tests**
+  - `3f32ef4` (frontend-redesign): Stage D Interactive **CartIQ Canvas V1** (`/canvas/`, `/canvas/evaluate/`, `/canvas/optimize/`), 3-pane dot-matrix workspace, stateless evaluation (`4` queries) & lock-preserving optimization preview, shared `classify_budget_status` + `score_eligible_recommendations`, hardened `cart_add_bundle` conflict/rollback safety, booth kiosk draft isolation, responsive `1440`/`768`/`390` polish, and **`154/154` tests**
   - `f112d63` (frontend-redesign): Stage C Request-scoped compatibility caching, B&B upper-bound pruning, offline vendored Bootstrap/Icons/Fonts, `CARTIQ_ENV=exhibition` DB isolation (`prepare_exhibition_db`), homepage showcase fallback, and `142/142` tests
   - `0b5d8f2` (frontend-redesign): Stage B 80-product 8-brand CSV ecosystem, Pandas CSV importer, compatibility refinements, `ASSET_MANIFEST.md`, expanded catalog benchmarks & tests
   - `609829d` (frontend-redesign): Stage A Faculty Completion (`FR-05` filters/pagination, `FR-07` 5-state budget thresholds, `FR-16` Pillow image validation + `0004`, `FR-13` Plotly.js charts, `DEBUG=False` security hardening, sanitized `e2e_browser.py`)
@@ -339,7 +340,7 @@ cd <path-to-CartIQ_Antigravity_Kit>
 # 4. Build isolated 80-SKU Innovation Village exhibition DB (preserves academic db.sqlite3)
 .venv\Scripts\python.exe manage.py prepare_exhibition_db --reset
 
-# 5. Run full Django test suite + Phase 00 tests (154 total)
+# 5. Run full Django test suite + Phase 00 tests (170 total)
 .venv\Scripts\python.exe manage.py test shop.tests -v 2
 .venv\Scripts\python.exe exercises/phase00_filter.py -v
 
@@ -352,6 +353,8 @@ cd <path-to-CartIQ_Antigravity_Kit>
 
 # 8. Launch local development server (Academic vs Exhibition)
 .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
-# Exhibition mode:
+# Exhibition mode (one-command PowerShell launcher, never resets DBs):
+.\start_exhibition.ps1
+# Or manually:
 $env:CARTIQ_ENV="exhibition"; .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```

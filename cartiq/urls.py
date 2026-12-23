@@ -13,14 +13,16 @@ from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
 
+from shop.views import ShopLoginView
+
 urlpatterns = [
     # Django admin — provides a full CRUD interface for all registered models
     path('admin/', admin.site.urls),
 
-    # Authentication — using Django's built-in views with custom templates
+    # Authentication — environment-aware login & POST-only logout
     path(
         'login/',
-        auth_views.LoginView.as_view(template_name='shop/login.html'),
+        ShopLoginView.as_view(),
         name='login',
     ),
     path(

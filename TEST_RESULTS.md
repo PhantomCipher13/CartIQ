@@ -1,10 +1,23 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-18 (Stage D: Interactive CartIQ Canvas V1)  
+**Execution Date**: 2026-12-23 (Stage E & Stage E0 Stabilization)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
-**Total Automated Tests Passed**: **154 / 154 tests (100% Pass Rate)** (`132` Django + `22` Phase 00)  
-**Browser End-to-End Verification**: **PASS on Both Academic (15-SKU) & Exhibition (80-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `1440px` / `768px` / `390px`)**
+**Total Automated Tests Passed**: **170 / 170 tests (100% Pass Rate)** (`148` Django tests + `22` Phase 00 pure-Python tests)  
+**Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`)**
+
+---
+
+## 0A. Stage E & Stage E0 Verification Summary (`2026-12-23`)
+
+- **Stage E Suites (`test_stage_e_e0.py` [5] + `test_stage_e_smart_bag_studio.py` [4])**: **9 / 9 PASS** covering E0 omitted-vs-explicit null budget clear confirmation, locked cart item conflict (`409`) preservation, exact paise (`5000050`), Canvas engineering jargon disclosure, atomic `/cart/swap/` Smart Swap + stale fingerprint `409` + user scoping, `/setup/builder/compare/` Three-Strategy comparison, locked preservation across all 3 tiers, and `/cart/overlay/` guest vs authenticated summaries.
+- **Stage E0 Stabilization Suite (`shop/tests/test_stage_e0_stabilization.py`)**: **7 / 7 PASS** covering `ShopLoginView` `DEBUG`-gated & environment-aware hints (never displaying `password123` or fixed credentials when `DEBUG=False`), registration / invalid login / `405` GET logout / `POST` logout / session isolation, `recover_demo_accounts --confirm` preservation of orders & products, Undo/Redo button sync + stale/abort guards in `canvas.js`, all `80` exhibition products (`8` brands, `7` categories) across pagination/filters/search/details/Canvas bootstrap, and canonical SKU imagery consistency across every surface with verified on-disk static files (`0` unrelated photo assignments).
+- **Full Django Suite (`.venv\Scripts\python.exe manage.py test shop.tests`)**: **`148 / 148` OK** (`92.191s`).
+- **Pure-Python Phase 00 Suite (`.venv\Scripts\python.exe exercises/phase00_filter.py`)**: **`22 / 22` OK** (`0.002s`).
+- **Sanitized Headless Chrome E2E (`e2e_browser.py --offline`)**:
+  - `--dataset academic --offline`: **PASS** — login env hint check, anonymous Canvas + optimize preview, registration/login, cart optimizer, Decision Studio (`19.6 ms` canvas eval, `25.6 ms` canvas opt, `23.1 ms` studio compare, `27.2 ms` cart overlay), Canvas Undo/Redo button state check, Smart Bag/Studio/Overlay mobile UX, `0px` horizontal overflow across `768/430/390/360/320px`.
+  - `--dataset exhibition --offline`: **PASS** — booth login hints (`exhibition_coder`), 80-SKU filters, 3-Strategy Studio (`max_savings: ₹39,490`, `balanced_value: ₹44,585`, `max_suitability: ₹90,577`), `15.6 ms` canvas eval, `24.1 ms` canvas opt, `34.9 ms` studio compare, `55.7 ms` cart overlay, `0px` overflow across all 5 widths, `console_errors: []`, `network_errors: []`.
+- **Database Integrity & Deploy Checks**: Live `db.sqlite3` (`15` products, `0` users, `0` orders) and `db_exhibition.sqlite3` (`80` products, `3` users, `1` order) verified untouched (`start_exhibition.ps1 -NoServer` exit `0`); `makemigrations --check --dry-run` reports `No changes detected`; `manage.py check` reports `0` issues.
 
 ---
 

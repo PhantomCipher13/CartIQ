@@ -32,7 +32,7 @@
                    id="id_username"
                    class="form-control {% if form.username.errors %}is-invalid{% endif %}"
                    value="{{ form.username.value|default:'' }}"
-                   placeholder="e.g. alice"
+                   placeholder="Enter your username"
                    required
                    autocomplete="username"
                    aria-describedby="{% if form.username.errors %}error-username{% endif %}">
@@ -80,14 +80,42 @@
           </div>
         </form>
 
+        {% if show_demo_hints %}
         <hr class="my-4">
 
-        <!-- Demo Account Note for Evaluators -->
-        <div class="p-3 bg-light rounded-3 border small text-secondary">
-          <div class="fw-bold text-dark mb-1"><i class="bi bi-info-circle me-1 text-primary"></i>Evaluator Demo Access:</div>
-          <div>Username: <code>alice</code> or <code>bob</code></div>
-          <div>Password: <code>password123</code></div>
+        <!-- Environment-aware Local Demo Access Note (DEBUG=True only) -->
+        <div class="p-3 bg-light rounded-3 border small text-secondary" id="local-demo-hints">
+          {% if cartiq_env == 'exhibition' %}
+            <div class="fw-bold text-dark mb-1">
+              <i class="bi bi-info-circle me-1 text-primary" aria-hidden="true"></i>Exhibition Booth Demo Accounts (Local DEBUG)
+            </div>
+            <div>
+              Booth Usernames:
+              {% for uname in demo_usernames %}
+                <code>{{ uname }}</code>{% if not forloop.last %}, {% endif %}
+              {% endfor %}
+            </div>
+            {% if demo_accounts_seeded and demo_password_hint %}
+              <div class="mt-1">Demo Passphrase: <code>{{ demo_password_hint }}</code></div>
+            {% endif %}
+            <div class="mt-2 text-muted" style="font-size: 0.78rem;">
+              Need to restore local demo logins? Run <code>.venv\Scripts\python.exe {{ recovery_command_hint }}</code>.
+            </div>
+          {% else %}
+            <div class="fw-bold text-dark mb-1">
+              <i class="bi bi-info-circle me-1 text-primary" aria-hidden="true"></i>Local Academic Access (DEBUG Mode)
+            </div>
+            {% if demo_accounts_seeded %}
+              <div>Local Evaluator Account: <code>demo_student</code> · Passphrase: <code>{{ demo_password_hint }}</code></div>
+            {% else %}
+              <div>
+                Register a new shopper account above, or create a local test account explicitly via
+                <code>.venv\Scripts\python.exe {{ recovery_command_hint }}</code>.
+              </div>
+            {% endif %}
+          {% endif %}
         </div>
+        {% endif %}
 
         <p class="text-center mb-0 small text-secondary mt-3">
           Don't have an account?
