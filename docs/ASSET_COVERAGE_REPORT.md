@@ -1,46 +1,14 @@
 # CartIQ — Product Imagery & Asset Coverage Report
 
-> Verified programmatically against `shop/services/imagery.py`, `datasets/expanded/products.csv`, `shop/management/commands/seed_demo.py`, and `shop/static/shop/img/`.
+> Verified programmatically against `shop/services/imagery.py`, `shop/static/shop/img/catalog/manifest.json`, `datasets/expanded/products.csv`, and `shop/management/commands/seed_demo.py`.
 
 ## 1. Executive Summary
 
-- **Centralized Resolver**: `shop/services/imagery.py` (`Product.display_image_url` delegates here so Homepage, Catalogue, Product Detail, Cart / Smart Bag, Navbar Overlay, CartIQ Canvas, and Decision Studio resolve identical URLs).
-- **Academic Dataset (15 SKUs)**: `5` bespoke SKU studio photographs (`L1`, `L2`, `M2`, `H1`, `S1`), `10` typed SVG hardware placeholders (`M1`, `M3`, `B1–B3`, `H2`, `S2–S3`, `CB1`, `NB1`). Previously unrelated photo reuse on homepage (`M1/M3`, `H2`, `S2/S3`) was removed.
-- **Exhibition Dataset (80 SKUs)**: `0` bespoke studio product photographs generated yet; `80/80` SKUs resolve to verified typed SVG placeholders (`laptop.svg`, `mouse.svg`, `bag.svg`, `hub.svg`, `storage.svg`, `charger.svg`, `cable.svg`, `audio.svg`) with `0` missing static files and `0` unrelated photo assignments.
-- **Total Static Files Under `shop/static/shop/img/`**: `21` files verified on disk (`5` SKU studio JPGs, `4` goal lifestyle JPGs, `1` hero JPG, `1` feature studio JPG, `10` SVG assets including `audio.svg`).
+- **Exhibition Dataset (80 SKUs)**: **`8 / 80` (10.0%)** completed Stage F2 Pilot studio photographs (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`); **`72 / 80`** remaining SKUs cleanly render typed hardware SVG placeholders (`0` broken refs, `0` duplicates, `0` SVG-as-photo miscounts).
+- **Academic Dataset (15 SKUs)**: `5 / 15` (`33.3%`) curated studio photographs (`L1`, `L2`, `M2`, `H1`, `S1`); `10 / 15` typed SVG placeholders.
+- **Contact Sheet**: `docs/stage_f2_pilot_contact_sheet.png` displays all 8 rendered pilot SKUs with file metrics and brand/category coverage.
 
-## 2. Resolution Precedence (`shop/services/imagery.py`)
-
-1. `product.uploaded_image` (validated upload under `media/products/`, FR-16).
-2. `product.image` explicit DB override.
-3. `EXPLICIT_SKU_IMAGES` exact SKU match (`L1`, `L2`, `M2`, `H1`, `S1`).
-4. Typed category / subtype SVG placeholder (`CATEGORY_SVG_FALLBACKS` + GaN charger detection in Accessories).
-
-## 3. Verified Static Asset Files (`shop/static/shop/img/`)
-
-- `shop/img/audio.svg`
-- `shop/img/bag.svg`
-- `shop/img/cable.svg`
-- `shop/img/cartiq-logo.svg`
-- `shop/img/charger.svg`
-- `shop/img/feature/decision-studio-feature.jpg`
-- `shop/img/goals/goal-coding.jpg`
-- `shop/img/goals/goal-creative.jpg`
-- `shop/img/goals/goal-gaming.jpg`
-- `shop/img/goals/goal-office.jpg`
-- `shop/img/hero-cinematic.jpg`
-- `shop/img/hero-setup.svg`
-- `shop/img/hub.svg`
-- `shop/img/laptop.svg`
-- `shop/img/mouse.svg`
-- `shop/img/products/prod-connectall-hub.jpg`
-- `shop/img/products/prod-ergoslide-mouse.jpg`
-- `shop/img/products/prod-novabook-pro.jpg`
-- `shop/img/products/prod-speeddrive-ssd.jpg`
-- `shop/img/products/prod-swiftbook-air.jpg`
-- `shop/img/storage.svg`
-
-## 4. Academic Baseline Coverage (15 SKUs)
+## 2. Academic Baseline Coverage (15 SKUs)
 
 | SKU | Product Name | Category | Brand | Resolved URL | Asset Status | On Disk |
 |---|---|---|---|---|---|---|
@@ -60,12 +28,12 @@
 | `CB1` | LightPath Lightning Cable 2m | `accessories` | LightPath | `/static/shop/img/cable.svg` | SVG Placeholder | Yes |
 | `NB1` | FastCharge USB-C Charger 65W | `accessories` | FastCharge | `/static/shop/img/charger.svg` | SVG Placeholder | Yes |
 
-## 5. Expanded Exhibition Coverage (80 SKUs)
+## 3. Expanded Exhibition Coverage (80 SKUs)
 
 | # | SKU | Product Name | Category | Brand | Resolved URL | Asset Status | On Disk |
 |---|---|---|---|---|---|---|---|
 | 1 | `NV-LP01` | NOVA Core 14 Air USB-C | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 2 | `NV-LP02` | NOVA Core 14 Pro TB4 | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
+| 2 | `NV-LP02` | NOVA Core 14 Pro TB4 | `laptops` | NOVA | `/static/shop/img/catalog/NV-LP02/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 3 | `NV-LP03` | NOVA Studio 15.6 Workstation | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
 | 4 | `NV-LP04` | NOVA Apex 16 Titanium | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
 | 5 | `NV-LP05` | NOVA Feather 13.3 Lite | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
@@ -81,13 +49,13 @@
 | 15 | `PL-LP01` | PULSE StudyBook 15.6 | `laptops` | PULSE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
 | 16 | `PL-LP02` | PULSE Flex 14 Campus | `laptops` | PULSE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
 | 17 | `PL-MS01` | PULSE Click Wired USB-A | `mice` | PULSE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
-| 18 | `PL-MS02` | PULSE Glide USB-C Wired | `mice` | PULSE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
+| 18 | `PL-MS02` | PULSE Glide USB-C Wired | `mice` | PULSE | `/static/shop/img/catalog/PL-MS02/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 19 | `PL-MS03` | PULSE Air 2.4GHz Wireless | `mice` | PULSE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 20 | `GL-MS01` | GLYPH Mono Compact BT | `mice` | GLYPH | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 21 | `GL-MS02` | GLYPH Track USB-C Precision | `mice` | GLYPH | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 22 | `GL-MS03` | GLYPH Sculpt Vertical Pro | `mice` | GLYPH | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 23 | `FG-MS01` | FORGE Fang 8K Wired USB-A | `mice` | FORGE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
-| 24 | `FG-MS02` | FORGE Strafe Tri-Mode Esports | `mice` | FORGE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
+| 24 | `FG-MS02` | FORGE Strafe Tri-Mode Esports | `mice` | FORGE | `/static/shop/img/catalog/FG-MS02/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 25 | `FG-MS03` | FORGE Flick 2.4GHz Wireless | `mice` | FORGE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 26 | `FG-MS04` | FORGE Zero Pro Limited | `mice` | FORGE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 27 | `AT-MS01` | ATELIER Dial Studio Mouse | `mice` | ATELIER | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
@@ -95,7 +63,7 @@
 | 29 | `TR-BG01` | TERRA Shell 13.3 Molded Sleeve | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
 | 30 | `TR-BG02` | TERRA Transit 14 Ballistic Sleeve | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
 | 31 | `TR-BG03` | TERRA Commuter 15.6 Pack | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
-| 32 | `TR-BG04` | TERRA Expedition 16 Pro Pack | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
+| 32 | `TR-BG04` | TERRA Expedition 16 Pro Pack | `bags-cases` | TERRA | `/static/shop/img/catalog/TR-BG04/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 33 | `TR-BG05` | TERRA Fortress 17.3 Gaming Vault | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
 | 34 | `TR-BG06` | TERRA SlimLine 15.6 Brief | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
 | 35 | `TR-BG07` | TERRA FieldVault 16 Camera Pack | `bags-cases` | TERRA | `/static/shop/img/bag.svg` | SVG Placeholder | Yes |
@@ -113,7 +81,7 @@
 | 47 | `AT-HB02` | ATELIER Tether USB-C Pro Reader | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
 | 48 | `AT-HB03` | ATELIER DualDisplay DP Adapter | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
 | 49 | `AT-HB04` | ATELIER ColorDeck Gen2 Hub | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
-| 50 | `GL-HB01` | GLYPH GlassHub 5-in-1 Compact | `hubs-adapters` | GLYPH | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
+| 50 | `GL-HB01` | GLYPH GlassHub 5-in-1 Compact | `hubs-adapters` | GLYPH | `/static/shop/img/catalog/GL-HB01/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 51 | `PL-ST01` | PULSE Pocket 1TB USB-A HDD | `storage` | PULSE | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
 | 52 | `PL-ST02` | PULSE FlashGo 256GB Dual Drive | `storage` | PULSE | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
 | 53 | `PL-ST03` | PULSE Card 128GB SDXC UHS-I | `storage` | PULSE | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
@@ -121,12 +89,12 @@
 | 55 | `FG-ST02` | FORGE Nitro 2TB 20Gbps SSD | `storage` | FORGE | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
 | 56 | `FG-ST03` | FORGE RaidStick USB-A 512GB | `storage` | FORGE | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
 | 57 | `AT-ST01` | ATELIER Scratch 1TB USB-C SSD | `storage` | ATELIER | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
-| 58 | `AT-ST02` | ATELIER CineDrive 2TB TB4 SSD | `storage` | ATELIER | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
+| 58 | `AT-ST02` | ATELIER CineDrive 2TB TB4 SSD | `storage` | ATELIER | `/static/shop/img/catalog/AT-ST02/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 59 | `AT-ST03` | ATELIER MasterReel 4TB TB4 Array | `storage` | ATELIER | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
 | 60 | `AT-ST04` | ATELIER ProCard 256GB SD UHS-II | `storage` | ATELIER | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |
 | 61 | `VL-AC01` | VOLT NanoGaN 45W USB-C Charger | `accessories` | VOLT | `/static/shop/img/charger.svg` | SVG Placeholder | Yes |
 | 62 | `VL-AC02` | VOLT CubeGaN 65W PD Charger | `accessories` | VOLT | `/static/shop/img/charger.svg` | SVG Placeholder | Yes |
-| 63 | `VL-AC03` | VOLT MatrixGaN 100W PD Charger | `accessories` | VOLT | `/static/shop/img/charger.svg` | SVG Placeholder | Yes |
+| 63 | `VL-AC03` | VOLT MatrixGaN 100W PD Charger | `accessories` | VOLT | `/static/shop/img/catalog/VL-AC03/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 64 | `VL-AC04` | VOLT TitanGaN 140W PD 3.1 Brick | `accessories` | VOLT | `/static/shop/img/charger.svg` | SVG Placeholder | Yes |
 | 65 | `VL-AC05` | VOLT Aramid USB-C 240W Cable 2m | `accessories` | VOLT | `/static/shop/img/cable.svg` | SVG Placeholder | Yes |
 | 66 | `VL-AC06` | VOLT Active TB4 Pro Cable 1m | `accessories` | VOLT | `/static/shop/img/cable.svg` | SVG Placeholder | Yes |
@@ -136,7 +104,7 @@
 | 70 | `GL-AC02` | GLYPH Unverified Experimental Dock | `accessories` | GLYPH | `/static/shop/img/cable.svg` | SVG Placeholder | Yes |
 | 71 | `EC-AU01` | ECHO Pulse Buds USB-C DAC | `audio` | ECHO | `/static/shop/img/audio.svg` | SVG Placeholder | Yes |
 | 72 | `EC-AU02` | ECHO Monitor 3.5mm Studio Cans | `audio` | ECHO | `/static/shop/img/audio.svg` | SVG Placeholder | Yes |
-| 73 | `EC-AU03` | ECHO Nimbus BT 5.3 ANC Over-Ear | `audio` | ECHO | `/static/shop/img/audio.svg` | SVG Placeholder | Yes |
+| 73 | `EC-AU03` | ECHO Nimbus BT 5.3 ANC Over-Ear | `audio` | ECHO | `/static/shop/img/catalog/EC-AU03/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 74 | `EC-AU04` | ECHO AirFeather Open-Fit BT | `audio` | ECHO | `/static/shop/img/audio.svg` | SVG Placeholder | Yes |
 | 75 | `EC-AU05` | ECHO Clarity USB-C Desk Mic | `audio` | ECHO | `/static/shop/img/audio.svg` | SVG Placeholder | Yes |
 | 76 | `EC-AU06` | ECHO Reference USB-C Monitor | `audio` | ECHO | `/static/shop/img/audio.svg` | SVG Placeholder | Yes |

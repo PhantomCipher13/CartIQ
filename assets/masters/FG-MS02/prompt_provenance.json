@@ -1,0 +1,47 @@
+{
+  "sku": "FG-MS02",
+  "name": "FORGE Strafe Tri-Mode Esports",
+  "brand": "FORGE",
+  "category": "mice",
+  "stage": "F2_pilot",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "pilot_fg_ms02_1798031149883.jpg",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/FG-MS02/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "5db09a23a324f404d1996445466625b68d9cde8670ea9159d02e5ac25bf1e29d"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/FG-MS02/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 27.53,
+      "sha256": "796bdc3ec01d3699b8933571890448da96c465459eed870d9affc142172f0738"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/FG-MS02/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 8.72,
+      "sha256": "a82c3a77be669b3e675408449c2c5d333a2ac2e54b9709551e2fca470ed89315"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/FG-MS02/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 50.27,
+      "sha256": "cfb47ac042cd882e79b4baee48f0f3a5785bc92ac43e974a4d7db7750d79b56a"
+    }
+  }
+}

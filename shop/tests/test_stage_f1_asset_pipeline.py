@@ -84,12 +84,12 @@ class StageF1AssetPipelineTests(TestCase):
         report = validate_catalogue_assets(strict_completed=False)
         self.assertTrue(report['structural_ok'], f"Structural errors: {report['errors']}")
         self.assertEqual(report['db_product_count'], 80)
-        # SVGs MUST NEVER be counted as completed photography!
-        self.assertEqual(report['photographed_count'], 0)
-        self.assertEqual(report['placeholder_count'], 80)
+        # Only the 8 verified Stage F2 pilot SKUs count as photographed; 72 SVG fallbacks are NEVER counted as photos!
+        self.assertEqual(report['photographed_count'], 8)
+        self.assertEqual(report['placeholder_count'], 72)
         self.assertEqual(report['duplicate_hashes'], {})
 
-        # Strict mode MUST fail when 80/80 exhibition SKUs still use SVG placeholders
+        # Strict mode MUST still fail while 72/80 exhibition SKUs rely on SVG placeholders
         with self.assertRaises(CommandError):
             call_command('validate_assets', '--strict')
 

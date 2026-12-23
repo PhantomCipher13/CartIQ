@@ -1,10 +1,24 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-23 (Stage F1: Product Art Direction & Asset Production Pipeline)  
+**Execution Date**: 2026-12-23 (Stage F2: Pilot Product Photography — 8/8 SKUs Verified)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
 **Total Automated Tests Passed**: **174 / 174 tests (100% Pass Rate)** (`152` Django tests + `22` Phase 00 pure-Python tests)  
-**Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`)**
+**Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`, plus `7d_stage_f2_pilot_imagery_all_8_skus`: PASS)**
+
+---
+
+## 0C. Stage F2 Pilot Product Photography Summary (`2026-12-23`)
+
+- **Nano Banana Pilot Generations**: Exact **`8` primary studio masters** generated cleanly (`100%` first-accepted-render match across all `8` brands & all `7` categories, zero repeated regeneration waste): `NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`.
+- **Master & Derivative Assets (`100%` Verified via `manage.py validate_assets`)**:
+  - `assets/masters/<SKU>/master.png` (`1152x864` lossless PNG) + `prompt_provenance.json`
+  - `shop/static/shop/img/catalog/<SKU>/`: `card.webp` (`960x720`, `21.7–44.0 KB`), `thumb.webp` (`480x480`, `4.4–14.5 KB`), `hero.webp` (`1152x864`, `42.5–92.2 KB`)
+  - Contact sheet: `docs/stage_f2_pilot_contact_sheet.png` (`692.4 KB`)
+- **`validate_assets` Output**:
+  - `CARTIQ_ENV=exhibition`: `Structural Status: PASS` (`8 / 80` (`10.0%`) photographed, `72 / 80` SVG placeholders, `0` warnings, `0` errors, `0` duplicates, `0` broken references; `--strict` cleanly fails while `72` SVG remain).
+  - `CARTIQ_ENV=academic`: `Structural Status: PASS` (`5 / 15` (`33.3%`) photographed, `10 / 15` SVG placeholders, `0` warnings, `0` errors).
+- **Offline Chromium E2E (`e2e_browser.py --offline`)**: `174 / 174` automated tests (`152` Django `101.938s` + `22` Phase 00 `0.001s`) + `7d_stage_f2_pilot_imagery_all_8_skus: PASS` (`card.webp` >= `600px`, `hero.webp` >= `800px`, Canvas & Smart Bag `thumb.webp` >= `256px` across `1440px` desktop & `390px` mobile).
 
 ---
 

@@ -1,9 +1,9 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Stage F1 — Product Art Direction & Asset Production Pipeline (`2026-12-23`)  
+> **Updated By**: Stage F2 — Pilot Product Photography (`2026-12-23`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (continuing from `a948948` Stage E/E0 checkpoint)  
+> **Repository Branch**: `frontend-redesign` (continuing from `514cb54` Stage F1 checkpoint)  
 > **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
 
 ---
@@ -12,9 +12,10 @@
 
 - **Active Local Workspace**: `CartIQ_Antigravity_Kit/` (repository root)
 - **Active Branch**: `frontend-redesign`
-- **Prior Verified Checkpoints**: `a948948` (Stage E + E0), `3f32ef4` (Stage D Canvas V1), `f112d63` (Stage C Performance & Exhibition DB), `0b5d8f2` (Stage B 80-SKU Ecosystem), `609829d` (Stage A Faculty Completion), `c066d30` (Recovery)
+- **Prior Verified Checkpoints**: `514cb54` (Stage F1 Asset Pipeline), `a948948` (Stage E + E0), `3f32ef4` (Stage D Canvas V1), `f112d63` (Stage C Performance & Exhibition DB), `0b5d8f2` (Stage B 80-SKU Ecosystem), `609829d` (Stage A Faculty Completion), `c066d30` (Recovery)
 - **Recent Commit History**:
-  - **Stage F1 (`frontend-redesign`)**: Scalable SKU asset pipeline (`shop/static/shop/img/catalog/<SKU>/`, `assets/masters/<SKU>/`, 95-SKU `manifest.json`), variant-aware `imagery.py` (`display_image_url`, `thumb_image_url`, `hero_image_url`, `gallery_image_urls`), 8-brand art direction & 8 pilot SKU prompts ([`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md)), reproducible `manage.py validate_assets` CLI, `390px` mobile UX audit, and **`174 / 174` tests**
+  - **Stage F2 (`frontend-redesign`)**: `8/8` Pilot studio photography (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`), archival masters + WebP derivatives (`card`/`thumb`/`hero`), [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png), `8/80` (`10.0%`) verified exhibition coverage (`0` validator errors), **`174 / 174` tests**, and offline Chrome E2E across `1440px`/`390px`
+  - `514cb54` (frontend-redesign): Stage F1 — Scalable SKU asset pipeline (`shop/static/shop/img/catalog/<SKU>/`, `assets/masters/<SKU>/`, 95-SKU `manifest.json`), variant-aware `imagery.py`, 8-brand art direction & pilot prompts, `manage.py validate_assets`, `390px` mobile UX audit, **`174 / 174` tests**
   - `a948948` (frontend-redesign): Stage E & E0 — Intelligent **Smart Bag**, **Three-Strategy Decision Studio**, **Smart Bag Navbar Overlay**, env-aware & `DEBUG`-gated `ShopLoginView` + `recover_demo_accounts`, centralized SKU imagery + `docs/ASSET_COVERAGE_REPORT.md`, `start_exhibition.ps1`/`.bat`, **`170 / 170` tests**
   - `3f32ef4` (frontend-redesign): Stage D Interactive **CartIQ Canvas V1** (`/canvas/`, `/canvas/evaluate/`, `/canvas/optimize/`), 3-pane dot-matrix workspace, stateless evaluation (`4` queries) & lock-preserving optimization preview, shared `classify_budget_status` + `score_eligible_recommendations`, hardened `cart_add_bundle` conflict/rollback safety, booth kiosk draft isolation, responsive `1440`/`768`/`390` polish, and **`154/154` tests**
   - `f112d63` (frontend-redesign): Stage C Request-scoped compatibility caching, B&B upper-bound pruning, offline vendored Bootstrap/Icons/Fonts, `CARTIQ_ENV=exhibition` DB isolation (`prepare_exhibition_db`), homepage showcase fallback, and `142/142` tests

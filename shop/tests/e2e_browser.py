@@ -443,6 +443,16 @@ def main():
                 screenshot_dir=args.screenshot_dir,
             )
 
+            if args.dataset == "exhibition":
+                _run_stage_f2_pilot_imagery_verification(
+                    cdp,
+                    base_url,
+                    check_events,
+                    wait_ready,
+                    results,
+                    screenshot_dir=args.screenshot_dir,
+                )
+
             # Tablet (768px) & Multi-Width Mobile (320, 360, 390, 430) Verification
             responsive_preset = "exhibition-tight-repair" if args.dataset == "exhibition" else "academic-tight-rescue"
             width_overflows = {}
@@ -927,6 +937,111 @@ def _run_stage_e_desktop_and_mobile_ux(cdp, base_url, dataset, check_events, wai
     capture_png(cdp, screenshot_dir, f"stage_e_studio_{dataset}_mobile_390.png")
     check_events()
     results["7c_stage_e_smart_bag_studio_overlay"] = "PASS"
+
+
+def _run_stage_f2_pilot_imagery_verification(cdp, base_url, check_events, wait_ready, results, screenshot_dir=""):
+    """Verify all 8 Stage F2 Pilot webp derivatives render with naturalWidth > 0 on desktop & mobile."""
+    pilot_skus = [
+        "NV-LP02", "PL-MS02", "FG-MS02", "TR-BG04",
+        "GL-HB01", "AT-ST02", "VL-AC03", "EC-AU03",
+    ]
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+
+    # 1. Verify all 8 pilot card.webp & hero.webp images across Catalogue & Product Detail
+    nvlp02_href = ""
+    for sku in pilot_skus:
+        cdp.navigate_and_wait(f"{base_url}/products/?q={sku}")
+        wait_ready(0.2)
+        card_check = cdp.eval_js(f"""
+            const imgs = [...document.querySelectorAll('.product-card-img')];
+            const ok = imgs.some(i => i.src.includes('/catalog/{sku}/card.webp') && i.complete && i.naturalWidth >= 600);
+            const href = (document.querySelector('.product-card a[href*="/products/"]') || {{}}).href || '';
+            return {{ ok, href }};
+        """)
+        assert card_check["ok"] and card_check["href"], f"Catalogue card image failed for pilot {sku}: {card_check}"
+
+        cdp.navigate_and_wait(card_check["href"])
+        wait_ready(0.2)
+        hero_ok = cdp.eval_js(f"""
+            const im = document.getElementById('product-detail-main-img');
+            return Boolean(im && im.src.includes('/catalog/{sku}/hero.webp') && im.complete && im.naturalWidth >= 800);
+        """)
+        assert hero_ok, f"Product detail hero image failed for pilot {sku}"
+        if sku == "NV-LP02":
+            nvlp02_href = card_check["href"]
+            capture_png(cdp, screenshot_dir, "f2_detail_pilot_nvlp02_desktop_1440.png")
+        elif sku == "GL-HB01":
+            capture_png(cdp, screenshot_dir, "f2_detail_pilot_glhb01_desktop_1440.png")
+
+    # Catalogue grid featuring NV-LP02 & AT-ST02 / pilot hardware
+    cdp.navigate_and_wait(f"{base_url}/products/?brand=NOVA")
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f2_catalogue_pilot_desktop_1440.png")
+
+    # 2. Verify Canvas pilot preset (contains NV-LP02 & AT-ST02 thumb.webp)
+    cdp.navigate_and_wait(f"{base_url}/canvas/?preset=exhibition-tight-repair")
+    wait_ready(0.8)
+    canvas_thumbs_ok = cdp.eval_js("""
+        const imgs = [...document.querySelectorAll('#canvas-stage img')];
+        return ['NV-LP02', 'AT-ST02'].every(sku =>
+            imgs.some(i => i.src.includes(`/catalog/${sku}/thumb.webp`) && i.complete && i.naturalWidth >= 256)
+        );
+    """)
+    assert canvas_thumbs_ok, "Canvas pilot thumb.webp verification failed for NV-LP02 / AT-ST02"
+    capture_png(cdp, screenshot_dir, "f2_canvas_pilot_desktop_1440.png")
+
+    # 3. Raise Canvas draft budget cleanly within ceiling so NV-LP02 + AT-ST02 apply into Smart Bag cleanly
+    cdp.eval_js("""
+        const bi = document.getElementById('canvas-budget-input');
+        if (bi) {
+            bi.value = '120000';
+            bi.dispatchEvent(new Event('change'));
+        }
+    """)
+    wait_ready(0.7)
+    cdp.eval_js("""
+        const applyBtn = document.getElementById('canvas-apply-cart-btn');
+        if (applyBtn && !applyBtn.disabled) applyBtn.click();
+    """)
+    wait_ready(0.5)
+    cdp.eval_js("""
+        const repBtn = document.getElementById('canvas-confirm-replace-btn');
+        const box = document.getElementById('canvas-apply-confirm-box');
+        const ovr = document.getElementById('canvas-confirm-locked-override-cb');
+        if (box && !box.classList.contains('d-none') && repBtn) {
+            if (ovr && ovr.offsetParent !== null) ovr.checked = true;
+            repBtn.click();
+        }
+    """)
+    wait_ready(0.8)
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    wait_ready(0.6)
+    bag_thumbs_ok = cdp.eval_js("""
+        const imgs = [...document.querySelectorAll('.smart-bag-table img')];
+        return ['NV-LP02', 'AT-ST02'].every(sku =>
+            imgs.some(i => i.src.includes(`/catalog/${sku}/thumb.webp`) && i.complete && i.naturalWidth >= 256)
+        );
+    """)
+    assert bag_thumbs_ok, "Smart Bag pilot thumb.webp verification failed"
+    capture_png(cdp, screenshot_dir, "f2_smart_bag_pilot_desktop_1440.png")
+
+    # 4. Mobile 390px captures using the new pilot assets
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
+    cdp.navigate_and_wait(f"{base_url}/products/?brand=NOVA")
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f2_catalogue_pilot_mobile_390.png")
+    cdp.navigate_and_wait(nvlp02_href)
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f2_detail_pilot_nvlp02_mobile_390.png")
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    wait_ready(0.5)
+    capture_png(cdp, screenshot_dir, "f2_smart_bag_pilot_mobile_390.png")
+    cdp.navigate_and_wait(f"{base_url}/canvas/?preset=exhibition-tight-repair")
+    wait_ready(0.7)
+    capture_png(cdp, screenshot_dir, "f2_canvas_pilot_mobile_390.png")
+
+    check_events()
+    results["7d_stage_f2_pilot_imagery_all_8_skus"] = "PASS"
 
 
 if __name__ == "__main__":

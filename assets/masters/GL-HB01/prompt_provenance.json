@@ -1,0 +1,47 @@
+{
+  "sku": "GL-HB01",
+  "name": "GLYPH GlassHub 5-in-1 Compact",
+  "brand": "GLYPH",
+  "category": "hubs-adapters",
+  "stage": "F2_pilot",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "pilot_gl_hb01_1798031253309.jpg",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/GL-HB01/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "e93cb2d294cb673a922556b26788670083db11b1f47088eed2c29badd96a1af1"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/GL-HB01/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 26.82,
+      "sha256": "4d60991583cdf74129a0e93e6aa9223fd4c69b5ba0f6d39804499bd835313702"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/GL-HB01/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 8.25,
+      "sha256": "2cb26a1e2e784453f2e87a7b04b791b8448424f071b69a0fa6ca2a13141d2f6b"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/GL-HB01/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 46.2,
+      "sha256": "a4a0dec1d734f0291d6cf85496e21abc1595ab7503f54ca067304e1cf8123252"
+    }
+  }
+}

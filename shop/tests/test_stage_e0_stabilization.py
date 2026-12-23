@@ -299,17 +299,25 @@ class StageE0ExpandedEcosystemAndImageryTests(TestCase):
         for sku, rel_path in EXPLICIT_SKU_IMAGES.items():
             self.assertTrue((static_root / rel_path).is_file(), f'Missing mapped static asset {rel_path}')
 
+        pilot_skus = {'NV-LP02', 'PL-MS02', 'FG-MS02', 'TR-BG04', 'GL-HB01', 'AT-ST02', 'VL-AC03', 'EC-AU03'}
         for prod in products:
-            info = resolve_product_image(prod)
+            info = resolve_product_image(prod, variant='card')
+            thumb_info = resolve_product_image(prod, variant='thumb')
             # None of the 80 exhibition products reuse academic bespoke photos
             self.assertNotIn('/img/products/', info['url'])
             self.assertEqual(info['url'], prod.display_image_url)
-            self.assertEqual(info['url'], canvas_urls[prod.sku])
-            self.assertTrue(info['is_placeholder'])
+            self.assertEqual(thumb_info['url'], canvas_urls[prod.sku])
             disk_file = static_root / info['static_path']
-            self.assertTrue(disk_file.is_file(), f"Missing static placeholder asset {disk_file} for {prod.sku}")
+            self.assertTrue(disk_file.is_file(), f"Missing static asset {disk_file} for {prod.sku}")
 
-            if prod.category.slug == 'audio':
-                self.assertEqual(info['static_path'], 'shop/img/audio.svg')
-            elif prod.sku in {'VL-AC01', 'VL-AC02', 'VL-AC03', 'VL-AC04'}:
-                self.assertEqual(info['static_path'], 'shop/img/charger.svg')
+            if prod.sku in pilot_skus:
+                self.assertFalse(info['is_placeholder'])
+                self.assertEqual(info['source'], 'catalog_sku_asset')
+                self.assertTrue(info['static_path'].endswith('card.webp'))
+                self.assertTrue(thumb_info['static_path'].endswith('thumb.webp'))
+            else:
+                self.assertTrue(info['is_placeholder'])
+                if prod.category.slug == 'audio':
+                    self.assertEqual(info['static_path'], 'shop/img/audio.svg')
+                elif prod.sku in {'VL-AC01', 'VL-AC02', 'VL-AC03', 'VL-AC04'}:
+                    self.assertEqual(info['static_path'], 'shop/img/charger.svg')

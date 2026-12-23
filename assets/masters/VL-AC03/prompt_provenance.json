@@ -1,0 +1,47 @@
+{
+  "sku": "VL-AC03",
+  "name": "VOLT MatrixGaN 100W PD Charger",
+  "brand": "VOLT",
+  "category": "accessories",
+  "stage": "F2_pilot",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "pilot_vl_ac03_1798031572596.jpg",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/VL-AC03/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "8eea62cd539d543b5c8ee68e25020bbe371e6a685ead8677bda5c324112239ed"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/VL-AC03/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 21.69,
+      "sha256": "2df50827f2abd6f10db95ca51118f459c687088511876ee596b15ca9737fe068"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/VL-AC03/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 4.42,
+      "sha256": "38dbb5a25caa5090df001cb2d43562f4e6c2a9eb3718ccfa383bd50a56e30e87"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/VL-AC03/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 45.44,
+      "sha256": "f1152496842f79db99c36d18b45d979212df9e51298d52903ff0c21252c50f22"
+    }
+  }
+}

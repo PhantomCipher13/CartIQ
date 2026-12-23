@@ -20,6 +20,18 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage F2: Pilot Product Photography (`2026-12-23`)
+
+Date: `2026-12-23` / Branch: `frontend-redesign` / Status: **Stage F2 Verified — 8/8 Pilot Masters & Derivatives Integrated, 174/174 Tests + Offline Chromium E2E PASS (Awaiting Contact Sheet Review)**
+
+1. **8-SKU Pilot Studio Generation (All 8 Brands & All 7 Categories)**:
+   - Generated `8` original primary studio masters (`1152x864`) via Nano Banana (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`) strictly respecting `#F2F3F5` cyclorama continuity and verified `datasets/expanded/products.csv` port/connector/material specs (`0` wasted retries, `72` remaining exhibition SKUs untouched pending approval).
+2. **Archival & Web Derivatives + Contact Sheet**:
+   - Saved lossless `assets/masters/<SKU>/master.png` + `prompt_provenance.json`, derived optimized `.webp` (`960x720` `card.webp` `21.7–44.0 KB`, `480x480` `thumb.webp` `4.4–14.5 KB`, `1152x864` `hero.webp` `42.5–92.2 KB`), updated `catalog/manifest.json` + [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md), and produced [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png).
+3. **Verification**: `validate_assets` passes structurally (`8/80` photographed `10.0%`, `72/80` SVG, `0` warnings/errors/duplicates); **152/152 Django + 22/22 Phase 00 = 174/174 tests**; offline Chrome E2E verifies `card.webp`, `hero.webp`, and `thumb.webp` rendering across Catalogue, Product Detail, Canvas, and Smart Bag at `1440px` and `390px`.
+
+---
+
 ## Session handoff — Stage F1: Product Art Direction & Asset Production Pipeline (`2026-12-23`)
 
 Date: `2026-12-23` / Branch: `frontend-redesign` / Status: **Stage F1 Verified — 174/174 Automated Tests + Structural Validation PASS (Pilot Approval Gate Ready)**

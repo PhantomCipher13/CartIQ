@@ -1,0 +1,47 @@
+{
+  "sku": "TR-BG04",
+  "name": "TERRA Expedition 16 Pro Pack",
+  "brand": "TERRA",
+  "category": "bags-cases",
+  "stage": "F2_pilot",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "pilot_tr_bg04_1798031239076.jpg",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/TR-BG04/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "a10b9851fb248c52e9e285533faf6053f33991ef5f97f9845910d9c5645a8735"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/TR-BG04/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 40.2,
+      "sha256": "828472e10b54367573e676f8734cd30a16e6ee80b75f5461c18851f61e364506"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/TR-BG04/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 6.85,
+      "sha256": "f283387f94412e8aed1ef37dc723871c274e66c1fba18649ed40e583eaac583c"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/TR-BG04/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 92.23,
+      "sha256": "ea31aa18fe399f6fca4643880c59a18432e992597e519b30ad673dc595b4482a"
+    }
+  }
+}

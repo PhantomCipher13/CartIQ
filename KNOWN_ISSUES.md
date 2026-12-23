@@ -1,16 +1,17 @@
 # CartIQ — Known Issues, Risk Matrix & Audit Findings
 
-**Updated Date**: 2026-12-23 (Stage F1 Asset Production Pipeline & Mobile UX Audit)  
+**Updated Date**: 2026-12-23 (Stage F2 Pilot Product Photography — `8/8` SKUs Verified)  
 **Branch**: `frontend-redesign`  
-**Audit Conducted By**: Stage F1 Asset Production Pipeline & Real Mobile Screenshot Inspection
+**Audit Conducted By**: Stage F2 Pilot Photography Integration & Offline Chromium Verification
 
 ---
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, and Stage F1 infrastructure items are **RESOLVED**, covered by **`174 / 174` passing automated tests** (`152` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`).
-- See [`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md) for the **390px Mobile UX Audit** findings (`Decision Studio` tab clip, `Canvas` mobile header stack & 80-SKU scroll, `Smart Bag` unit/subtotal labeling & sticky bar overlap) targeted for the dedicated visual redesign sprint.
-- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) for per-SKU placeholder vs curated photo status (`0/80` exhibition, `5/15` academic).
+- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, and Stage F2 pilot items are **RESOLVED**, covered by **`174 / 174` passing automated tests** (`152` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`: `8/80` exhibition pilot photos, `72/80` awaiting mass batch after contact sheet review; `5/15` academic curated photos).
+- Note for upcoming full storefront visual pass: `.product-card-img-wrap` in Catalogue/Product Detail (`#F1F5F9` padding box) subtly frames the `#F2F3F5` pilot cyclorama; widening the image box to bleed seamlessly with `#F2F3F5` will polish cards further during the storefront redesign sprint.
+- See [`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md) for the **390px Mobile UX Audit** items scheduled for the dedicated visual redesign sprint.
+- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) and [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png) for exact per-SKU asset status.
 
 ---
 

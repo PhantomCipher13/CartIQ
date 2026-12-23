@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "stage": "F1",
+  "stage": "F2_pilot_completed",
   "studio_standards": {
     "master": {
       "format": "PNG",
@@ -156,7 +156,7 @@
       "name": "NOVA Core 14 Pro TB4",
       "brand": "NOVA",
       "category": "laptops",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 1/8 \u2014 Flagship CNC titanium 14\" developer workstation (multiple physical I/O ports)",
       "expected_paths": {
@@ -189,9 +189,39 @@
         "weight_kg": 1.38
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_nv_lp02_1798031123130.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/NV-LP02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 26.51,
+            "sha256": "42f252b27c97bc4af1a6c0ed9eff84a93d967f8f33dd6f457034891849430f40"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/NV-LP02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 9.05,
+            "sha256": "c5fccf815482ffbed1f82086b3bf96f44bf8350f074075bbce7b1a59d78318cf"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/NV-LP02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 44.03,
+            "sha256": "b841768af4eb9ce094fb53692140bee2fe1cfe37871d110bc6ed16661f95d73e"
+          }
+        }
       }
     },
     {
@@ -817,7 +847,7 @@
       "name": "PULSE Glide USB-C Wired",
       "brand": "PULSE",
       "category": "mice",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 2/8 \u2014 Accessible utilitarian wired USB-C office mouse (entry graphite contrast)",
       "expected_paths": {
@@ -833,9 +863,39 @@
         "dpi": 1600
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_pl_ms02_1798031137326.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/PL-MS02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 22.11,
+            "sha256": "7068dcc10873b8997c2f2b8830a7c1a1031d1058b31e79b0def9898139614465"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/PL-MS02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 7.14,
+            "sha256": "c571e5a0f4993c8c4016bfa756580a6c55b3a8c1ca9315523e58ab0ceb1a61c6"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/PL-MS02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 42.46,
+            "sha256": "ada4b2a7a4b37c0e8e75c072a9f9b71593fe3831959b2db3cfd212ec0b84acbb"
+          }
+        }
       }
     },
     {
@@ -979,7 +1039,7 @@
       "name": "FORGE Strafe Tri-Mode Esports",
       "brand": "FORGE",
       "category": "mice",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 3/8 \u2014 Tournament forged-carbon esports mouse (material/silhouette contrast vs PL-MS02)",
       "expected_paths": {
@@ -995,9 +1055,39 @@
         "dpi": 26000
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_fg_ms02_1798031149883.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/FG-MS02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 27.53,
+            "sha256": "796bdc3ec01d3699b8933571890448da96c465459eed870d9affc142172f0738"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/FG-MS02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 8.72,
+            "sha256": "a82c3a77be669b3e675408449c2c5d333a2ac2e54b9709551e2fca470ed89315"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/FG-MS02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 50.27,
+            "sha256": "cfb47ac042cd882e79b4baee48f0f3a5785bc92ac43e974a4d7db7750d79b56a"
+          }
+        }
       }
     },
     {
@@ -1195,7 +1285,7 @@
       "name": "TERRA Expedition 16 Pro Pack",
       "brand": "TERRA",
       "category": "bags-cases",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 4/8 \u2014 Structured Olive Ballistic Cordura 16\" expedition pack",
       "expected_paths": {
@@ -1211,9 +1301,39 @@
         "type": "backpack"
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_tr_bg04_1798031239076.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/TR-BG04/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 40.2,
+            "sha256": "828472e10b54367573e676f8734cd30a16e6ee80b75f5461c18851f61e364506"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/TR-BG04/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 6.85,
+            "sha256": "f283387f94412e8aed1ef37dc723871c274e66c1fba18649ed40e583eaac583c"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/TR-BG04/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 92.23,
+            "sha256": "ea31aa18fe399f6fca4643880c59a18432e992597e519b30ad673dc595b4482a"
+          }
+        }
       }
     },
     {
@@ -1710,7 +1830,7 @@
       "name": "GLYPH GlassHub 5-in-1 Compact",
       "brand": "GLYPH",
       "category": "hubs-adapters",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 5/8 \u2014 Minimalist translucent smoked-glass 5-in-1 hub with exposed matrix detailing",
       "expected_paths": {
@@ -1729,9 +1849,39 @@
         "ports": 5
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_gl_hb01_1798031253309.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/GL-HB01/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 26.82,
+            "sha256": "4d60991583cdf74129a0e93e6aa9223fd4c69b5ba0f6d39804499bd835313702"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/GL-HB01/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 8.25,
+            "sha256": "2cb26a1e2e784453f2e87a7b04b791b8448424f071b69a0fa6ca2a13141d2f6b"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/GL-HB01/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 46.2,
+            "sha256": "a4a0dec1d734f0291d6cf85496e21abc1595ab7503f54ca067304e1cf8123252"
+          }
+        }
       }
     },
     {
@@ -1936,7 +2086,7 @@
       "name": "ATELIER CineDrive 2TB TB4 SSD",
       "brand": "ATELIER",
       "category": "storage",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 6/8 \u2014 Tool-grade brushed billet aluminum finned Thunderbolt 4 NVMe SSD",
       "expected_paths": {
@@ -1955,9 +2105,39 @@
         "speed_mbps": 3200
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_at_st02_1798031452444.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-ST02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 43.98,
+            "sha256": "fc70884ecfc9fdcb21207cbf1de0d8945655c5e8438599c2348980fa27d62045"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-ST02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 14.52,
+            "sha256": "836870011161abaacc06e0b464ec2c2a784ec8fe6804e3852f44630364da02d6"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-ST02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 74.26,
+            "sha256": "78bf66a7e2a1594e1f815e428a6438cf2f8032c40b89b676cab5aeb4902212dd"
+          }
+        }
       }
     },
     {
@@ -2078,7 +2258,7 @@
       "name": "VOLT MatrixGaN 100W PD Charger",
       "brand": "VOLT",
       "category": "accessories",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 7/8 \u2014 Ceramic slate triple-port 100W GaN charger with copper-trim port rings",
       "expected_paths": {
@@ -2094,9 +2274,39 @@
         "power_w": 100
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_vl_ac03_1798031572596.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/VL-AC03/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 21.69,
+            "sha256": "2df50827f2abd6f10db95ca51118f459c687088511876ee596b15ca9737fe068"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/VL-AC03/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 4.42,
+            "sha256": "38dbb5a25caa5090df001cb2d43562f4e6c2a9eb3718ccfa383bd50a56e30e87"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/VL-AC03/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 45.44,
+            "sha256": "f1152496842f79db99c36d18b45d979212df9e51298d52903ff0c21252c50f22"
+          }
+        }
       }
     },
     {
@@ -2346,7 +2556,7 @@
       "name": "ECHO Nimbus BT 5.3 ANC Over-Ear",
       "brand": "ECHO",
       "category": "audio",
-      "status": "pilot_prompt_ready",
+      "status": "pilot_completed",
       "pilot_batch": true,
       "pilot_rationale": "Pilot 8/8 \u2014 Exposed sprung-steel & acoustic fabric hybrid ANC wireless headphones",
       "expected_paths": {
@@ -2362,9 +2572,39 @@
         "anc_db": 42
       },
       "provenance": {
-        "source": "pending_studio_generation",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f2_pilot",
+        "source_artifact": "pilot_ec_au03_1798031290571.jpg",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/EC-AU03/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 27.13,
+            "sha256": "2643cce08c44b88bb2d186468826cc1ed6cac5081d8e1ba22300c73c3af54f28"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/EC-AU03/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 7.16,
+            "sha256": "3ffc2f6bed85122025fc895a38f6dce83e59e3f04f3a99166287862360c0be51"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/EC-AU03/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 51.42,
+            "sha256": "307b0b6efc5428a4b845f0bf22117adbf862fc5846a522f7acd501977a7de91f"
+          }
+        }
       }
     },
     {

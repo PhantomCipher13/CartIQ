@@ -1,0 +1,47 @@
+{
+  "sku": "PL-MS02",
+  "name": "PULSE Glide USB-C Wired",
+  "brand": "PULSE",
+  "category": "mice",
+  "stage": "F2_pilot",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "pilot_pl_ms02_1798031137326.jpg",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for pilot verification; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/PL-MS02/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "feda2016ef2fe110045cb9342bc025932309d953f21c5da12af7b2bdaf7e2c10"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/PL-MS02/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 22.11,
+      "sha256": "7068dcc10873b8997c2f2b8830a7c1a1031d1058b31e79b0def9898139614465"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/PL-MS02/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 7.14,
+      "sha256": "c571e5a0f4993c8c4016bfa756580a6c55b3a8c1ca9315523e58ab0ceb1a61c6"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/PL-MS02/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 42.46,
+      "sha256": "ada4b2a7a4b37c0e8e75c072a9f9b71593fe3831959b2db3cfd212ec0b84acbb"
+    }
+  }
+}
