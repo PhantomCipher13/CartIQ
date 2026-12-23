@@ -4,8 +4,18 @@
   "studio_standards": {
     "master": {
       "format": "PNG",
-      "min_width": 1600,
-      "min_height": 1200,
+      "actual_native_size": [
+        1152,
+        864
+      ],
+      "min_width": 1152,
+      "min_height": 864,
+      "original_aspirational_target": [
+        1600,
+        1200
+      ],
+      "upscaled": false,
+      "resolution_note": "Nano Banana generates 1152x864 natively in 4:3; masters are archived natively without artificial upscaling.",
       "location": "assets/masters/<SKU>/master.png"
     },
     "card": {
@@ -30,19 +40,27 @@
     },
     "hero": {
       "format": "WEBP",
-      "target_size": [
+      "actual_native_size": [
+        1152,
+        864
+      ],
+      "min_width": 800,
+      "min_height": 600,
+      "original_aspirational_target": [
         1600,
         1200
       ],
+      "upscaled": false,
       "aspect_ratio": "4:3",
       "max_kb": 450,
+      "resolution_note": "Preserves native 1152x864 4:3 optical detail with zero upscaling interpolation.",
       "location": "shop/static/shop/img/catalog/<SKU>/hero.webp"
     },
     "gallery": {
       "format": "WEBP",
-      "target_size": [
-        1200,
-        900
+      "max_native_size": [
+        1152,
+        864
       ],
       "aspect_ratio": "4:3",
       "max_kb": 300,
@@ -148,7 +166,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "NV-LP02",
@@ -264,7 +283,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "NV-LP04",
@@ -305,7 +325,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "NV-LP05",
@@ -346,7 +367,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "FG-LP01",
@@ -388,7 +410,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "FG-LP02",
@@ -432,7 +455,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "FG-LP03",
@@ -475,7 +499,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "FG-LP04",
@@ -517,7 +542,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B01"
     },
     {
       "sku": "FG-LP05",
@@ -558,7 +584,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "AT-LP01",
@@ -600,7 +627,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "AT-LP02",
@@ -645,7 +673,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "AT-LP03",
@@ -686,7 +715,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "AT-LP04",
@@ -729,7 +759,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "PL-LP01",
@@ -770,7 +801,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "PL-LP02",
@@ -812,7 +844,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "PL-MS01",
@@ -839,7 +872,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "PL-MS02",
@@ -923,7 +957,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "GL-MS01",
@@ -950,7 +985,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "GL-MS02",
@@ -977,7 +1013,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "GL-MS03",
@@ -1004,7 +1041,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "FG-MS01",
@@ -1031,7 +1069,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "FG-MS02",
@@ -1115,7 +1154,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "FG-MS04",
@@ -1142,7 +1182,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "AT-MS01",
@@ -1169,7 +1210,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "AT-MS02",
@@ -1196,7 +1238,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B03"
     },
     {
       "sku": "TR-BG01",
@@ -1223,7 +1266,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "TR-BG02",
@@ -1250,7 +1294,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "TR-BG03",
@@ -1277,7 +1322,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "TR-BG04",
@@ -1361,7 +1407,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "TR-BG06",
@@ -1388,7 +1435,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "TR-BG07",
@@ -1415,7 +1463,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "GL-BG01",
@@ -1442,7 +1491,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "GL-BG02",
@@ -1469,7 +1519,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "PL-BG01",
@@ -1496,7 +1547,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B04"
     },
     {
       "sku": "PL-HB01",
@@ -1524,7 +1576,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "PL-HB02",
@@ -1553,7 +1606,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "VL-HB01",
@@ -1583,7 +1637,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "VL-HB02",
@@ -1612,7 +1667,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "VL-HB03",
@@ -1642,7 +1698,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "VL-HB04",
@@ -1673,7 +1730,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "VL-HB05",
@@ -1702,7 +1760,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "AT-HB01",
@@ -1733,7 +1792,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "AT-HB02",
@@ -1762,7 +1822,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "AT-HB03",
@@ -1792,7 +1853,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B02"
     },
     {
       "sku": "AT-HB04",
@@ -1822,7 +1884,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B05"
     },
     {
       "sku": "GL-HB01",
@@ -1910,7 +1973,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "PL-ST02",
@@ -1938,7 +2002,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "PL-ST03",
@@ -1966,7 +2031,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "FG-ST01",
@@ -1994,7 +2060,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "FG-ST02",
@@ -2022,7 +2089,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "FG-ST03",
@@ -2050,7 +2118,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "AT-ST01",
@@ -2078,7 +2147,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "AT-ST02",
@@ -2168,7 +2238,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "AT-ST04",
@@ -2196,7 +2267,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B06"
     },
     {
       "sku": "VL-AC01",
@@ -2223,7 +2295,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "VL-AC02",
@@ -2250,7 +2323,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "VL-AC03",
@@ -2334,7 +2408,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "VL-AC05",
@@ -2361,7 +2436,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "VL-AC06",
@@ -2390,7 +2466,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "VL-AC07",
@@ -2416,7 +2493,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "VL-AC08",
@@ -2442,7 +2520,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "GL-AC01",
@@ -2468,7 +2547,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "GL-AC02",
@@ -2494,7 +2574,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B07"
     },
     {
       "sku": "EC-AU01",
@@ -2521,7 +2602,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "EC-AU02",
@@ -2548,7 +2630,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "EC-AU03",
@@ -2632,7 +2715,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "EC-AU05",
@@ -2658,7 +2742,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "EC-AU06",
@@ -2685,7 +2770,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "EC-AU07",
@@ -2711,7 +2797,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "EC-AU08",
@@ -2737,7 +2824,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "FG-AU01",
@@ -2763,7 +2851,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "FG-AU02",
@@ -2789,7 +2878,8 @@
         "source": "svg_placeholder",
         "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
         "license": "CartIQ Academic & Portfolio Exhibition Asset"
-      }
+      },
+      "production_batch": "F3-B08"
     },
     {
       "sku": "L1",
@@ -3215,6 +3305,152 @@
         "synthetic_disclosure": "Fictional CartIQ academic fixture hardware SKU.",
         "license": "CartIQ Academic & Portfolio Asset"
       }
+    }
+  ],
+  "production_batches": [
+    {
+      "batch_id": "F3-B01",
+      "title": "Core & Gaming Laptops I (Workstations & Performance Rigs)",
+      "count": 8,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "110-degree open 3/4 left-front orthographic resting cleanly on #F2F3F5 sweep; sharp left-edge port clarity",
+      "skus": [
+        "NV-LP01",
+        "NV-LP03",
+        "NV-LP04",
+        "NV-LP05",
+        "FG-LP01",
+        "FG-LP02",
+        "FG-LP03",
+        "FG-LP04"
+      ]
+    },
+    {
+      "batch_id": "F3-B02",
+      "title": "Creator & Campus Laptops + Creator TB4 Docks",
+      "count": 9,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "110-degree 3/4 open laptops showing SD reader / port isolation; 35-degree desktop billet slab profile for docks",
+      "skus": [
+        "FG-LP05",
+        "AT-LP01",
+        "AT-LP02",
+        "AT-LP03",
+        "AT-LP04",
+        "PL-LP01",
+        "PL-LP02",
+        "AT-HB01",
+        "AT-HB03"
+      ]
+    },
+    {
+      "batch_id": "F3-B03",
+      "title": "Remaining Precision, Ergonomic & Gaming Mice",
+      "count": 10,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "Elevated 45-degree or low-angle 3/4 hero profile differentiating wired USB-A, wired USB-C, USB-A nano dongle, and cableless Bluetooth",
+      "skus": [
+        "PL-MS01",
+        "PL-MS03",
+        "GL-MS01",
+        "GL-MS02",
+        "GL-MS03",
+        "FG-MS01",
+        "FG-MS03",
+        "FG-MS04",
+        "AT-MS01",
+        "AT-MS02"
+      ]
+    },
+    {
+      "batch_id": "F3-B04",
+      "title": "Remaining Carry Sleeves, Briefcases & Backpacks",
+      "count": 9,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "Standing upright 3/4 architectural packshot showing proportional size tiers (13.3\" sleeve -> 15.6\" brief/pack -> 17.3\" vault)",
+      "skus": [
+        "TR-BG01",
+        "TR-BG02",
+        "TR-BG03",
+        "TR-BG05",
+        "TR-BG06",
+        "TR-BG07",
+        "GL-BG01",
+        "GL-BG02",
+        "PL-BG01"
+      ]
+    },
+    {
+      "batch_id": "F3-B05",
+      "title": "Remaining USB-A, USB-C, Dual-4K, TB4 & Media Hubs",
+      "count": 9,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "Top-front 35-degree isometric highlighting exact host plug (USB-A vs USB-C vs TB4) and outward port strip",
+      "skus": [
+        "PL-HB01",
+        "PL-HB02",
+        "VL-HB01",
+        "VL-HB02",
+        "VL-HB03",
+        "VL-HB04",
+        "VL-HB05",
+        "AT-HB02",
+        "AT-HB04"
+      ]
+    },
+    {
+      "batch_id": "F3-B06",
+      "title": "Remaining NVMe SSDs, USB-A HDDs & SD Media Cards",
+      "count": 9,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "Diagonal 35-degree flat-lay studio composition distinguishing mechanical HDD bulk, pocket NVMe slabs, TB4 dual-bay array, and flat SD cards",
+      "skus": [
+        "PL-ST01",
+        "PL-ST02",
+        "PL-ST03",
+        "FG-ST01",
+        "FG-ST02",
+        "FG-ST03",
+        "AT-ST01",
+        "AT-ST03",
+        "AT-ST04"
+      ]
+    },
+    {
+      "batch_id": "F3-B07",
+      "title": "Remaining GaN Power Bricks, Shielded Cables & Stand",
+      "count": 9,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "Standing isometric GaN blocks scaled cleanly by wattage (45W/65W/140W), coiled aramid cables showing exact plugs (USB-C, TB4, USB-A, Lightning), and folded/open stand",
+      "skus": [
+        "VL-AC01",
+        "VL-AC02",
+        "VL-AC04",
+        "VL-AC05",
+        "VL-AC06",
+        "VL-AC07",
+        "VL-AC08",
+        "GL-AC01",
+        "GL-AC02"
+      ]
+    },
+    {
+      "batch_id": "F3-B08",
+      "title": "Remaining Studio & Gaming Acoustic Hardware",
+      "count": 9,
+      "status": "queued_awaiting_pilot_approval",
+      "camera_framing": "Upright 3/4 grounded studio staging respecting wireless vs wired (USB-C DAC buds, 3.5mm TRS cans, XLR studio monitor, USB-C desk mic, Bluetooth bar, USB-A/C gaming headsets)",
+      "skus": [
+        "EC-AU01",
+        "EC-AU02",
+        "EC-AU04",
+        "EC-AU05",
+        "EC-AU06",
+        "EC-AU07",
+        "EC-AU08",
+        "FG-AU01",
+        "FG-AU02"
+      ]
     }
   ]
 }

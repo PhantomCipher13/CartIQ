@@ -22,7 +22,7 @@ Synthesizing the Dec 3 blueprints (`#F4F5F7` sparse dotted porcelain light cards
 assets/
 └── masters/                                  # Archival uncompressed studio sources (not served over web)
     └── <SKU>/
-        ├── master.png                        # Master frame (>= 1600x1200 PNG, original aspect)
+        ├── master.png                        # Archival studio master (actual native 1152x864 PNG; 1600x1200 aspirational target NOT artificially upscaled)
         └── prompt_provenance.json            # Exact prompt, spec tags, generator/photographer & synthetic license
 
 shop/static/shop/img/
@@ -30,11 +30,11 @@ shop/static/shop/img/
 │   hub.svg, laptop.svg, mouse.svg, storage.svg  # Non-photo fallback placeholders (excluded from photo %)
 ├── products/                                 # Legacy academic JPGs (L1, L2, M2, H1, S1)
 └── catalog/                                  # Drop-in SKU-keyed optimized static asset store
-    ├── manifest.json                         # Machine-readable registry for all 95 SKUs (dimensions, hashes, provenance)
+    ├── manifest.json                         # Machine-readable registry for all 95 SKUs + 8 F3 batch queues
     └── <SKU>/                                # Automatically discovered by imagery.py (0 template edits / 0 DB resets)
         ├── card.webp                         # Catalogue & Home 4:3 card (960x720 WebP, <= 250 KB)
         ├── thumb.webp                        # Canvas, Smart Bag, Overlay, Studio 1:1 thumbnail (480x480 WebP, <= 90 KB)
-        ├── hero.webp                         # Product Detail spotlight (1600x1200 WebP, <= 450 KB)
+        ├── hero.webp                         # Product Detail spotlight (native 1152x864 WebP <= 450 KB; downscaled/exact from master, zero upscaling)
         └── gallery/
             ├── 01.webp                       # Port / fastener macro (1200x900 WebP, <= 300 KB)
             └── 02.webp                       # Secondary ergonomic / open-interior view (1200x900 WebP, <= 300 KB)

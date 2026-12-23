@@ -26,6 +26,7 @@ from shop.services.imagery import (
     CATALOG_FS_ROOT,
     CATALOG_MANIFEST_PATH,
     EXPLICIT_SKU_IMAGES,
+    MASTER_FS_ROOT,
     VARIANT_CANDIDATES,
     get_product_gallery_urls,
     resolve_product_image,
@@ -128,15 +129,17 @@ def validate_catalogue_assets(
     catalog_root: Optional[Path] = None,
     manifest_path: Optional[Path] = None,
     static_root: Optional[Path] = None,
+    master_root: Optional[Path] = None,
     strict_completed: bool = False,
 ) -> Dict[str, Any]:
     """
     Validate all active product images, catalog SKU asset folders, manifest consistency,
-    duplicate binaries, file sizes/dimensions, and placeholder honesty.
+    duplicate binaries, file sizes/dimensions, anti-upscaling invariants, and placeholder honesty.
     """
     cat_root = catalog_root or CATALOG_FS_ROOT
     m_path = manifest_path or (cat_root / 'manifest.json' if catalog_root else CATALOG_MANIFEST_PATH)
     s_root = static_root or STATIC_ROOT
+    mas_root = master_root or MASTER_FS_ROOT
 
     errors: List[str] = []
     warnings: List[str] = []
@@ -198,6 +201,7 @@ def validate_catalogue_assets(
             catalog_sku_dirs.append(sku_name)
             if valid_sku_universe and sku_name not in valid_sku_universe:
                 errors.append(f'Unrecognized catalog directory for unknown SKU: {sku_name}')
+            sku_hero_size = None
             for item in sorted(child.iterdir()):
                 if item.is_file():
                     if item.name not in allowed_top_filenames:
@@ -207,6 +211,8 @@ def validate_catalogue_assets(
                     meta = _inspect_raster_file(item, role=role, context_label=f'{sku_name}/{item.name}', errors=errors, warnings=warnings)
                     if meta:
                         hash_to_skus.setdefault(meta['sha256'], []).append(f'{sku_name}/{item.name}')
+                        if role == 'hero':
+                            sku_hero_size = (meta['width'], meta['height'])
                 elif item.is_dir() and item.name == 'gallery':
                     for gfile in sorted(item.iterdir()):
                         if not gfile.is_file():
@@ -220,6 +226,20 @@ def validate_catalogue_assets(
                             hash_to_skus.setdefault(meta['sha256'], []).append(f'{sku_name}/gallery/{gfile.name}')
                 else:
                     errors.append(f'{sku_name}: unexpected subdirectory {item.name}')
+
+            # Anti-upscaling integrity check when archival master.png is present
+            master_png = mas_root / sku_name / 'master.png'
+            if master_png.is_file() and sku_hero_size is not None:
+                try:
+                    with Image.open(master_png) as mim:
+                        mw, mh = mim.size
+                    hw, hh = sku_hero_size
+                    if hw > mw or hh > mh:
+                        errors.append(
+                            f'{sku_name}: hero dimensions {hw}x{hh} exceed native master {mw}x{mh} (artificial upscaling forbidden)'
+                        )
+                except (UnidentifiedImageError, OSError, ValueError) as exc:
+                    errors.append(f'{sku_name}: unreadable archival master {master_png.name}: {exc}')
 
     # 3. Validate legacy curated SKU studio images on disk
     for leg_sku, rel_static in EXPLICIT_SKU_IMAGES.items():

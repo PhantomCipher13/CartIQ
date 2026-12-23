@@ -131,3 +131,57 @@ class StageF1AssetPipelineTests(TestCase):
             self.assertIn('below minimum', err_blob)
             self.assertIn('corrupted', err_blob)
             self.assertIn('UNKNOWN-SKU-99', err_blob)
+
+    def test_honest_1152x864_resolution_and_72_sku_controlled_batch_plan(self):
+        manifest = json.loads(CATALOG_MANIFEST_PATH.read_text(encoding='utf-8'))
+
+        # Honest native 1152x864 master/hero recording without artificial upscaling
+        std = manifest['studio_standards']
+        self.assertEqual(std['master']['actual_native_size'], [1152, 864])
+        self.assertFalse(std['master']['upscaled'])
+        self.assertEqual(std['hero']['actual_native_size'], [1152, 864])
+        self.assertFalse(std['hero']['upscaled'])
+
+        # Controlled 72-SKU Stage F3 batch partition (8-12 per batch, 0 pilot overlap)
+        batches = manifest.get('production_batches', [])
+        self.assertEqual(len(batches), 8)
+        pilot_set = set(manifest['pilot_skus'])
+        exhibition_skus = {e['sku'] for e in manifest['skus'] if e.get('dataset') == 'exhibition'}
+
+        queued_all = []
+        for batch in batches:
+            self.assertTrue(8 <= len(batch['skus']) <= 12, f"Batch {batch['batch_id']} size {len(batch['skus'])} outside 8-12")
+            self.assertEqual(batch['count'], len(batch['skus']))
+            self.assertEqual(batch['status'], 'queued_awaiting_pilot_approval')
+            queued_all.extend(batch['skus'])
+
+        self.assertEqual(len(queued_all), 72)
+        self.assertEqual(len(set(queued_all)), 72)
+        self.assertTrue(pilot_set.isdisjoint(set(queued_all)))
+        self.assertEqual(pilot_set | set(queued_all), exhibition_skus)
+
+        # Anti-upscaling check: hero exceeding master dimensions must be flagged
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            s_root = Path(tmp_dir) / 'static'
+            c_root = s_root / 'shop' / 'img' / 'catalog'
+            m_root = Path(tmp_dir) / 'masters'
+            c_root.mkdir(parents=True, exist_ok=True)
+            for svg_name in ('audio.svg', 'bag.svg', 'cable.svg', 'charger.svg', 'hub.svg', 'laptop.svg', 'mouse.svg', 'storage.svg'):
+                sp = s_root / 'shop' / 'img' / svg_name
+                sp.parent.mkdir(parents=True, exist_ok=True)
+                sp.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>', encoding='utf-8')
+            for idx, leg_path in enumerate(EXPLICIT_SKU_IMAGES.values()):
+                _save_webp(s_root / leg_path, size=(600 + idx, 450), color=(200 + idx, 200, 200))
+            (c_root / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+
+            _save_webp(m_root / 'NV-LP02' / 'master.png', size=(1152, 864), color=(240, 240, 240))
+            _save_webp(c_root / 'NV-LP02' / 'hero.webp', size=(1600, 1200), color=(240, 240, 240))
+
+            rep = validate_catalogue_assets(
+                catalog_root=c_root,
+                manifest_path=c_root / 'manifest.json',
+                static_root=s_root,
+                master_root=m_root,
+            )
+            self.assertFalse(rep['structural_ok'])
+            self.assertTrue(any('artificial upscaling forbidden' in e for e in rep['errors']))

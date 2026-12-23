@@ -7,12 +7,12 @@ provenance-tracked URLs per SKU and supports dropping web-optimized assets into
 `shop/static/shop/img/catalog/<SKU>/` with zero template edits or database resets.
 
 Asset Production Directory Structure:
-    assets/masters/<SKU>/master.png        Archival full-resolution studio masters
+    assets/masters/<SKU>/master.png        Archival native studio masters (actual 1152x864 4:3 PNG; never upscaled)
     assets/masters/<SKU>/prompt_provenance.json
     shop/static/shop/img/catalog/manifest.json
-    shop/static/shop/img/catalog/<SKU>/card.webp   (4:3 catalogue card, ~960x720)
-    shop/static/shop/img/catalog/<SKU>/thumb.webp  (1:1 Smart Bag / Canvas thumb, ~480x480)
-    shop/static/shop/img/catalog/<SKU>/hero.webp   (Detail spotlight, ~1600x1200)
+    shop/static/shop/img/catalog/<SKU>/card.webp   (4:3 catalogue card, 960x720)
+    shop/static/shop/img/catalog/<SKU>/thumb.webp  (1:1 Smart Bag / Canvas thumb, 480x480)
+    shop/static/shop/img/catalog/<SKU>/hero.webp   (Detail spotlight, native 1152x864 4:3)
     shop/static/shop/img/catalog/<SKU>/gallery/    (Optional numbered gallery *.webp/*.jpg)
 
 Resolution precedence (per variant 'card' | 'thumb' | 'hero'):

@@ -8,7 +8,7 @@
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, and Stage F2 pilot items are **RESOLVED**, covered by **`174 / 174` passing automated tests** (`152` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`: `8/80` exhibition pilot photos, `72/80` awaiting mass batch after contact sheet review; `5/15` academic curated photos).
+- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, and Stage F2 pilot items are **RESOLVED**, covered by **`175 / 175` passing automated tests** (`153` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`: `8/80` exhibition pilot photos at native `1152x864` master resolution without artificial upscaling, `72/80` organized into `8` queued batches in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md); `5/15` academic curated photos).
 - Note for upcoming full storefront visual pass: `.product-card-img-wrap` in Catalogue/Product Detail (`#F1F5F9` padding box) subtly frames the `#F2F3F5` pilot cyclorama; widening the image box to bleed seamlessly with `#F2F3F5` will polish cards further during the storefront redesign sprint.
 - See [`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md) for the **390px Mobile UX Audit** items scheduled for the dedicated visual redesign sprint.
 - See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) and [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png) for exact per-SKU asset status.
