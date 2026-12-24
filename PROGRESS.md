@@ -20,6 +20,19 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Manual Review & Visual Redesign Backlog (`2026-12-24`)
+
+Date: `2026-12-24` / Branch: `frontend-redesign` / Status: **Backlog Recorded in `docs/VISUAL_REDESIGN_BACKLOG.md` — Strictly Gated Behind Stage F3 (`72`-SKU Photography)**
+
+1. **Preserved Positive Baseline**: Confirmed manual user approval of the **Smart Bag** experience (`/cart/`, `/cart/swap/`, `/cart/overlay/`) — all functionality, compatibility warnings, Smart Swap, locks, 5-state budget controls, Before/After optimization previews, and bundles stay intact.
+2. **Visual Redesign Backlog ([`docs/VISUAL_REDESIGN_BACKLOG.md`](docs/VISUAL_REDESIGN_BACKLOG.md))**:
+   - De-Bootstrap complete theme toward Dec 3 PDFs (`Screenshot 2026-12-03 203710.pdf` & `Screenshot 2026-12-03 204752.pdf`): Nothing industrial minimalism + Apple hardware presentation (`floating navbar`, dot grids, seamless `#F2F3F5` media framing, zero card-in-card / pill / gradient clutter).
+   - **Canvas Overhaul (`CVS-01..CVS-09`)**: Dominant primary anchor, prominent attached product photography, improved node layout & connector routing without overlaps, clear `compatible`/`incompatible`/`unknown` semantics, zoom/fit-to-view controls, telemetry isolated from default shopper UI, and independent mobile interaction.
+   - **Smart Bag Polish (`SB-01..SB-05`) & Studio (`STD-01`)**: Visual hierarchy, typography, product media sizing, budget indicator polish, bottom mobile sticky bar + `390px` tab wrapping fix.
+3. **Mandatory Execution Order**: Complete approved `72`-SKU photography (`F3-B01..B08` after contact sheet sign-off) **first**, then execute Visual Redesign (`Stage G1–G4`) without rewriting verified backend services.
+
+---
+
 ## Session handoff — Stage F2: Pilot Product Photography (`2026-12-23`)
 
 Date: `2026-12-23` / Branch: `frontend-redesign` / Status: **Stage F2 Verified — 8/8 Pilot Masters & Derivatives Integrated, 174/174 Tests + Offline Chromium E2E PASS (Awaiting Contact Sheet Review)**

@@ -1,9 +1,9 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Stage F2 — Pilot Product Photography (`2026-12-23`)  
+> **Updated By**: Manual User Review & Visual Redesign Backlog (`2026-12-24`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (continuing from `514cb54` Stage F1 checkpoint)  
+> **Repository Branch**: `frontend-redesign` (continuing from `5f32208` synced Stage F2/F3 prep checkpoint)  
 > **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
 
 ---
@@ -12,9 +12,11 @@
 
 - **Active Local Workspace**: `CartIQ_Antigravity_Kit/` (repository root)
 - **Active Branch**: `frontend-redesign`
-- **Prior Verified Checkpoints**: `514cb54` (Stage F1 Asset Pipeline), `a948948` (Stage E + E0), `3f32ef4` (Stage D Canvas V1), `f112d63` (Stage C Performance & Exhibition DB), `0b5d8f2` (Stage B 80-SKU Ecosystem), `609829d` (Stage A Faculty Completion), `c066d30` (Recovery)
+- **Prior Verified Checkpoints**: `5f32208` (Native `1152x864` spec + `72`-SKU Batch Plan), `c8c37eb` (Stage F2 8-SKU Pilot Photos), `514cb54` (Stage F1 Asset Pipeline), `a948948` (Stage E + E0), `3f32ef4` (Stage D Canvas V1), `f112d63` (Stage C), `0b5d8f2` (Stage B), `609829d` (Stage A), `c066d30` (Recovery)
 - **Recent Commit History**:
-  - `c8c37eb` + Staging Follow-up (`frontend-redesign`): `8/8` Pilot studio photography (`1152x864` native masters documented honestly without artificial upscaling), WebP derivatives (`card`/`thumb`/`hero`), [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png), controlled `72`-SKU production batch plan (`8` batches of `8–10` SKUs) in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md), `8/80` (`10.0%`) verified exhibition coverage (`0` validator errors), **`175 / 175` tests**, and offline Chrome E2E across `1440px`/`390px`
+  - **Manual Review & Backlog (`frontend-redesign`)**: Recorded [`docs/VISUAL_REDESIGN_BACKLOG.md`](docs/VISUAL_REDESIGN_BACKLOG.md) preserving Smart Bag logic while specifying Dec 3 PDF industrial-minimalist theme overhaul (`Stage G1–G4`), dominant-primary Canvas visual redesign (`CVS-01..CVS-09`), Smart Bag visual/mobile refinement (`SB-01..SB-05`), and strict gate order (`Stage F3 72-SKU Photography -> Full Visual Redesign`).
+  - `5f32208` (`frontend-redesign`): Honest `1152x864` native master resolution + anti-upscale validator + `8` controlled batches (`72` SKUs) in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md) (`175 / 175` tests)
+  - `c8c37eb` (`frontend-redesign`): `8/8` Pilot studio photography (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`), WebP derivatives (`card`/`thumb`/`hero`), [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png), offline Chrome E2E (`1440px`/`390px`)
   - `514cb54` (frontend-redesign): Stage F1 — Scalable SKU asset pipeline (`shop/static/shop/img/catalog/<SKU>/`, `assets/masters/<SKU>/`, 95-SKU `manifest.json`), variant-aware `imagery.py`, 8-brand art direction & pilot prompts, `manage.py validate_assets`, `390px` mobile UX audit, **`174 / 174` tests**
   - `a948948` (frontend-redesign): Stage E & E0 — Intelligent **Smart Bag**, **Three-Strategy Decision Studio**, **Smart Bag Navbar Overlay**, env-aware & `DEBUG`-gated `ShopLoginView` + `recover_demo_accounts`, centralized SKU imagery + `docs/ASSET_COVERAGE_REPORT.md`, `start_exhibition.ps1`/`.bat`, **`170 / 170` tests**
   - `3f32ef4` (frontend-redesign): Stage D Interactive **CartIQ Canvas V1** (`/canvas/`, `/canvas/evaluate/`, `/canvas/optimize/`), 3-pane dot-matrix workspace, stateless evaluation (`4` queries) & lock-preserving optimization preview, shared `classify_budget_status` + `score_eligible_recommendations`, hardened `cart_add_bundle` conflict/rollback safety, booth kiosk draft isolation, responsive `1440`/`768`/`390` polish, and **`154/154` tests**

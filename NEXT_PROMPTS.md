@@ -1,6 +1,7 @@
 # CartIQ — Ready-to-Use Gemini Continuation Prompts
 
-Use these prompts sequentially on the `frontend-redesign` branch after reading `AGENTS.md`, `GEMINI_HANDOVER.md`, `FACULTY_REQUIREMENTS_MATRIX.md`, `INNOVATION_VILLAGE_ROADMAP.md`, and `PROGRESS.md`. **Prompt 0 (Pre-Pass 03 Remediation Sprint) was COMPLETED on `2026-12-16`**, so start cleanly with **Prompt 1 (Pass 03 — Catalogue & Product Detail Experience)** while also incorporating the faculty/Innovation Village aesthetic blueprint from `Screenshot 2026-12-03 203710.pdf` and `Screenshot 2026-12-03 204752.pdf`.
+> **Stage Update (`2026-12-24`)**: Stages **C**, **D** (Canvas V1), **E/E0** (Smart Bag + 3-Strategy Decision Studio + Auth/Imagery Stabilization), and **F1/F2** (Asset Pipeline + 8-SKU Pilot) are now **COMPLETE**.  
+> **Active Execution Order**: Follow [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md) (remaining `72` SKU photos **after** pilot contact sheet approval) and [`docs/VISUAL_REDESIGN_BACKLOG.md`](docs/VISUAL_REDESIGN_BACKLOG.md) (`Stage G1–G4` Canvas, Smart Bag & Dec 3 PDF visual redesign). The legacy Pass 03–06 drafts below are retained only as historical context.
 
 ---
 
