@@ -1,0 +1,48 @@
+{
+  "sku": "NV-LP03",
+  "name": "NOVA Studio 15.6 Workstation",
+  "brand": "NOVA",
+  "category": "laptops",
+  "stage": "F3_B01",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b01_nv_lp03_master_1798461689007.jpg",
+  "prompt_summary": "NOVA Studio 15.6 Workstation (15.6\" #686E78 dark charcoal-titanium slab chassis with side speaker grilles, #F2F3F5 matte porcelain sweep, left-front 3/4 orthographic view, left-edge HDMI + USB-A + 2x USB-C + 3.5mm jack, deep slate gradient display, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/NV-LP03/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "c1d85f73caf261ca03fe50637700b5046f277be2d2fdc8e839375b28c7978af0"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/NV-LP03/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 25.67,
+      "sha256": "ae4592a1122615adacea39604dde94dc0ef20feddac9cac6af55125f16f4327f"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/NV-LP03/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 9.83,
+      "sha256": "e3a61fbc98acfaec622f4b6e8fd93b0127311b2fb69d52dfdf71f128ec04eb91"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/NV-LP03/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 34.96,
+      "sha256": "14992d0e416ae15a32de5f5051531c3c48229198c6b5a37c276d8f63226d8a36"
+    }
+  }
+}

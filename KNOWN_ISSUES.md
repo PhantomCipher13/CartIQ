@@ -1,18 +1,18 @@
 # CartIQ — Known Issues, Risk Matrix & Audit Findings
 
-**Updated Date**: 2026-12-24 (Manual User Review & Visual Redesign Backlog Recorded)  
+**Updated Date**: 2026-12-28 (Stage F3-B01 Core & Gaming Laptops I Completed)  
 **Branch**: `frontend-redesign`  
-**Audit Conducted By**: Manual User Review + Stage F1/F2 Asset & UX Verification
+**Audit Conducted By**: Stage F3-B01 Production + Asset & Offline Browser Verification
 
 ---
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, and Stage F2 pilot items are **RESOLVED**, covered by **`175 / 175` passing automated tests** (`153` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`: `8/80` exhibition pilot photos at native `1152x864` master resolution without artificial upscaling, `72/80` organized into `8` queued batches in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md); `5/15` academic curated photos).
-- Note for upcoming full storefront visual pass: `.product-card-img-wrap` in Catalogue/Product Detail (`#F1F5F9` padding box) subtly frames the `#F2F3F5` pilot cyclorama; widening the image box to bleed seamlessly with `#F2F3F5` will polish cards further during the storefront redesign sprint.
+- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, Stage F2 pilot, and **Stage F3-B01** items are **RESOLVED**, covered by **`175 / 175` passing automated tests** (`153` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`: `16/80` exhibition photos — `8` F2 Pilot + `8` F3-B01 — at native `1152x864` master resolution without artificial upscaling, `64/80` remaining across `7` queued batches `F3-B02..F3-B08` in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md); `5/15` academic curated photos).
+- Note for upcoming full storefront visual pass: `.product-card-img-wrap` in Catalogue/Product Detail (`#F1F5F9` padding box) subtly frames the `#F2F3F5` studio cyclorama; widening the image box to bleed seamlessly with `#F2F3F5` will polish cards further during the storefront redesign sprint.
 - See [`docs/VISUAL_REDESIGN_BACKLOG.md`](docs/VISUAL_REDESIGN_BACKLOG.md) for the prioritized Canvas (`CVS-01..CVS-09`), Smart Bag (`SB-01..SB-05`), Decision Studio (`STD-01`), and Dec 3 PDF storefront redesign requirements (`Stage G1–G4`), strictly gated behind Stage F3 `72`-SKU photography completion.
 - See [`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md) for the **390px Mobile UX Audit** items scheduled for the dedicated visual redesign sprint.
-- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md) and [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png) for exact per-SKU asset status.
+- See [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md), [`docs/stage_f2_pilot_contact_sheet.png`](docs/stage_f2_pilot_contact_sheet.png), and [`docs/stage_f3_b01_contact_sheet.png`](docs/stage_f3_b01_contact_sheet.png) for exact per-SKU asset status.
 
 ---
 

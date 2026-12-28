@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
-  "stage": "F2_pilot_completed",
+  "pilot_approved": true,
+  "stage": "F3_B01_completed",
   "studio_standards": {
     "master": {
       "format": "PNG",
@@ -134,7 +135,7 @@
       "name": "NOVA Core 14 Air USB-C",
       "brand": "NOVA",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -163,9 +164,40 @@
         "weight_kg": 1.28
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_nv_lp01_master_1798461642259.jpg",
+        "prompt_summary": "NOVA Core 14 Air USB-C (14.0\" ultra-slim anodized slate-titanium wedge unibody, #F2F3F5 seamless matte porcelain sweep, 110-deg left-front 3/4 orthographic studio view, left-edge ports strictly 2x USB-C + 3.5mm jack, silk wave monochrome matte display, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/NV-LP01/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 29.46,
+            "sha256": "8181ba9347188fbc008fd3a434c754319095f898199fbbf3535b28a0d3a9cacf"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/NV-LP01/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 10.88,
+            "sha256": "47567983b7092b6a735102f09b36611a8392bbd569002d533f5a7236d84b70fd"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/NV-LP01/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 36.86,
+            "sha256": "6406b132dcff51643109b8a3715d651c35e26b540551771c0a41aa559d08b1c9"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -249,7 +281,7 @@
       "name": "NOVA Studio 15.6 Workstation",
       "brand": "NOVA",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -280,9 +312,40 @@
         "weight_kg": 1.78
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_nv_lp03_master_1798461689007.jpg",
+        "prompt_summary": "NOVA Studio 15.6 Workstation (15.6\" #686E78 dark charcoal-titanium slab chassis with side speaker grilles, #F2F3F5 matte porcelain sweep, left-front 3/4 orthographic view, left-edge HDMI + USB-A + 2x USB-C + 3.5mm jack, deep slate gradient display, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/NV-LP03/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 25.67,
+            "sha256": "ae4592a1122615adacea39604dde94dc0ef20feddac9cac6af55125f16f4327f"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/NV-LP03/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 9.83,
+            "sha256": "e3a61fbc98acfaec622f4b6e8fd93b0127311b2fb69d52dfdf71f128ec04eb91"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/NV-LP03/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 34.96,
+            "sha256": "14992d0e416ae15a32de5f5051531c3c48229198c6b5a37c276d8f63226d8a36"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -292,7 +355,7 @@
       "name": "NOVA Apex 16 Titanium",
       "brand": "NOVA",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -322,9 +385,40 @@
         "weight_kg": 1.55
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_nv_lp04_master_1798461708073.jpg",
+        "prompt_summary": "NOVA Apex 16 Titanium (16.0\" raw warm-silver bead-blasted Grade titanium unibody with near-borderless display, #F2F3F5 matte porcelain sweep, left-front 3/4 orthographic view, left-edge strictly 2x USB-C/Thunderbolt 4 ONLY, no 3.5mm/USB-A/HDMI, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/NV-LP04/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 27.4,
+            "sha256": "9526d03e537c6b0d0d30154e884b4535efa0b4d4d7133677e0247c5ed7993890"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/NV-LP04/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 10.48,
+            "sha256": "42cc77ef6f729e047af4ab172a93a2131815210e70157849d5b247dc8176038b"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/NV-LP04/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 36.18,
+            "sha256": "8afef41f56891611efa760245d0dfc91ce612d85f453135bec6234676d4a9e92"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -334,7 +428,7 @@
       "name": "NOVA Feather 13.3 Lite",
       "brand": "NOVA",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -364,9 +458,40 @@
         "weight_kg": 1.09
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_nv_lp05_master_1798461759974.jpg",
+        "prompt_summary": "NOVA Feather 13.3 Lite (13.3\" #969BA3 light silver-titanium compact unibody with edge-to-edge keyboard, #F2F3F5 matte porcelain sweep, left-front 3/4 orthographic view, left-edge compact HDMI + USB-A + 1x USB-C + 3.5mm jack, ash-silver gradient wave display, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/NV-LP05/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 27.29,
+            "sha256": "6c3f3c89ffc81c680494f9dc3464886b975c21398332dd31d753cc1cfe9e5945"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/NV-LP05/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 10.61,
+            "sha256": "2958cf9ae58c5a19e8278701121a3f797320a64cf2b82d6c87385dd472346d73"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/NV-LP05/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 36.0,
+            "sha256": "77720eb6936c6d68fc2053110f570c11fc2ead6764956a0e34eedcd4aa43ef31"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -376,7 +501,7 @@
       "name": "FORGE Strike 15.6 GTX",
       "brand": "FORGE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -407,9 +532,40 @@
         "weight_kg": 2.25
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_fg_lp01_master_1798461819728.jpg",
+        "prompt_summary": "FORGE Strike 15.6 GTX (15.6\" tungsten-slate/forged-carbon chassis with sculpted rear thermal shelf & louvers, #F2F3F5 matte porcelain sweep, cool-white backlit keyboard, zero RGB, left-edge circular 180W DC barrel jack + HDMI + USB-A + USB-C + 3.5mm jack, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/FG-LP01/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 31.24,
+            "sha256": "7c3995592d4d0a72370c2ae5e3ba9a837da78fb6539d81a7530d8fa70afbd151"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/FG-LP01/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 11.3,
+            "sha256": "591f95ec7bf29d273a50ed64a14634937be07bd29d33e39d826405a3c0766bde"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/FG-LP01/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 42.19,
+            "sha256": "b44cc88d9c9e2c3129f309309d508daab0bda1707d77d20cad99e806d4f02bf5"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -419,7 +575,7 @@
       "name": "FORGE Vektor 16 OLED",
       "brand": "FORGE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -452,9 +608,40 @@
         "weight_kg": 2.1
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_fg_lp02_master_1798461920204.jpg",
+        "prompt_summary": "FORGE Vektor 16 OLED (slimmer 16.0\" forged-carbon/tungsten-slate unibody, deep-black 16:10 OLED vector ridge display, #F2F3F5 matte porcelain sweep, zero RGB, left-edge oval Thunderbolt 4 USB-C + HDMI + USB-A + 3.5mm jack, no DC barrel jack, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/FG-LP02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 47.95,
+            "sha256": "20ffc11cd97e933bebe2fc8a16dcd8048c4bed0b7c78b46b25d07b051d382a02"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/FG-LP02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 13.97,
+            "sha256": "0f106f9eb9a1b3ac289119befe0249148e442c60d94ede767759d4d4c0ed764b"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/FG-LP02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 64.64,
+            "sha256": "e5b188ce511b6fa7fac347d5b8bcc3e76f52358b8406587481f1702e7ecbb927"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -464,7 +651,7 @@
       "name": "FORGE Titan 17.3 Esports",
       "brand": "FORGE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -496,9 +683,40 @@
         "weight_kg": 2.85
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_fg_lp03_master_1798461943046.jpg",
+        "prompt_summary": "FORGE Titan 17.3 Esports (massive 17.3\" armored tungsten/forged-carbon chassis, deep dual rear exhaust shelf, full numpad keyboard, #F2F3F5 matte porcelain sweep, zero RGB, left-edge rugged 240W DC barrel jack + louvers + HDMI + USB-A + TB4 USB-C + 3.5mm jack, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/FG-LP03/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 28.71,
+            "sha256": "900de4fcd33ae3a946a155df25be6b05084bf981fe1e960cd72c6e06aa41a223"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/FG-LP03/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 10.36,
+            "sha256": "ec26782a94e344204710a84a4ac9d2efaa9919e7c71cea86908ab712d5cbcd2e"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/FG-LP03/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 38.88,
+            "sha256": "d197a52fa0ee618af2a38b20e88d3ce0eccfdd2fcf40e4d5eb056f4b208fa450"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -508,7 +726,7 @@
       "name": "FORGE Scout 14 Compact",
       "brand": "FORGE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b01_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -539,9 +757,40 @@
         "weight_kg": 1.62
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b01",
+        "source_artifact": "b01_fg_lp04_master_1798461976662.jpg",
+        "prompt_summary": "FORGE Scout 14 Compact (14.0\" stealth forged-carbon compact gaming laptop, concealed rear hinge vent, zero RGB, #F2F3F5 matte porcelain sweep, left-edge strictly 2x USB-C/TB4 + 1x USB-A + 3.5mm jack, no HDMI, no DC barrel jack, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/FG-LP04/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 25.09,
+            "sha256": "7c5450f3c437b8a8151b48a592912ce2d9a7248fac84ce9442ce408870f031a0"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/FG-LP04/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 9.51,
+            "sha256": "9a92098ae41dd1b62f553cd4a1230f9eed8e95e0cb59548c81c7981b003bdff2"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/FG-LP04/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 33.69,
+            "sha256": "fb04bfc41556ddf4993e11cf2f21075a1b47fadc95a7a95709d2a6958faa4238"
+          }
+        }
       },
       "production_batch": "F3-B01"
     },
@@ -3312,7 +3561,7 @@
       "batch_id": "F3-B01",
       "title": "Core & Gaming Laptops I (Workstations & Performance Rigs)",
       "count": 8,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "completed",
       "camera_framing": "110-degree open 3/4 left-front orthographic resting cleanly on #F2F3F5 sweep; sharp left-edge port clarity",
       "skus": [
         "NV-LP01",
@@ -3329,7 +3578,7 @@
       "batch_id": "F3-B02",
       "title": "Creator & Campus Laptops + Creator TB4 Docks",
       "count": 9,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "110-degree 3/4 open laptops showing SD reader / port isolation; 35-degree desktop billet slab profile for docks",
       "skus": [
         "FG-LP05",
@@ -3347,7 +3596,7 @@
       "batch_id": "F3-B03",
       "title": "Remaining Precision, Ergonomic & Gaming Mice",
       "count": 10,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "Elevated 45-degree or low-angle 3/4 hero profile differentiating wired USB-A, wired USB-C, USB-A nano dongle, and cableless Bluetooth",
       "skus": [
         "PL-MS01",
@@ -3366,7 +3615,7 @@
       "batch_id": "F3-B04",
       "title": "Remaining Carry Sleeves, Briefcases & Backpacks",
       "count": 9,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "Standing upright 3/4 architectural packshot showing proportional size tiers (13.3\" sleeve -> 15.6\" brief/pack -> 17.3\" vault)",
       "skus": [
         "TR-BG01",
@@ -3384,7 +3633,7 @@
       "batch_id": "F3-B05",
       "title": "Remaining USB-A, USB-C, Dual-4K, TB4 & Media Hubs",
       "count": 9,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "Top-front 35-degree isometric highlighting exact host plug (USB-A vs USB-C vs TB4) and outward port strip",
       "skus": [
         "PL-HB01",
@@ -3402,7 +3651,7 @@
       "batch_id": "F3-B06",
       "title": "Remaining NVMe SSDs, USB-A HDDs & SD Media Cards",
       "count": 9,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "Diagonal 35-degree flat-lay studio composition distinguishing mechanical HDD bulk, pocket NVMe slabs, TB4 dual-bay array, and flat SD cards",
       "skus": [
         "PL-ST01",
@@ -3420,7 +3669,7 @@
       "batch_id": "F3-B07",
       "title": "Remaining GaN Power Bricks, Shielded Cables & Stand",
       "count": 9,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "Standing isometric GaN blocks scaled cleanly by wattage (45W/65W/140W), coiled aramid cables showing exact plugs (USB-C, TB4, USB-A, Lightning), and folded/open stand",
       "skus": [
         "VL-AC01",
@@ -3438,7 +3687,7 @@
       "batch_id": "F3-B08",
       "title": "Remaining Studio & Gaming Acoustic Hardware",
       "count": 9,
-      "status": "queued_awaiting_pilot_approval",
+      "status": "queued_awaiting_batch_approval",
       "camera_framing": "Upright 3/4 grounded studio staging respecting wireless vs wired (USB-C DAC buds, 3.5mm TRS cans, XLR studio monitor, USB-C desk mic, Bluetooth bar, USB-A/C gaming headsets)",
       "skus": [
         "EC-AU01",
@@ -3452,5 +3701,6 @@
         "FG-AU02"
       ]
     }
-  ]
+  ],
+  "b01_completed": true
 }

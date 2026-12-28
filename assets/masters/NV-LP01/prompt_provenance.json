@@ -1,0 +1,48 @@
+{
+  "sku": "NV-LP01",
+  "name": "NOVA Core 14 Air USB-C",
+  "brand": "NOVA",
+  "category": "laptops",
+  "stage": "F3_B01",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b01_nv_lp01_master_1798461642259.jpg",
+  "prompt_summary": "NOVA Core 14 Air USB-C (14.0\" ultra-slim anodized slate-titanium wedge unibody, #F2F3F5 seamless matte porcelain sweep, 110-deg left-front 3/4 orthographic studio view, left-edge ports strictly 2x USB-C + 3.5mm jack, silk wave monochrome matte display, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/NV-LP01/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "02cdc7e00ab84f71de60660b3da330822104ae0c33c938c191509a80b9f28169"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/NV-LP01/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 29.46,
+      "sha256": "8181ba9347188fbc008fd3a434c754319095f898199fbbf3535b28a0d3a9cacf"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/NV-LP01/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 10.88,
+      "sha256": "47567983b7092b6a735102f09b36611a8392bbd569002d533f5a7236d84b70fd"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/NV-LP01/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 36.86,
+      "sha256": "6406b132dcff51643109b8a3715d651c35e26b540551771c0a41aa559d08b1c9"
+    }
+  }
+}

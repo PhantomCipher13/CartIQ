@@ -1,10 +1,24 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-23 (Stage F2 Pilot + Batch Preparation Checkpoint)  
+**Execution Date**: 2026-12-28 (Stage F3-B01 Core & Gaming Laptops I Completion)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
 **Total Automated Tests Passed**: **175 / 175 tests (100% Pass Rate)** (`153` Django tests + `22` Phase 00 pure-Python tests)  
-**Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`, plus `7d_stage_f2_pilot_imagery_all_8_skus`: PASS)**
+**Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`, plus `7d_stage_f2_pilot_imagery_all_8_skus`: PASS & `7e_stage_f3_b01_imagery_all_8_skus`: PASS)**
+
+---
+
+## 0D. Stage F3-B01 Core & Gaming Laptops I Photography Summary (`2026-12-28`)
+
+- **Authorization Gate Executed**: Following visual approval of the Stage F2 Pilot contact sheet, executed ONLY Batch `F3-B01` (`8` SKUs: `NV-LP01`, `NV-LP03`, `NV-LP04`, `NV-LP05`, `FG-LP01`, `FG-LP02`, `FG-LP03`, `FG-LP04`); remaining batches `F3-B02`..`F3-B08` (`64` SKUs) remain strictly `queued_awaiting_batch_approval`.
+- **Master & Derivative Assets (`100%` Verified via `manage.py validate_assets`)**:
+  - `assets/masters/<SKU>/master.png` (`1152x864` native 4:3 PNG — never upscaled) + `prompt_provenance.json`
+  - `shop/static/shop/img/catalog/<SKU>/`: `card.webp` (`960x720`, `25.09–47.95 KB`), `thumb.webp` (`480x480` square studio-padded, `9.51–13.97 KB`), `hero.webp` (`1152x864` native, `33.69–64.64 KB`)
+  - Contact sheet: `docs/stage_f3_b01_contact_sheet.png` (`1,016.7 KB`)
+- **`validate_assets` CLI Output**:
+  - `CARTIQ_ENV=exhibition`: `Structural Status: PASS` (`16 / 80` (`20.0%`) photographed = `8` F2 Pilot + `8` F3-B01, `64 / 80` SVG placeholders, `0` warnings, `0` errors, `0` duplicate hashes, `0` broken references; `--strict` fails honestly while `64` SVGs remain).
+  - `CARTIQ_ENV=academic`: `Structural Status: PASS` (`5 / 15` (`33.3%`) photographed, `10 / 15` SVG placeholders, `0` warnings, `0` errors).
+- **Automated & Browser Suites**: **`153 / 153` Django tests (`96.763s`) + `22 / 22` Phase 00 tests (`0.001s`) = `175 / 175` PASS**, `manage.py check` (`0` issues), `makemigrations --check` (`No changes detected`), offline Chromium E2E PASS (`7e_stage_f3_b01_imagery_all_8_skus: PASS`, desktop `1440px` + mobile `390px` captures inspected).
 
 ---
 

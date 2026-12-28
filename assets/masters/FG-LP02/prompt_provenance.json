@@ -1,0 +1,48 @@
+{
+  "sku": "FG-LP02",
+  "name": "FORGE Vektor 16 OLED",
+  "brand": "FORGE",
+  "category": "laptops",
+  "stage": "F3_B01",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b01_fg_lp02_master_1798461920204.jpg",
+  "prompt_summary": "FORGE Vektor 16 OLED (slimmer 16.0\" forged-carbon/tungsten-slate unibody, deep-black 16:10 OLED vector ridge display, #F2F3F5 matte porcelain sweep, zero RGB, left-edge oval Thunderbolt 4 USB-C + HDMI + USB-A + 3.5mm jack, no DC barrel jack, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/FG-LP02/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "b0670264f693fde4d9da1636bda94d8e4249099d46f37f62c559e334bd1d7401"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/FG-LP02/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 47.95,
+      "sha256": "20ffc11cd97e933bebe2fc8a16dcd8048c4bed0b7c78b46b25d07b051d382a02"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/FG-LP02/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 13.97,
+      "sha256": "0f106f9eb9a1b3ac289119befe0249148e442c60d94ede767759d4d4c0ed764b"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/FG-LP02/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 64.64,
+      "sha256": "e5b188ce511b6fa7fac347d5b8bcc3e76f52358b8406587481f1702e7ecbb927"
+    }
+  }
+}

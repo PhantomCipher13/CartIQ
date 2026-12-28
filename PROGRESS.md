@@ -20,6 +20,19 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage F3-B01: Core & Gaming Laptops I (`2026-12-28`)
+
+Date: `2026-12-28` / Branch: `frontend-redesign` / Status: **Stage F3-B01 Completed — `16 / 80` (`20.0%`) Exhibition Photography Integrated, `175/175` Tests + Offline Chrome E2E PASS (Awaiting B01 Contact Sheet Review Before B02)**
+
+1. **Gate Transition & Batch `F3-B01` Generation (`8` Laptop SKUs)**:
+   - Recorded Stage F2 Pilot approval (`NV-LP02`..`EC-AU03`) and generated the `8` authorized `F3-B01` laptop masters at native `1152x864`: `NV-LP01`, `NV-LP03`, `NV-LP04`, `NV-LP05` (`NOVA`) and `FG-LP01`, `FG-LP02`, `FG-LP03`, `FG-LP04` (`FORGE`), matching exact CSV port/power/bezel specs (`180W`/`240W` DC barrel jacks vs USB-C PD, `NV-LP04` jackless TB4, `FG-LP04` no HDMI) with zero external logos.
+   - Left remaining batches `F3-B02`..`F3-B08` (`64` SKUs) strictly `queued_awaiting_batch_approval` in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md) and [`manifest.json`](shop/static/shop/img/catalog/manifest.json).
+2. **Masters, WebP Derivatives, Manifest & Contact Sheet**:
+   - Archived native `1152x864` PNG masters + `prompt_provenance.json` under `assets/masters/<SKU>/` and derived `card.webp` (`960x720`, `25.09–47.95 KB`), seamlessly padded `thumb.webp` (`480x480`, `9.51–13.97 KB`), and native `hero.webp` (`1152x864`, `33.69–64.64 KB`), updated [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md), and produced [`docs/stage_f3_b01_contact_sheet.png`](docs/stage_f3_b01_contact_sheet.png).
+3. **Verification**: `validate_assets` passes cleanly (`16 / 80` (`20.0%`) photographed, `64 / 80` SVG placeholders, `0` warnings/errors/duplicates); **153/153 Django + 22/22 Phase 00 = 175/175 tests**; offline Chrome E2E verifies `7e_stage_f3_b01_imagery_all_8_skus: PASS` (`1440px` + `390px`, zero console/network errors, `0px` horizontal overflow).
+
+---
+
 ## Session handoff — Manual Review & Visual Redesign Backlog (`2026-12-24`)
 
 Date: `2026-12-24` / Branch: `frontend-redesign` / Status: **Backlog Recorded in `docs/VISUAL_REDESIGN_BACKLOG.md` — Strictly Gated Behind Stage F3 (`72`-SKU Photography)**

@@ -4,9 +4,9 @@
 
 ## 1. Executive Summary
 
-- **Exhibition Dataset (80 SKUs)**: **`8 / 80` (10.0%)** completed Stage F2 Pilot studio photographs (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`); **`72 / 80`** remaining SKUs cleanly render typed hardware SVG placeholders (`0` broken refs, `0` duplicates, `0` SVG-as-photo miscounts).
+- **Exhibition Dataset (80 SKUs)**: **`16 / 80` (`20.0%`)** completed studio photographs — `8` Stage F2 Pilot SKUs (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`) plus `8` Stage F3-B01 SKUs (`NV-LP01`, `NV-LP03`, `NV-LP04`, `NV-LP05`, `FG-LP01`, `FG-LP02`, `FG-LP03`, `FG-LP04`); **`64 / 80`** remaining SKUs cleanly render typed hardware SVG placeholders (`0` broken refs, `0` duplicates, `0` SVG-as-photo miscounts).
 - **Academic Dataset (15 SKUs)**: `5 / 15` (`33.3%`) curated studio photographs (`L1`, `L2`, `M2`, `H1`, `S1`); `10 / 15` typed SVG placeholders.
-- **Contact Sheet**: `docs/stage_f2_pilot_contact_sheet.png` displays all 8 rendered pilot SKUs with file metrics and brand/category coverage.
+- **Contact Sheets**: `docs/stage_f2_pilot_contact_sheet.png` (8 Pilot SKUs) and `docs/stage_f3_b01_contact_sheet.png` (8 Stage F3-B01 Core & Gaming Laptops I SKUs) with file metrics and hardware spec cues.
 
 ## 2. Academic Baseline Coverage (15 SKUs)
 
@@ -32,15 +32,15 @@
 
 | # | SKU | Product Name | Category | Brand | Resolved URL | Asset Status | On Disk |
 |---|---|---|---|---|---|---|---|
-| 1 | `NV-LP01` | NOVA Core 14 Air USB-C | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
+| 1 | `NV-LP01` | NOVA Core 14 Air USB-C | `laptops` | NOVA | `/static/shop/img/catalog/NV-LP01/card.webp` | Real SKU Photo (F3-B01) | Yes |
 | 2 | `NV-LP02` | NOVA Core 14 Pro TB4 | `laptops` | NOVA | `/static/shop/img/catalog/NV-LP02/card.webp` | Real SKU Photo (Pilot) | Yes |
-| 3 | `NV-LP03` | NOVA Studio 15.6 Workstation | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 4 | `NV-LP04` | NOVA Apex 16 Titanium | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 5 | `NV-LP05` | NOVA Feather 13.3 Lite | `laptops` | NOVA | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 6 | `FG-LP01` | FORGE Strike 15.6 GTX | `laptops` | FORGE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 7 | `FG-LP02` | FORGE Vektor 16 OLED | `laptops` | FORGE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 8 | `FG-LP03` | FORGE Titan 17.3 Esports | `laptops` | FORGE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 9 | `FG-LP04` | FORGE Scout 14 Compact | `laptops` | FORGE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
+| 3 | `NV-LP03` | NOVA Studio 15.6 Workstation | `laptops` | NOVA | `/static/shop/img/catalog/NV-LP03/card.webp` | Real SKU Photo (F3-B01) | Yes |
+| 4 | `NV-LP04` | NOVA Apex 16 Titanium | `laptops` | NOVA | `/static/shop/img/catalog/NV-LP04/card.webp` | Real SKU Photo (F3-B01) | Yes |
+| 5 | `NV-LP05` | NOVA Feather 13.3 Lite | `laptops` | NOVA | `/static/shop/img/catalog/NV-LP05/card.webp` | Real SKU Photo (F3-B01) | Yes |
+| 6 | `FG-LP01` | FORGE Strike 15.6 GTX | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP01/card.webp` | Real SKU Photo (F3-B01) | Yes |
+| 7 | `FG-LP02` | FORGE Vektor 16 OLED | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP02/card.webp` | Real SKU Photo (F3-B01) | Yes |
+| 8 | `FG-LP03` | FORGE Titan 17.3 Esports | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP03/card.webp` | Real SKU Photo (F3-B01) | Yes |
+| 9 | `FG-LP04` | FORGE Scout 14 Compact | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP04/card.webp` | Real SKU Photo (F3-B01) | Yes |
 | 10 | `FG-LP05` | FORGE Legacy 15.6 SE | `laptops` | FORGE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
 | 11 | `AT-LP01` | ATELIER Canvas 14 OLED | `laptops` | ATELIER | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
 | 12 | `AT-LP02` | ATELIER CineBook 16 Reference | `laptops` | ATELIER | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |

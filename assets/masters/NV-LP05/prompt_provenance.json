@@ -1,0 +1,48 @@
+{
+  "sku": "NV-LP05",
+  "name": "NOVA Feather 13.3 Lite",
+  "brand": "NOVA",
+  "category": "laptops",
+  "stage": "F3_B01",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b01_nv_lp05_master_1798461759974.jpg",
+  "prompt_summary": "NOVA Feather 13.3 Lite (13.3\" #969BA3 light silver-titanium compact unibody with edge-to-edge keyboard, #F2F3F5 matte porcelain sweep, left-front 3/4 orthographic view, left-edge compact HDMI + USB-A + 1x USB-C + 3.5mm jack, ash-silver gradient wave display, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/NV-LP05/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "8f9385d2f1742af2c1db085dc700b72001c43c200893fd842364ee342276cb79"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/NV-LP05/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 27.29,
+      "sha256": "6c3f3c89ffc81c680494f9dc3464886b975c21398332dd31d753cc1cfe9e5945"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/NV-LP05/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 10.61,
+      "sha256": "2958cf9ae58c5a19e8278701121a3f797320a64cf2b82d6c87385dd472346d73"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/NV-LP05/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 36.0,
+      "sha256": "77720eb6936c6d68fc2053110f570c11fc2ead6764956a0e34eedcd4aa43ef31"
+    }
+  }
+}

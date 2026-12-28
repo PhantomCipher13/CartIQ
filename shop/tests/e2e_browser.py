@@ -452,6 +452,14 @@ def main():
                     results,
                     screenshot_dir=args.screenshot_dir,
                 )
+                _run_stage_f3_b01_imagery_verification(
+                    cdp,
+                    base_url,
+                    check_events,
+                    wait_ready,
+                    results,
+                    screenshot_dir=args.screenshot_dir,
+                )
 
             # Tablet (768px) & Multi-Width Mobile (320, 360, 390, 430) Verification
             responsive_preset = "exhibition-tight-repair" if args.dataset == "exhibition" else "academic-tight-rescue"
@@ -1042,6 +1050,126 @@ def _run_stage_f2_pilot_imagery_verification(cdp, base_url, check_events, wait_r
 
     check_events()
     results["7d_stage_f2_pilot_imagery_all_8_skus"] = "PASS"
+
+
+def _run_stage_f3_b01_imagery_verification(cdp, base_url, check_events, wait_ready, results, screenshot_dir=""):
+    """Verify all 8 Stage F3-B01 laptop webp derivatives render with naturalWidth > 0 on desktop & mobile."""
+    b01_skus = [
+        "NV-LP01", "NV-LP03", "NV-LP04", "NV-LP05",
+        "FG-LP01", "FG-LP02", "FG-LP03", "FG-LP04",
+    ]
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+
+    # 1. Verify all 8 B01 card.webp & hero.webp images across Catalogue & Product Detail
+    fglp03_href = ""
+    for sku in b01_skus:
+        cdp.navigate_and_wait(f"{base_url}/products/?q={sku}")
+        wait_ready(0.2)
+        card_check = cdp.eval_js(f"""
+            const imgs = [...document.querySelectorAll('.product-card-img')];
+            const ok = imgs.some(i => i.src.includes('/catalog/{sku}/card.webp') && i.complete && i.naturalWidth >= 600);
+            const href = (document.querySelector('.product-card a[href*="/products/"]') || {{}}).href || '';
+            return {{ ok, href }};
+        """)
+        assert card_check["ok"] and card_check["href"], f"Catalogue card image failed for B01 {sku}: {card_check}"
+
+        cdp.navigate_and_wait(card_check["href"])
+        wait_ready(0.2)
+        hero_ok = cdp.eval_js(f"""
+            const im = document.getElementById('product-detail-main-img');
+            return Boolean(im && im.src.includes('/catalog/{sku}/hero.webp') && im.complete && im.naturalWidth >= 800);
+        """)
+        assert hero_ok, f"Product detail hero image failed for B01 {sku}"
+        if sku == "NV-LP04":
+            capture_png(cdp, screenshot_dir, "f3_b01_detail_nvlp04_desktop_1440.png")
+        elif sku == "FG-LP03":
+            fglp03_href = card_check["href"]
+            capture_png(cdp, screenshot_dir, "f3_b01_detail_fglp03_desktop_1440.png")
+
+    # 2. Brand grids showing all NOVA (5/5) & FORGE (4/5 laptops + mice) cards
+    cdp.navigate_and_wait(f"{base_url}/products/?brand=NOVA")
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f3_b01_catalogue_nova_desktop_1440.png")
+
+    cdp.navigate_and_wait(f"{base_url}/products/?brand=FORGE&category=laptops")
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f3_b01_catalogue_forge_desktop_1440.png")
+
+    # 3. Verify Canvas & Smart Bag thumb.webp using B01 laptop FG-LP02 + FG-MS02
+    cdp.navigate_and_wait(f"{base_url}/canvas/?goal=gaming")
+    wait_ready(0.7)
+    cdp.eval_js("""
+        const rstBtn = document.getElementById('canvas-reset-btn');
+        const cnfBtn = document.getElementById('canvas-reset-confirm-btn');
+        if (rstBtn && !rstBtn.disabled) {
+            rstBtn.click();
+            if (cnfBtn) cnfBtn.click();
+        }
+    """)
+    wait_ready(0.4)
+    for add_sku in ("FG-LP02", "FG-MS02"):
+        cdp.eval_js(f"""
+            const btn = document.querySelector('.discovery-add-btn[data-sku="{add_sku}"]');
+            if (btn) btn.click();
+        """)
+        wait_ready(0.5)
+    cdp.eval_js("""
+        const bi = document.getElementById('canvas-budget-input');
+        if (bi) {
+            bi.value = '165000';
+            bi.dispatchEvent(new Event('change'));
+        }
+    """)
+    wait_ready(0.7)
+    canvas_b01_ok = cdp.eval_js("""
+        const imgs = [...document.querySelectorAll('#canvas-stage img')];
+        return ['FG-LP02', 'FG-MS02'].every(sku =>
+            imgs.some(i => i.src.includes(`/catalog/${sku}/thumb.webp`) && i.complete && i.naturalWidth >= 256)
+        );
+    """)
+    assert canvas_b01_ok, "Canvas B01 thumb.webp verification failed for FG-LP02 / FG-MS02"
+    capture_png(cdp, screenshot_dir, "f3_b01_canvas_forge_desktop_1440.png")
+
+    cdp.eval_js("""
+        const applyBtn = document.getElementById('canvas-apply-cart-btn');
+        if (applyBtn && !applyBtn.disabled) applyBtn.click();
+    """)
+    wait_ready(0.5)
+    cdp.eval_js("""
+        const repBtn = document.getElementById('canvas-confirm-replace-btn');
+        const box = document.getElementById('canvas-apply-confirm-box');
+        const ovr = document.getElementById('canvas-confirm-locked-override-cb');
+        if (box && !box.classList.contains('d-none') && repBtn) {
+            if (ovr && ovr.offsetParent !== null) ovr.checked = true;
+            repBtn.click();
+        }
+    """)
+    wait_ready(0.8)
+    cdp.navigate_and_wait(f"{base_url}/cart/")
+    wait_ready(0.6)
+    bag_b01_ok = cdp.eval_js("""
+        const imgs = [...document.querySelectorAll('.smart-bag-table img')];
+        return ['FG-LP02', 'FG-MS02'].every(sku =>
+            imgs.some(i => i.src.includes(`/catalog/${sku}/thumb.webp`) && i.complete && i.naturalWidth >= 256)
+        );
+    """)
+    assert bag_b01_ok, "Smart Bag B01 thumb.webp verification failed for FG-LP02 / FG-MS02"
+    capture_png(cdp, screenshot_dir, "f3_b01_smart_bag_forge_desktop_1440.png")
+
+    # 4. Mobile 390px captures featuring B01 assets
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
+    cdp.navigate_and_wait(f"{base_url}/products/?brand=FORGE&category=laptops")
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f3_b01_catalogue_forge_mobile_390.png")
+    cdp.navigate_and_wait(fglp03_href)
+    wait_ready(0.3)
+    capture_png(cdp, screenshot_dir, "f3_b01_detail_fglp03_mobile_390.png")
+    cdp.navigate_and_wait(f"{base_url}/canvas/?goal=gaming")
+    wait_ready(0.7)
+    capture_png(cdp, screenshot_dir, "f3_b01_canvas_forge_mobile_390.png")
+
+    check_events()
+    results["7e_stage_f3_b01_imagery_all_8_skus"] = "PASS"
 
 
 if __name__ == "__main__":

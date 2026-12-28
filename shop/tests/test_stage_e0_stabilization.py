@@ -299,7 +299,12 @@ class StageE0ExpandedEcosystemAndImageryTests(TestCase):
         for sku, rel_path in EXPLICIT_SKU_IMAGES.items():
             self.assertTrue((static_root / rel_path).is_file(), f'Missing mapped static asset {rel_path}')
 
-        pilot_skus = {'NV-LP02', 'PL-MS02', 'FG-MS02', 'TR-BG04', 'GL-HB01', 'AT-ST02', 'VL-AC03', 'EC-AU03'}
+        photographed_skus = {
+            # Stage F2 Pilot (8)
+            'NV-LP02', 'PL-MS02', 'FG-MS02', 'TR-BG04', 'GL-HB01', 'AT-ST02', 'VL-AC03', 'EC-AU03',
+            # Stage F3-B01 Core & Gaming Laptops I (8)
+            'NV-LP01', 'NV-LP03', 'NV-LP04', 'NV-LP05', 'FG-LP01', 'FG-LP02', 'FG-LP03', 'FG-LP04',
+        }
         for prod in products:
             info = resolve_product_image(prod, variant='card')
             thumb_info = resolve_product_image(prod, variant='thumb')
@@ -310,7 +315,7 @@ class StageE0ExpandedEcosystemAndImageryTests(TestCase):
             disk_file = static_root / info['static_path']
             self.assertTrue(disk_file.is_file(), f"Missing static asset {disk_file} for {prod.sku}")
 
-            if prod.sku in pilot_skus:
+            if prod.sku in photographed_skus:
                 self.assertFalse(info['is_placeholder'])
                 self.assertEqual(info['source'], 'catalog_sku_asset')
                 self.assertTrue(info['static_path'].endswith('card.webp'))

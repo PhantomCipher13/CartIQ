@@ -1,0 +1,48 @@
+{
+  "sku": "FG-LP03",
+  "name": "FORGE Titan 17.3 Esports",
+  "brand": "FORGE",
+  "category": "laptops",
+  "stage": "F3_B01",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b01_fg_lp03_master_1798461943046.jpg",
+  "prompt_summary": "FORGE Titan 17.3 Esports (massive 17.3\" armored tungsten/forged-carbon chassis, deep dual rear exhaust shelf, full numpad keyboard, #F2F3F5 matte porcelain sweep, zero RGB, left-edge rugged 240W DC barrel jack + louvers + HDMI + USB-A + TB4 USB-C + 3.5mm jack, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/FG-LP03/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "2fd62afa9bc112fae43b98ed4d666c1adb6718623c88fd86e3dc61d750c1567b"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/FG-LP03/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 28.71,
+      "sha256": "900de4fcd33ae3a946a155df25be6b05084bf981fe1e960cd72c6e06aa41a223"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/FG-LP03/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 10.36,
+      "sha256": "ec26782a94e344204710a84a4ac9d2efaa9919e7c71cea86908ab712d5cbcd2e"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/FG-LP03/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 38.88,
+      "sha256": "d197a52fa0ee618af2a38b20e88d3ce0eccfdd2fcf40e4d5eb056f4b208fa450"
+    }
+  }
+}

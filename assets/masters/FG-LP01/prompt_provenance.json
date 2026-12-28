@@ -1,0 +1,48 @@
+{
+  "sku": "FG-LP01",
+  "name": "FORGE Strike 15.6 GTX",
+  "brand": "FORGE",
+  "category": "laptops",
+  "stage": "F3_B01",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b01_fg_lp01_master_1798461819728.jpg",
+  "prompt_summary": "FORGE Strike 15.6 GTX (15.6\" tungsten-slate/forged-carbon chassis with sculpted rear thermal shelf & louvers, #F2F3F5 matte porcelain sweep, cool-white backlit keyboard, zero RGB, left-edge circular 180W DC barrel jack + HDMI + USB-A + USB-C + 3.5mm jack, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B01; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/FG-LP01/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "e927728e0b739d538e3e67104e6c1445e2b9c578bd5288ef80485221bd818418"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/FG-LP01/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 31.24,
+      "sha256": "7c3995592d4d0a72370c2ae5e3ba9a837da78fb6539d81a7530d8fa70afbd151"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/FG-LP01/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 11.3,
+      "sha256": "591f95ec7bf29d273a50ed64a14634937be07bd29d33e39d826405a3c0766bde"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/FG-LP01/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 42.19,
+      "sha256": "b44cc88d9c9e2c3129f309309d508daab0bda1707d77d20cad99e806d4f02bf5"
+    }
+  }
+}
