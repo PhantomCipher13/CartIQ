@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0",
   "pilot_approved": true,
-  "stage": "F3_B01_completed",
+  "b01_approved": true,
+  "stage": "F3_B02_completed",
   "studio_standards": {
     "master": {
       "format": "PNG",
@@ -800,7 +801,7 @@
       "name": "FORGE Legacy 15.6 SE",
       "brand": "FORGE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -830,9 +831,40 @@
         "weight_kg": 2.3
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_fg_lp05_master_1798463560042.jpg",
+        "prompt_summary": "FORGE Legacy 15.6 SE (older-gen 15.6\" utilitarian matte charcoal-slate polycarbonate deck, twin-block hinge, thicker bezel, muted wireframe lattice screen, left-edge 150W DC barrel + HDMI + USB-A + USB-C + 3.5mm jack on #F2F3F5 sweep, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/FG-LP05/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 34.15,
+            "sha256": "8871847475c11da831b1823cde943f283a49f8d365624fcb36506d66e6298cb2"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/FG-LP05/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 12.02,
+            "sha256": "bfef0b2026adb9d08f4f9887424d6571e919b940a8e9ddb25cb11c08f1f6a6ee"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/FG-LP05/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 43.93,
+            "sha256": "086a279cb3a99d94b82e6696aa802784c199772610a5b6d4359c69ace63a2e93"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -842,7 +874,7 @@
       "name": "ATELIER Canvas 14 OLED",
       "brand": "ATELIER",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -873,9 +905,40 @@
         "weight_kg": 1.45
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_at_lp01_master_1798477729125.jpg",
+        "prompt_summary": "ATELIER Canvas 14 OLED (14.0\" #C7CCD3 CNC brushed silver billet aluminum, smoked sapphire trackpad, OLED luminance wave display, left-edge strictly 2x TB4/USB-C + UHS-II SD + 3.5mm jack, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-LP01/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 33.6,
+            "sha256": "75c74e2fdd93130d7e4e97fcd82d67ffe822770c8cb3f62a055b8d7b3a11184a"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-LP01/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 11.87,
+            "sha256": "c8c74826fdee47222e4775c0878d15d25b2df181ce9ae0115fdbc2f771b05541"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-LP01/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 43.56,
+            "sha256": "6bc1e300e8947dd7ddb02fa871908d101550c98cfc0a1c8bfa719e855465f313"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -885,7 +948,7 @@
       "name": "ATELIER CineBook 16 Reference",
       "brand": "ATELIER",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -919,9 +982,40 @@
         "weight_kg": 1.98
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_at_lp02_master_1798477755364.jpg",
+        "prompt_summary": "ATELIER CineBook 16 Reference (16.0\" chunky brushed silver billet aluminum workstation with speaker grilles, HDR grayscale tonal calibration screen, left-edge HDMI + 2x USB-C/TB4 + USB-A + SD + 3.5mm, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-LP02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 30.82,
+            "sha256": "ffe8062bb85ef5f0dd9122b39fb6e1a343fbb6f7a8aaf59e2765c3539cf754cd"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-LP02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 11.55,
+            "sha256": "4c1f6773e72ebcf7351970dc7ec96f6caaca21c2a4e6baa2139ace7d5becdffd"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-LP02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 39.54,
+            "sha256": "18a2418a89703a48f35186366ed9a235d22e092d72271c6b16839371af3fa49f"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -931,7 +1025,7 @@
       "name": "ATELIER Slate 13.3 Field",
       "brand": "ATELIER",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -961,9 +1055,40 @@
         "weight_kg": 1.24
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_at_lp03_master_1798477793589.jpg",
+        "prompt_summary": "ATELIER Slate 13.3 Field (13.3\" #9AA1AB darker pewter-silver ruggedized field laptop with edge perimeter chamfers, monochrome horizon display, left-edge strictly 2x TB4/USB-C + UHS-II SD, no 3.5mm audio jack, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-LP03/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 31.91,
+            "sha256": "1f4f9243cb8fd96b1f409617cbea72bdb853ff9ab83c36b5eea49951406d7d91"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-LP03/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 11.59,
+            "sha256": "867855fc6e06b7fa940e82be41e787c25df87a2c98fe563e96c7ef37c4b69ee5"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-LP03/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 40.74,
+            "sha256": "c092b68268ddf501ef33e8b18b456732e037de8aa9fc3e223fbd82340ec1c3ce"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -973,7 +1098,7 @@
       "name": "ATELIER AirGap 15.6 Lab",
       "brand": "ATELIER",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -1005,9 +1130,40 @@
         "weight_kg": 1.88
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_at_lp04_master_1798556901677.jpg",
+        "prompt_summary": "ATELIER AirGap 15.6 Lab (15.6\" #BEC4CC brushed silver billet lab workstation with CNC cooling vents near hinge, dark calibration grid display, left-edge TB4/USB-C + HDMI + USB-A + 3.5mm, no SD slot, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-LP04/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 31.42,
+            "sha256": "6e293aacd3c6a75bc8fe86d67244dba3c95d06b435bc8f5e5f9cc6d5b43a48e2"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-LP04/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 10.28,
+            "sha256": "4b96fe8d1be4372f14ffe5b0636c6cf1589086afd8d384edff5209f27755f155"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-LP04/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 42.63,
+            "sha256": "e8acaf29f24966c45e2ff4afa88fe405fad2b42e6f19bf8a9bf3f58183e43df2"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -1017,7 +1173,7 @@
       "name": "PULSE StudyBook 15.6",
       "brand": "PULSE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -1047,9 +1203,40 @@
         "weight_kg": 1.85
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_pl_lp01_master_1798556925653.jpg",
+        "prompt_summary": "PULSE StudyBook 15.6 (15.6\" approachable satin charcoal-graphite ABS everyday student laptop, rounded edges, matte touchpad, ash-slate soft wave display, left-edge HDMI + USB-A + data USB-C + 3.5mm, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/PL-LP01/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 25.38,
+            "sha256": "943410014e853dbed204f273738b2a140e837ab46ff9096d9b37f503d366087b"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/PL-LP01/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 9.3,
+            "sha256": "595c7975cf7d9a46488a3109612cdefd22f4b3e104a95cd5c813fe0c611e4189"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/PL-LP01/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 33.17,
+            "sha256": "0487c9c85177dfd1a621d505d0f8ced3dd4083730bd4aa4df4fa973534e5a939"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -1059,7 +1246,7 @@
       "name": "PULSE Flex 14 Campus",
       "brand": "PULSE",
       "category": "laptops",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -1090,9 +1277,40 @@
         "weight_kg": 1.52
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_pl_lp02_master_1798556959135.jpg",
+        "prompt_summary": "PULSE Flex 14 Campus (14.0\" cool matte steel-grey polycarbonate campus laptop, sleek everyday contour, tenkeyless deck, steel-slate wave screen, left-edge USB-C DP Alt + HDMI + USB-A + 3.5mm, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/PL-LP02/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 24.52,
+            "sha256": "1c7eb2e1c453b9134b68015694125679b66a48bd375051e6c50f5c06ceef5d94"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/PL-LP02/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 9.68,
+            "sha256": "790743e09b8923bd3d2f7e2f4e9819a3252663cdd13bd9c0a211db592ff48ff4"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/PL-LP02/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 32.72,
+            "sha256": "4bd356d570102117e1dc7e791ade2346d392784ae9d8720addc4667132547cd0"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -2018,7 +2236,7 @@
       "name": "ATELIER Calibrate TB4 Studio Dock",
       "brand": "ATELIER",
       "category": "hubs-adapters",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -2038,9 +2256,40 @@
         "ports": 11
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_at_hb01_master_1798557315375.jpg",
+        "prompt_summary": "ATELIER Calibrate TB4 Studio Dock (35-deg heavy brushed silver billet 11-port dock with CNC top fins, front UHS-II SD + 3.5mm + 2x USB-C/TB4 + 2x USB-A + coiled braided TB4 cable on #F2F3F5 sweep, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-HB01/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 29.48,
+            "sha256": "2a8a083048565af5cffffb5db676195faf711fff73fa8546b077ce93b3478f88"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-HB01/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 10.59,
+            "sha256": "d4b59d214ed12bd9b077c1c0e5c93d2bf7e41dc0d6e5529a504bb374c2f0d456"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-HB01/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 40.4,
+            "sha256": "fa2da0702e1c3a1257ae93af80bca3135711aa0dc06dcdab26d9d1c7f352c2c7"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -2080,7 +2329,7 @@
       "name": "ATELIER DualDisplay DP Adapter",
       "brand": "ATELIER",
       "category": "hubs-adapters",
-      "status": "placeholder_only",
+      "status": "b02_completed",
       "pilot_batch": false,
       "pilot_rationale": "",
       "expected_paths": {
@@ -2099,9 +2348,40 @@
         "ports": 2
       },
       "provenance": {
-        "source": "svg_placeholder",
-        "synthetic_disclosure": "Fictional CartIQ hardware SKU; zero third-party logos or commercial scrapes.",
-        "license": "CartIQ Academic & Portfolio Exhibition Asset"
+        "source": "nano_banana_stage_f3_b02",
+        "source_artifact": "b02_at_hb03_master_1798557624442.jpg",
+        "prompt_summary": "ATELIER DualDisplay DP Adapter (compact CNC brushed silver billet dual-DP bridge slab with top fins + sapphire strip, braided TB4 host pigtail, and strictly 2x D-shaped DisplayPort 1.4 outputs on #F2F3F5 sweep, unbranded)",
+        "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+        "license": "CartIQ Academic & Portfolio Exhibition Asset",
+        "derivatives": {
+          "card": {
+            "path": "shop/static/shop/img/catalog/AT-HB03/card.webp",
+            "size": [
+              960,
+              720
+            ],
+            "kb": 28.91,
+            "sha256": "4b5c8e7c0a264124005f5b753140c86cfd42977a14651910856a966f0ec055f9"
+          },
+          "thumb": {
+            "path": "shop/static/shop/img/catalog/AT-HB03/thumb.webp",
+            "size": [
+              480,
+              480
+            ],
+            "kb": 9.84,
+            "sha256": "b769bc74254fe212e7803475357413798d6644ab9d9a881374be6602872a5ed0"
+          },
+          "hero": {
+            "path": "shop/static/shop/img/catalog/AT-HB03/hero.webp",
+            "size": [
+              1152,
+              864
+            ],
+            "kb": 39.47,
+            "sha256": "70a63548e094ab97995b57efb85afd1ac5a8e46e17c71962afcbb300d7be8792"
+          }
+        }
       },
       "production_batch": "F3-B02"
     },
@@ -3578,7 +3858,7 @@
       "batch_id": "F3-B02",
       "title": "Creator & Campus Laptops + Creator TB4 Docks",
       "count": 9,
-      "status": "queued_awaiting_batch_approval",
+      "status": "completed",
       "camera_framing": "110-degree 3/4 open laptops showing SD reader / port isolation; 35-degree desktop billet slab profile for docks",
       "skus": [
         "FG-LP05",
@@ -3702,5 +3982,6 @@
       ]
     }
   ],
-  "b01_completed": true
+  "b01_completed": true,
+  "b02_completed": true
 }

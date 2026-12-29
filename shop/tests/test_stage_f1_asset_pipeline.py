@@ -84,13 +84,13 @@ class StageF1AssetPipelineTests(TestCase):
         report = validate_catalogue_assets(strict_completed=False)
         self.assertTrue(report['structural_ok'], f"Structural errors: {report['errors']}")
         self.assertEqual(report['db_product_count'], 80)
-        # The 8 verified Stage F2 pilot SKUs + 8 verified Stage F3-B01 SKUs count as photographed;
-        # 64 SVG fallbacks are NEVER counted as photos!
-        self.assertEqual(report['photographed_count'], 16)
-        self.assertEqual(report['placeholder_count'], 64)
+        # The 8 Stage F2 pilot + 8 Stage F3-B01 + 9 Stage F3-B02 SKUs count as photographed;
+        # 55 SVG fallbacks are NEVER counted as photos!
+        self.assertEqual(report['photographed_count'], 25)
+        self.assertEqual(report['placeholder_count'], 55)
         self.assertEqual(report['duplicate_hashes'], {})
 
-        # Strict mode MUST still fail while 64/80 exhibition SKUs rely on SVG placeholders
+        # Strict mode MUST still fail while 55/80 exhibition SKUs rely on SVG placeholders
         with self.assertRaises(CommandError):
             call_command('validate_assets', '--strict')
 
@@ -153,7 +153,7 @@ class StageF1AssetPipelineTests(TestCase):
         for batch in batches:
             self.assertTrue(8 <= len(batch['skus']) <= 12, f"Batch {batch['batch_id']} size {len(batch['skus'])} outside 8-12")
             self.assertEqual(batch['count'], len(batch['skus']))
-            if batch['batch_id'] == 'F3-B01':
+            if batch['batch_id'] in {'F3-B01', 'F3-B02'}:
                 self.assertEqual(batch['status'], 'completed')
             else:
                 self.assertEqual(batch['status'], 'queued_awaiting_batch_approval')

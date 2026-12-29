@@ -1,0 +1,48 @@
+{
+  "sku": "AT-LP04",
+  "name": "ATELIER AirGap 15.6 Lab",
+  "brand": "ATELIER",
+  "category": "laptops",
+  "stage": "F3_B02",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b02_at_lp04_master_1798556901677.jpg",
+  "prompt_summary": "ATELIER AirGap 15.6 Lab (15.6\" #BEC4CC brushed silver billet lab workstation with CNC cooling vents near hinge, dark calibration grid display, left-edge TB4/USB-C + HDMI + USB-A + 3.5mm, no SD slot, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/AT-LP04/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "37a7cc0bbdebbe0bbbf7ce4326df5b3ff7b8a255b858a0c7a57123840b83e66f"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/AT-LP04/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 31.42,
+      "sha256": "6e293aacd3c6a75bc8fe86d67244dba3c95d06b435bc8f5e5f9cc6d5b43a48e2"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/AT-LP04/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 10.28,
+      "sha256": "4b96fe8d1be4372f14ffe5b0636c6cf1589086afd8d384edff5209f27755f155"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/AT-LP04/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 42.63,
+      "sha256": "e8acaf29f24966c45e2ff4afa88fe405fad2b42e6f19bf8a9bf3f58183e43df2"
+    }
+  }
+}

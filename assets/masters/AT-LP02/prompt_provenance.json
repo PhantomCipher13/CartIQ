@@ -1,0 +1,48 @@
+{
+  "sku": "AT-LP02",
+  "name": "ATELIER CineBook 16 Reference",
+  "brand": "ATELIER",
+  "category": "laptops",
+  "stage": "F3_B02",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b02_at_lp02_master_1798477755364.jpg",
+  "prompt_summary": "ATELIER CineBook 16 Reference (16.0\" chunky brushed silver billet aluminum workstation with speaker grilles, HDR grayscale tonal calibration screen, left-edge HDMI + 2x USB-C/TB4 + USB-A + SD + 3.5mm, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/AT-LP02/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "f136e3f7601f0ea7cd36ab2f5c55d59d7a6bb50f278236e039b4ec294a144fc6"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/AT-LP02/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 30.82,
+      "sha256": "ffe8062bb85ef5f0dd9122b39fb6e1a343fbb6f7a8aaf59e2765c3539cf754cd"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/AT-LP02/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 11.55,
+      "sha256": "4c1f6773e72ebcf7351970dc7ec96f6caaca21c2a4e6baa2139ace7d5becdffd"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/AT-LP02/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 39.54,
+      "sha256": "18a2418a89703a48f35186366ed9a235d22e092d72271c6b16839371af3fa49f"
+    }
+  }
+}

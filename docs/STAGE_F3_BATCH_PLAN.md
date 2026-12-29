@@ -1,6 +1,6 @@
 # CartIQ — Controlled Stage F3 Batch Plan (Remaining 72 Exhibition SKUs)
 
-> **Gate Status**: **Stage F2 Pilot APPROVED (`8/8` SKUs) -> `F3-B01` COMPLETED (`8/8` Laptop SKUs audited; `16/80` exhibition SKUs now photographed)**. Remaining batches (`F3-B02`..`F3-B08`, `64` SKUs) remain **QUEUED** awaiting user review of `docs/stage_f3_b01_contact_sheet.png` and per-batch approval.
+> **Gate Status**: **Stage F2 Pilot (`8`) + `F3-B01` (`8`) + `F3-B02` (`9`) COMPLETED (`25/80` exhibition SKUs now photographed)**. Remaining batches (`F3-B03`..`F3-B08`, `55` SKUs) remain **QUEUED** awaiting user review of `docs/stage_f3_b02_contact_sheet.png` and per-batch approval.
 > **Actual Native Resolution Standard**: Studio masters are archived at their true **`1152x864`** (`4:3`) native Nano Banana output resolution (`assets/masters/<SKU>/master.png`), derived into `960x720` `card.webp`, `480x480` `thumb.webp`, and native `1152x864` `hero.webp` without artificial upscaling. *(Originally aspirated `1600x1200` target is noted honestly without fake resampling.)*
 
 ## Summary Allocation (`8 Pilot + 72 Batched = 80 Total`)
@@ -8,7 +8,7 @@
 | Batch ID | Focus | SKU Count | Categories | Execution Status |
 |---|---|---|---|---|
 | `F3-B01` | Core & Gaming Laptops I (Workstations & Performance Rigs) | **8** | `laptops` | **Completed (8/8 Audited)** |
-| `F3-B02` | Creator & Campus Laptops + Creator TB4 Docks | **9** | `hubs-adapters, laptops` | Queued (Awaiting Batch Approval) |
+| `F3-B02` | Creator & Campus Laptops + Creator TB4 Docks | **9** | `hubs-adapters, laptops` | **Completed (9/9 Audited)** |
 | `F3-B03` | Remaining Precision, Ergonomic & Gaming Mice | **10** | `mice` | Queued (Awaiting Batch Approval) |
 | `F3-B04` | Remaining Carry Sleeves, Briefcases & Backpacks | **9** | `bags-cases` | Queued (Awaiting Batch Approval) |
 | `F3-B05` | Remaining USB-A, USB-C, Dual-4K, TB4 & Media Hubs | **9** | `hubs-adapters` | Queued (Awaiting Batch Approval) |

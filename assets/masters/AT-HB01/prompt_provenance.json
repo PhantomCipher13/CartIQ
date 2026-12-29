@@ -1,0 +1,48 @@
+{
+  "sku": "AT-HB01",
+  "name": "ATELIER Calibrate TB4 Studio Dock",
+  "brand": "ATELIER",
+  "category": "hubs-adapters",
+  "stage": "F3_B02",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b02_at_hb01_master_1798557315375.jpg",
+  "prompt_summary": "ATELIER Calibrate TB4 Studio Dock (35-deg heavy brushed silver billet 11-port dock with CNC top fins, front UHS-II SD + 3.5mm + 2x USB-C/TB4 + 2x USB-A + coiled braided TB4 cable on #F2F3F5 sweep, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/AT-HB01/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "415c4b41a0f3d156fc7f0a8b744d95e5012f15b555252058cfe780f16e0320db"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/AT-HB01/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 29.48,
+      "sha256": "2a8a083048565af5cffffb5db676195faf711fff73fa8546b077ce93b3478f88"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/AT-HB01/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 10.59,
+      "sha256": "d4b59d214ed12bd9b077c1c0e5c93d2bf7e41dc0d6e5529a504bb374c2f0d456"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/AT-HB01/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 40.4,
+      "sha256": "fa2da0702e1c3a1257ae93af80bca3135711aa0dc06dcdab26d9d1c7f352c2c7"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "sku": "AT-LP03",
+  "name": "ATELIER Slate 13.3 Field",
+  "brand": "ATELIER",
+  "category": "laptops",
+  "stage": "F3_B02",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b02_at_lp03_master_1798477793589.jpg",
+  "prompt_summary": "ATELIER Slate 13.3 Field (13.3\" #9AA1AB darker pewter-silver ruggedized field laptop with edge perimeter chamfers, monochrome horizon display, left-edge strictly 2x TB4/USB-C + UHS-II SD, no 3.5mm audio jack, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/AT-LP03/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "9af1ddb736fd2e42962419c4d30277cc4045875e1355d2c23871fb71640b75f0"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/AT-LP03/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 31.91,
+      "sha256": "1f4f9243cb8fd96b1f409617cbea72bdb853ff9ab83c36b5eea49951406d7d91"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/AT-LP03/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 11.59,
+      "sha256": "867855fc6e06b7fa940e82be41e787c25df87a2c98fe563e96c7ef37c4b69ee5"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/AT-LP03/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 40.74,
+      "sha256": "c092b68268ddf501ef33e8b18b456732e037de8aa9fc3e223fbd82340ec1c3ce"
+    }
+  }
+}

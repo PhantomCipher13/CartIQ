@@ -4,9 +4,9 @@
 
 ## 1. Executive Summary
 
-- **Exhibition Dataset (80 SKUs)**: **`16 / 80` (`20.0%`)** completed studio photographs — `8` Stage F2 Pilot SKUs (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`) plus `8` Stage F3-B01 SKUs (`NV-LP01`, `NV-LP03`, `NV-LP04`, `NV-LP05`, `FG-LP01`, `FG-LP02`, `FG-LP03`, `FG-LP04`); **`64 / 80`** remaining SKUs cleanly render typed hardware SVG placeholders (`0` broken refs, `0` duplicates, `0` SVG-as-photo miscounts).
+- **Exhibition Dataset (80 SKUs)**: **`25 / 80` (`31.2%`)** completed studio photographs — `8` Stage F2 Pilot SKUs (`NV-LP02`, `PL-MS02`, `FG-MS02`, `TR-BG04`, `GL-HB01`, `AT-ST02`, `VL-AC03`, `EC-AU03`), `8` Stage F3-B01 SKUs (`NV-LP01`, `NV-LP03`, `NV-LP04`, `NV-LP05`, `FG-LP01`, `FG-LP02`, `FG-LP03`, `FG-LP04`), plus `9` Stage F3-B02 SKUs (`FG-LP05`, `AT-LP01`, `AT-LP02`, `AT-LP03`, `AT-LP04`, `PL-LP01`, `PL-LP02`, `AT-HB01`, `AT-HB03`); **`55 / 80`** remaining SKUs cleanly render typed hardware SVG placeholders (`0` broken refs, `0` duplicates, `0` SVG-as-photo miscounts).
 - **Academic Dataset (15 SKUs)**: `5 / 15` (`33.3%`) curated studio photographs (`L1`, `L2`, `M2`, `H1`, `S1`); `10 / 15` typed SVG placeholders.
-- **Contact Sheets**: `docs/stage_f2_pilot_contact_sheet.png` (8 Pilot SKUs) and `docs/stage_f3_b01_contact_sheet.png` (8 Stage F3-B01 Core & Gaming Laptops I SKUs) with file metrics and hardware spec cues.
+- **Contact Sheets**: `docs/stage_f2_pilot_contact_sheet.png` (8 Pilot SKUs), `docs/stage_f3_b01_contact_sheet.png` (8 Stage F3-B01 SKUs), and `docs/stage_f3_b02_contact_sheet.png` (9 Stage F3-B02 Creator & Campus Laptops + TB4 Docks SKUs) with file metrics and hardware spec cues.
 
 ## 2. Academic Baseline Coverage (15 SKUs)
 
@@ -41,13 +41,13 @@
 | 7 | `FG-LP02` | FORGE Vektor 16 OLED | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP02/card.webp` | Real SKU Photo (F3-B01) | Yes |
 | 8 | `FG-LP03` | FORGE Titan 17.3 Esports | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP03/card.webp` | Real SKU Photo (F3-B01) | Yes |
 | 9 | `FG-LP04` | FORGE Scout 14 Compact | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP04/card.webp` | Real SKU Photo (F3-B01) | Yes |
-| 10 | `FG-LP05` | FORGE Legacy 15.6 SE | `laptops` | FORGE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 11 | `AT-LP01` | ATELIER Canvas 14 OLED | `laptops` | ATELIER | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 12 | `AT-LP02` | ATELIER CineBook 16 Reference | `laptops` | ATELIER | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 13 | `AT-LP03` | ATELIER Slate 13.3 Field | `laptops` | ATELIER | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 14 | `AT-LP04` | ATELIER AirGap 15.6 Lab | `laptops` | ATELIER | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 15 | `PL-LP01` | PULSE StudyBook 15.6 | `laptops` | PULSE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
-| 16 | `PL-LP02` | PULSE Flex 14 Campus | `laptops` | PULSE | `/static/shop/img/laptop.svg` | SVG Placeholder | Yes |
+| 10 | `FG-LP05` | FORGE Legacy 15.6 SE | `laptops` | FORGE | `/static/shop/img/catalog/FG-LP05/card.webp` | Real SKU Photo (F3-B02) | Yes |
+| 11 | `AT-LP01` | ATELIER Canvas 14 OLED | `laptops` | ATELIER | `/static/shop/img/catalog/AT-LP01/card.webp` | Real SKU Photo (F3-B02) | Yes |
+| 12 | `AT-LP02` | ATELIER CineBook 16 Reference | `laptops` | ATELIER | `/static/shop/img/catalog/AT-LP02/card.webp` | Real SKU Photo (F3-B02) | Yes |
+| 13 | `AT-LP03` | ATELIER Slate 13.3 Field | `laptops` | ATELIER | `/static/shop/img/catalog/AT-LP03/card.webp` | Real SKU Photo (F3-B02) | Yes |
+| 14 | `AT-LP04` | ATELIER AirGap 15.6 Lab | `laptops` | ATELIER | `/static/shop/img/catalog/AT-LP04/card.webp` | Real SKU Photo (F3-B02) | Yes |
+| 15 | `PL-LP01` | PULSE StudyBook 15.6 | `laptops` | PULSE | `/static/shop/img/catalog/PL-LP01/card.webp` | Real SKU Photo (F3-B02) | Yes |
+| 16 | `PL-LP02` | PULSE Flex 14 Campus | `laptops` | PULSE | `/static/shop/img/catalog/PL-LP02/card.webp` | Real SKU Photo (F3-B02) | Yes |
 | 17 | `PL-MS01` | PULSE Click Wired USB-A | `mice` | PULSE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
 | 18 | `PL-MS02` | PULSE Glide USB-C Wired | `mice` | PULSE | `/static/shop/img/catalog/PL-MS02/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 19 | `PL-MS03` | PULSE Air 2.4GHz Wireless | `mice` | PULSE | `/static/shop/img/mouse.svg` | SVG Placeholder | Yes |
@@ -77,9 +77,9 @@
 | 43 | `VL-HB03` | VOLT Dual-4K Workstation Hub | `hubs-adapters` | VOLT | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
 | 44 | `VL-HB04` | VOLT Apex 12 Thunderbolt 4 Dock | `hubs-adapters` | VOLT | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
 | 45 | `VL-HB05` | VOLT Pocket VGA/HDMI Presentation | `hubs-adapters` | VOLT | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
-| 46 | `AT-HB01` | ATELIER Calibrate TB4 Studio Dock | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
+| 46 | `AT-HB01` | ATELIER Calibrate TB4 Studio Dock | `hubs-adapters` | ATELIER | `/static/shop/img/catalog/AT-HB01/card.webp` | Real SKU Photo (F3-B02) | Yes |
 | 47 | `AT-HB02` | ATELIER Tether USB-C Pro Reader | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
-| 48 | `AT-HB03` | ATELIER DualDisplay DP Adapter | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
+| 48 | `AT-HB03` | ATELIER DualDisplay DP Adapter | `hubs-adapters` | ATELIER | `/static/shop/img/catalog/AT-HB03/card.webp` | Real SKU Photo (F3-B02) | Yes |
 | 49 | `AT-HB04` | ATELIER ColorDeck Gen2 Hub | `hubs-adapters` | ATELIER | `/static/shop/img/hub.svg` | SVG Placeholder | Yes |
 | 50 | `GL-HB01` | GLYPH GlassHub 5-in-1 Compact | `hubs-adapters` | GLYPH | `/static/shop/img/catalog/GL-HB01/card.webp` | Real SKU Photo (Pilot) | Yes |
 | 51 | `PL-ST01` | PULSE Pocket 1TB USB-A HDD | `storage` | PULSE | `/static/shop/img/storage.svg` | SVG Placeholder | Yes |

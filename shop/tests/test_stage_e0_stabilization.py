@@ -304,6 +304,8 @@ class StageE0ExpandedEcosystemAndImageryTests(TestCase):
             'NV-LP02', 'PL-MS02', 'FG-MS02', 'TR-BG04', 'GL-HB01', 'AT-ST02', 'VL-AC03', 'EC-AU03',
             # Stage F3-B01 Core & Gaming Laptops I (8)
             'NV-LP01', 'NV-LP03', 'NV-LP04', 'NV-LP05', 'FG-LP01', 'FG-LP02', 'FG-LP03', 'FG-LP04',
+            # Stage F3-B02 Creator & Campus Laptops + TB4 Docks (9)
+            'FG-LP05', 'AT-LP01', 'AT-LP02', 'AT-LP03', 'AT-LP04', 'PL-LP01', 'PL-LP02', 'AT-HB01', 'AT-HB03',
         }
         for prod in products:
             info = resolve_product_image(prod, variant='card')

@@ -1,0 +1,48 @@
+{
+  "sku": "AT-HB03",
+  "name": "ATELIER DualDisplay DP Adapter",
+  "brand": "ATELIER",
+  "category": "hubs-adapters",
+  "stage": "F3_B02",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b02_at_hb03_master_1798557624442.jpg",
+  "prompt_summary": "ATELIER DualDisplay DP Adapter (compact CNC brushed silver billet dual-DP bridge slab with top fins + sapphire strip, braided TB4 host pigtail, and strictly 2x D-shaped DisplayPort 1.4 outputs on #F2F3F5 sweep, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/AT-HB03/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "86d65a17147964a6ed2c93782bda0da866f1f13c382dde43524b754127edb6ea"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/AT-HB03/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 28.91,
+      "sha256": "4b5c8e7c0a264124005f5b753140c86cfd42977a14651910856a966f0ec055f9"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/AT-HB03/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 9.84,
+      "sha256": "b769bc74254fe212e7803475357413798d6644ab9d9a881374be6602872a5ed0"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/AT-HB03/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 39.47,
+      "sha256": "70a63548e094ab97995b57efb85afd1ac5a8e46e17c71962afcbb300d7be8792"
+    }
+  }
+}

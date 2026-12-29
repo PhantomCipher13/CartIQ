@@ -1,0 +1,48 @@
+{
+  "sku": "FG-LP05",
+  "name": "FORGE Legacy 15.6 SE",
+  "brand": "FORGE",
+  "category": "laptops",
+  "stage": "F3_B02",
+  "generator": "Antigravity Nano Banana (image-generator)",
+  "source_artifact": "b02_fg_lp05_master_1798463560042.jpg",
+  "prompt_summary": "FORGE Legacy 15.6 SE (older-gen 15.6\" utilitarian matte charcoal-slate polycarbonate deck, twin-block hinge, thicker bezel, muted wireframe lattice screen, left-edge 150W DC barrel + HDMI + USB-A + USB-C + 3.5mm jack on #F2F3F5 sweep, unbranded)",
+  "synthetic_disclosure": "Fictional CartIQ hardware asset generated specifically for Stage F3-B02; no third-party trademarks.",
+  "master": {
+    "path": "assets/masters/FG-LP05/master.png",
+    "size": [
+      1152,
+      864
+    ],
+    "sha256": "2c88334eebebb5325639e7e9b8ba0c6092ede3f9fb085cd48f60503d47b62a17"
+  },
+  "derivatives": {
+    "card": {
+      "path": "shop/static/shop/img/catalog/FG-LP05/card.webp",
+      "size": [
+        960,
+        720
+      ],
+      "kb": 34.15,
+      "sha256": "8871847475c11da831b1823cde943f283a49f8d365624fcb36506d66e6298cb2"
+    },
+    "thumb": {
+      "path": "shop/static/shop/img/catalog/FG-LP05/thumb.webp",
+      "size": [
+        480,
+        480
+      ],
+      "kb": 12.02,
+      "sha256": "bfef0b2026adb9d08f4f9887424d6571e919b940a8e9ddb25cb11c08f1f6a6ee"
+    },
+    "hero": {
+      "path": "shop/static/shop/img/catalog/FG-LP05/hero.webp",
+      "size": [
+        1152,
+        864
+      ],
+      "kb": 43.93,
+      "sha256": "086a279cb3a99d94b82e6696aa802784c199772610a5b6d4359c69ace63a2e93"
+    }
+  }
+}
