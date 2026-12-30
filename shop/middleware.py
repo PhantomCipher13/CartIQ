@@ -18,6 +18,7 @@ from django.http import HttpResponseForbidden, HttpResponseNotFound, JsonRespons
 
 _ALLOWED_GET_EXACT = frozenset({
     '/',
+    '/favicon.ico',
     '/products/',
     '/canvas/',
     '/setup/builder/',

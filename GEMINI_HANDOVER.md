@@ -1,9 +1,9 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Cloudflare Deployment Preparation — Phase 1 Safe Preview & Phase 2 Containers Readiness (`2026-12-30`)  
+> **Updated By**: Stage G0 Visual Audit & Stage G1 Global Design System (`2026-12-30`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (continuing from `3831022` synced Stage F3-B02 checkpoint)  
+> **Repository Branch**: `frontend-redesign` (continuing from verified Cloudflare checkpoint `c85ad6d`)  
 > **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`, WhiteNoise `6.12.0`, Waitress `3.0.2`, Gunicorn `27.0.1`, dj-database-url `3.2.0`, psycopg `3.3.11`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
 
 ---

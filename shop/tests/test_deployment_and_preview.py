@@ -362,10 +362,23 @@ class PublicPreviewMiddlewareAndPermissionsTests(TestCase):
             self.assertIn('prepare_exhibition_db only builds local SQLite', str(ctx.exception))
 
 
-class WhiteNoiseAndStaticServingTests(SimpleTestCase):
-    """Verify WhiteNoiseMiddleware serves static assets under DEBUG=False preview settings."""
+class WhiteNoiseAndStaticServingTests(TestCase):
+    """Verify WhiteNoiseMiddleware serves static assets and favicon cleanly under DEBUG=False."""
 
     def test_preview_static_storage_and_whitenoise_configured(self):
         self.assertIn('whitenoise.middleware.WhiteNoiseMiddleware', settings.MIDDLEWARE)
         self.assertIn('PublicPreviewReadOnlyMiddleware', '\n'.join(settings.MIDDLEWARE))
         self.assertTrue(str(settings.STATIC_ROOT).endswith('staticfiles'))
+
+    def test_favicon_route_returns_200_even_in_read_only_preview(self):
+        with override_settings(CARTIQ_PUBLIC_PREVIEW=True):
+            res = self.client.get('/favicon.ico')
+            self.assertEqual(res.status_code, 200)
+            self.assertIn('icon', res['Content-Type'])
+            self.assertGreater(len(res.content), 100)
+
+        with override_settings(CARTIQ_PUBLIC_PREVIEW=False):
+            home_res = self.client.get('/')
+            self.assertEqual(home_res.status_code, 200)
+            self.assertContains(home_res, 'favicon.svg')
+            self.assertContains(home_res, 'cartiq-nav-dock')

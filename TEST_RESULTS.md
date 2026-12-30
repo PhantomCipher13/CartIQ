@@ -1,10 +1,18 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-30 (Cloudflare Deployment Preparation — Phase 1 Safe Preview & Phase 2 Containers Readiness)  
+**Execution Date**: 2026-12-30 (Stage G0 Visual Audit & Stage G1 Global Design System Checkpoint)  
 **Branch**: `frontend-redesign`  
 **Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`, WhiteNoise `6.12.0`, Waitress `3.0.2`, Gunicorn `27.0.1`, dj-database-url `3.2.0`, psycopg `3.3.11`)  
-**Total Automated Tests Passed**: **185 / 185 tests (100% Pass Rate)** (`163` Django tests + `22` Phase 00 pure-Python tests)  
-**Browser End-to-End Verification**: **PASS on Waitress Phase 1 Public Preview (`127.0.0.1`, `DEBUG=False`, WhiteNoise, offline Chrome `1440px` + `390px`) PLUS Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow)**
+**Total Automated Tests Passed**: **186 / 186 tests (100% Pass Rate)** (`164` Django tests + `22` Phase 00 pure-Python tests)  
+**Browser End-to-End Verification**: **PASS on Stage G1 Waitress Preview (`127.0.0.1`, `/favicon.ico` `200`, `0` 404s, `44px+` floating nav targets) PLUS Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow)**
+
+---
+
+## 0G. Stage G0 Visual Audit & Stage G1 Global Design System (`2026-12-30`)
+
+- **Stage G0 Preview Audit**: Inspected `14` full-page captures across `1440px` and `390px` plus responsive DOM metrics across `320/360/390/430/768/1440px`; identified SaaS cobalt theme divergence, clipped mobile selects/tabs, Canvas dock overlap, `~36px` node thumbnails, raw Python spec repr strings, and missing `/favicon.ico`.
+- **Stage G1 Global Design System**: Applied `#F2F3F5` Porcelain dot-grid ground, `#0D0E11` Carbon obsidian surfaces, `#D71920` restrained Signal Red indicators, `2px`–`4px` rectangular radii, Dec 3 floating translucent navbar (`>= 44px` controls) with original dot-matrix `CARTIQ` mark, Carbon architectural footer, and multi-resolution `favicon.ico`/`favicon.svg`.
+- **Verification**: **`164 / 164` Django + `22 / 22` Phase 00 = `186 / 186` PASS** (added `/favicon.ico` read-only preview test), `manage.py check` (`0` issues), `validate_assets` (`25 / 80` photos, `0` errors), Waitress preview (`0` HTTP `>=400` errors), offline Chromium E2E on both datasets PASS.
 
 ---
 

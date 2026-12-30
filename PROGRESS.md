@@ -20,6 +20,17 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Stage G0 Audit & Stage G1 Global Design System (`2026-12-30`)
+
+Date: `2026-12-30` / Branch: `frontend-redesign` / Status: **Stage G1 Global Design System Complete & Pushed (`186 / 186` Tests + Offline E2E PASS — Awaiting Manual G1 Review Before G2–G4)**
+
+1. **Deployment Baseline Checkpointed & Preview Isolated (`c85ad6d`)**: Committed/pushed Cloudflare Phase 1 & 2 changes on `frontend-redesign` (`master` & `v1.0-academic` preserved) and isolated the active Cloudflare Quick Tunnel preview daemon onto a detached read-only worktree at `%TEMP%\cartiq_preview_c85ad6d` (`%TEMP%\cartiq_preview_immutable.sqlite3`).
+2. **Stage G0 Live Preview Audit**: Audited `14` captures (`1440px`/`390px`) and DOM metrics (`320–1440px`) against the Dec 3 blueprints (`Screenshot 2026-12-03 203710.pdf` & `204752.pdf`), documenting mobile clipping, Canvas node thumbnails, raw spec repr, and cobalt SaaS theme divergence for G1–G4.
+3. **Stage G1 Architectural Identity (`cartiq.css`, `base.html`, `favicon.svg/.ico`, `cartiq/urls.py`, `shop/middleware.py`)**: Replaced cobalt `#2563EB` pill styling with Porcelain `#F2F3F5` (`48px` sparse single-pixel dot grid), Carbon obsidian `#0D0E11`, restrained Signal Red `#D71920`, `2px–4px` sharp rectangular geometry, Dec 3 floating rectangular navbar (`>= 44px` hit targets) with original dot-matrix `CARTIQ` mark, and HTTP `200` `/favicon.ico`.
+4. **Verification**: **`164 / 164` Django + `22 / 22` Phase 00 = `186 / 186` PASS**, `validate_assets` (`25/80` photos, `0` errors), Waitress preview (`0` 404/network errors), academic & exhibition offline Chrome E2E PASS; awaiting manual review before Stage G2–G4.
+
+---
+
 ## Session handoff — Cloudflare Deployment Preparation: Phase 1 Safe Preview & Phase 2 Containers Readiness (`2026-12-30`)
 
 Date: `2026-12-30` / Branch: `frontend-redesign` / Status: **Phase 1 & Phase 2 Readiness Complete & Locally Verified — `185 / 185` Tests + Waitress Loopback Preview + Offline E2E PASS (Zero Cloud Provisioning or Public Exposure Executed)**

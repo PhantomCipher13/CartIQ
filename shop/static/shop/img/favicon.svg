@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="CartIQ">
+  <rect width="32" height="32" rx="4" fill="#0D0E11"/>
+  <circle cx="9" cy="8" r="2.1" fill="#F2F3F5"/>
+  <circle cx="16" cy="8" r="2.1" fill="#F2F3F5"/>
+  <circle cx="23" cy="8" r="2.1" fill="#F2F3F5"/>
+  <circle cx="9" cy="16" r="2.1" fill="#F2F3F5"/>
+  <circle cx="9" cy="24" r="2.1" fill="#F2F3F5"/>
+  <circle cx="16" cy="24" r="2.1" fill="#F2F3F5"/>
+  <circle cx="23" cy="24" r="2.1" fill="#F2F3F5"/>
+  <rect x="20.5" y="13.5" width="5" height="5" rx="1" fill="#D71920"/>
+</svg>
