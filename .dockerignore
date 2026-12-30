@@ -1,0 +1,23 @@
+# Exclude dev environments, SQLite databases, secrets, and heavy local masters
+.git/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+.env
+*.env
+.dev.vars
+local_settings.py
+secret_key.txt
+media/
+staticfiles/
+preview_runtime/
+assets/masters/
+docs/*.png
+*.pdf
+cloudflare/node_modules/
+cloudflare/.wrangler/
+.pytest_cache/

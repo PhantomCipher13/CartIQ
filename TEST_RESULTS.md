@@ -1,10 +1,28 @@
 # CartIQ — Automated Test & Verification Report
 
-**Execution Date**: 2026-12-29 (Stage F3-B02 Creator & Campus Laptops + TB4 Docks Completion)  
+**Execution Date**: 2026-12-30 (Cloudflare Deployment Preparation — Phase 1 Safe Preview & Phase 2 Containers Readiness)  
 **Branch**: `frontend-redesign`  
-**Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`)  
-**Total Automated Tests Passed**: **175 / 175 tests (100% Pass Rate)** (`153` Django tests + `22` Phase 00 pure-Python tests)  
-**Browser End-to-End Verification**: **PASS on Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow on `768px`, `430px`, `390px`, `360px`, `320px`, plus `7d_stage_f2_pilot_imagery_all_8_skus`, `7e_stage_f3_b01_imagery_all_8_skus`, and `7f_stage_f3_b02_imagery_all_9_skus`: PASS)**
+**Environment**: Windows 11, `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`, WhiteNoise `6.12.0`, Waitress `3.0.2`, Gunicorn `27.0.1`, dj-database-url `3.2.0`, psycopg `3.3.11`)  
+**Total Automated Tests Passed**: **185 / 185 tests (100% Pass Rate)** (`163` Django tests + `22` Phase 00 pure-Python tests)  
+**Browser End-to-End Verification**: **PASS on Waitress Phase 1 Public Preview (`127.0.0.1`, `DEBUG=False`, WhiteNoise, offline Chrome `1440px` + `390px`) PLUS Both Academic (`15`-SKU) & Exhibition (`80`-SKU) Datasets in Forced `--offline` Chrome Mode (`0` Console Errors, `0` Network Errors, `0px` Horizontal Overflow)**
+
+---
+
+## 0F. Phase 1 Safe Public Preview & Phase 2 Containers Readiness (`2026-12-30`)
+
+- **New Automated Coverage (`shop/tests/test_deployment_and_preview.py`, `10` tests)**:
+  - Production/preview settings enforcement (`DEBUG=False`, CSPRNG/strong `DJANGO_SECRET_KEY` required, weak/default secrets rejected, HTTPS proxy header/secure cookies configured, `db.sqlite3`/`db_exhibition.sqlite3` paths refused under preview mode).
+  - Read-only public preview access control (`404` on `/admin/`, `403` on `/login/`, `/register/`, `/checkout/`, `/orders/`, `/analytics/`, and DB cart mutations; `200` on `/`, `/products/`, `/canvas/`, `/setup/builder/`, synthetic `/cart/` demo, `/recommendations/`, and minimal `{"status": "ok"}` `/health/`).
+  - Scrubbed snapshot generator (`prepare_preview_snapshot` copies `db_exhibition.sqlite3` via `?mode=ro` URI and purges user/cart/order/session rows) + SQLite `PRAGMA query_only = ON` engine write rejection.
+  - PostgreSQL `DATABASE_URL` parsing (`dj_database_url`, TLS `ssl_require=True`, `atomic_requests=True`, `CARTIQ_REQUIRE_POSTGRES` guard) & `prepare_exhibition_db` non-SQLite rejection guard + WhiteNoise `DEBUG=False` static asset resolution.
+- **Full Verified Run (`2026-12-30`)**:
+  - `manage.py test shop.tests`: **`163 / 163` OK** (`129.486s`)
+  - `exercises/phase00_filter.py`: **`22 / 22` OK** (`0.002s`) -> **`185 / 185` PASS**
+  - `manage.py check`: `0` issues; `manage.py makemigrations --check --dry-run`: `No changes detected`
+  - `scripts/start_public_preview.ps1 -NoServer`: built isolated `%TEMP%\cartiq_preview.sqlite3` (`80` active products, `0` user rows), collected WhiteNoise `staticfiles/`, ran `manage.py check --deploy --fail-level ERROR` (`security.W021` preload warning only — intentional so `trycloudflare.com` / localhost is not HSTS-preloaded).
+  - `CARTIQ_ENV=exhibition manage.py validate_assets`: `Structural Status: PASS` (`25 / 80` photos, `55 / 80` SVG placeholders, `0` warnings/errors/duplicates).
+  - Offline Chromium Verification (`Waitress 127.0.0.1` preview + Exhibition offline E2E + Academic offline E2E): **ALL PASS**, `0` JS errors, `0` failed network loads, `0px` horizontal overflow across `1440px`, `768px`, `430px`, `390px`, `360px`, `320px`.
+  - Both original SQLite DBs verified byte-for-byte untouched after all runs (`db.sqlite3`: `266,240` bytes; `db_exhibition.sqlite3`: `446,464` bytes).
 
 ---
 

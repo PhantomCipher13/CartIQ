@@ -1,14 +1,14 @@
 # CartIQ — Known Issues, Risk Matrix & Audit Findings
 
-**Updated Date**: 2026-12-29 (Stage F3-B02 Creator & Campus Laptops + TB4 Docks Completed)  
+**Updated Date**: 2026-12-30 (Cloudflare Deployment Preparation — Phase 1 Preview & Phase 2 Containers Readiness)  
 **Branch**: `frontend-redesign`  
-**Audit Conducted By**: Stage F3-B02 Production + Asset & Offline Browser Verification
+**Audit Conducted By**: Phase 1 Waitress Preview + Phase 2 Cloudflare Containers Scaffolding & Security Tests
 
 ---
 
 ## 1. Summary Status
 
-- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, Stage F2 pilot, **Stage F3-B01**, and **Stage F3-B02** items are **RESOLVED**, covered by **`175 / 175` passing automated tests** (`153` Django + `22` Phase 00), with **`0` structural asset errors** (`manage.py validate_assets`: `25/80` exhibition photos — `8` F2 Pilot + `8` F3-B01 + `9` F3-B02 — at native `1152x864` master resolution without artificial upscaling, `55/80` remaining across `6` queued batches `F3-B03..F3-B08` in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md); `5/15` academic curated photos).
+- All **Critical**, **High**, Stage C, Stage D, Stage E, Stage E0, Stage F1, Stage F2 pilot, Stage F3-B01, Stage F3-B02, and **Cloudflare Deployment Preparation (Phase 1 Safe Preview + Phase 2 Containers/Postgres Scaffolding)** items are complete and verified by **`185 / 185` passing automated tests** (`163` Django + `22` Phase 00), Waitress loopback preview verification, and offline Chromium E2E across both datasets, with **`0` structural asset errors** (`manage.py validate_assets`: `25/80` exhibition photos at native `1152x864`, `55/80` remaining across `6` queued batches `F3-B03..F3-B08` in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md); `5/15` academic curated photos). See [`docs/DEPLOYMENT_RUNBOOK.md`](docs/DEPLOYMENT_RUNBOOK.md) for deployment architecture and launch steps.
 - Note for upcoming full storefront visual pass: `.product-card-img-wrap` in Catalogue/Product Detail (`#F1F5F9` padding box) subtly frames the `#F2F3F5` studio cyclorama; widening the image box to bleed seamlessly with `#F2F3F5` will polish cards further during the storefront redesign sprint.
 - See [`docs/VISUAL_REDESIGN_BACKLOG.md`](docs/VISUAL_REDESIGN_BACKLOG.md) for the prioritized Canvas (`CVS-01..CVS-09`), Smart Bag (`SB-01..SB-05`), Decision Studio (`STD-01`), and Dec 3 PDF storefront redesign requirements (`Stage G1–G4`), strictly gated behind Stage F3 `72`-SKU photography completion.
 - See [`docs/STAGE_F1_ASSET_PIPELINE.md`](docs/STAGE_F1_ASSET_PIPELINE.md) for the **390px Mobile UX Audit** items scheduled for the dedicated visual redesign sprint.
@@ -42,4 +42,6 @@
    - **Visual Redesign Requirements**: Replace generic Bootstrap card framing, redundant pills/gradients, and repetitive dashboard containers with Dec 3 PDF industrial minimalism; overhaul Canvas spatial dominance (`CVS-01..CVS-09`, prominent product photos, zoom/fit-to-view, independent mobile UX) and polish Smart Bag styling & mobile usability (`SB-01..SB-05`, preserving all existing Smart Bag functionality); add `/favicon.ico`.
    - Canvas draft remains client-side per-user (`localStorage`) in V1 until explicit **Apply Setup to Cart** (no separate multi-slot named setup database model yet).
    - Fixed pre-existing Bootstrap `.g-5` + non-wrapping `.badge.font-monospace` mobile `390px` horizontal bleed (`overflow-x: clip` + badge wrap) discovered during Stage D Chromium testing.
-   - `DJANGO_SECURE_HSTS_PRELOAD` defaults to `False` (`security.W021` under `check --deploy`) unless enabled via environment variable so local domains are not preloaded unintentionally.
+5. **[ENV-02] Uninstalled External Deployment Tooling (`cloudflared`, `docker`, `wrangler`)**:
+   On the current Windows workstation, `cloudflared`, `docker` (Docker Desktop), and `wrangler` are not installed on `PATH`, and paid Cloudflare / external PostgreSQL services are intentionally unprovisioned until explicit owner authorization (see [`docs/DEPLOYMENT_RUNBOOK.md`](docs/DEPLOYMENT_RUNBOOK.md)).
+6. `DJANGO_SECURE_HSTS_PRELOAD` defaults to `False` (`security.W021` under `check --deploy`) unless enabled via environment variable so local/temporary preview domains (`*.trycloudflare.com`, `127.0.0.1`) are not unintentionally HSTS-preloaded.

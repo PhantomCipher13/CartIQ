@@ -13,9 +13,11 @@ compatibility, recommendation, or optimization algorithms:
   detecting identical setups honestly, and surfacing truncation/infeasibility clearly.
 """
 
+from decimal import Decimal
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
 
-from shop.formatting import format_inr_paise
+from shop.formatting import format_inr_decimal, format_inr_paise
 from shop.models import Cart, Category, Product
 from shop.services.advanced_optimization import (
     GOAL_CODING,
@@ -552,3 +554,155 @@ def compare_three_strategies(
         'all_infeasible': len(feasible_cards) == 0,
         'strategies': strategy_cards,
     }
+
+
+class _PreviewItemsQueryStub:
+    """In-memory queryset shim matching select_related/order_by/all for read-only previews."""
+
+    def __init__(self, rows: List[Any]):
+        self._rows = list(rows)
+
+    def select_related(self, *args):
+        return self
+
+    def order_by(self, *args):
+        ordered = sorted(
+            self._rows,
+            key=lambda r: (0 if r.product.role == Product.ROLE_PRIMARY else 1, r.id),
+        )
+        return _PreviewItemsQueryStub(ordered)
+
+    def all(self):
+        return list(self._rows)
+
+    def __iter__(self):
+        return iter(self._rows)
+
+
+class _PreviewCartItemStub:
+    """Unsaved in-memory cart line item for synthetic read-only Smart Bag & recommendation demos."""
+
+    def __init__(self, idx: int, product: Product, quantity: int = 1, locked: bool = False):
+        self.id = idx
+        self.product = product
+        self.product_id = product.id
+        self.quantity = quantity
+        self.locked = locked
+
+    @property
+    def subtotal(self) -> Decimal:
+        return self.product.price * self.quantity
+
+    @property
+    def subtotal_paise(self) -> int:
+        return self.product.price_paise * self.quantity
+
+
+class _PreviewCartStub:
+    """Unsaved in-memory cart shim guaranteeing zero auth_user or shop_cart DB access."""
+
+    def __init__(self, rows: List[_PreviewCartItemStub], budget: Optional[Decimal]):
+        self.items = _PreviewItemsQueryStub(rows)
+        self.budget = budget
+
+    @property
+    def item_count(self) -> int:
+        return sum(r.quantity for r in self.items.all())
+
+    @property
+    def total(self) -> Decimal:
+        return sum((r.subtotal for r in self.items.all()), Decimal('0.00'))
+
+    @property
+    def total_paise(self) -> int:
+        return sum(r.subtotal_paise for r in self.items.all())
+
+    @property
+    def remaining_paise(self) -> Optional[int]:
+        if self.budget is None:
+            return None
+        return int(self.budget * 100) - self.total_paise
+
+    @property
+    def formatted_total(self) -> str:
+        return format_inr_decimal(self.total)
+
+    @property
+    def formatted_budget(self) -> str:
+        return format_inr_decimal(self.budget) if self.budget is not None else 'Not set'
+
+
+def build_synthetic_preview_cart(
+    primary_sku: Optional[str] = None,
+    budget_paise: Optional[int] = None,
+) -> _PreviewCartStub:
+    """
+    Build a deterministic, unsaved synthetic preview cart strictly from active catalogue SKUs.
+    Never touches User, Cart, CartItem, or Order database tables.
+    """
+    if primary_sku:
+        prim = Product.objects.filter(
+            sku=primary_sku.strip(),
+            active=True,
+            role=Product.ROLE_PRIMARY,
+            stock__gte=1,
+        ).select_related('category').first()
+        if prim:
+            budget_dec = (
+                Decimal(budget_paise) / Decimal(100)
+                if budget_paise and budget_paise > 0
+                else Decimal(prim.price_paise + 25000_00) / Decimal(100)
+            )
+            return _PreviewCartStub([_PreviewCartItemStub(1, prim, quantity=1, locked=True)], budget=budget_dec)
+
+    ex_prods = {
+        p.sku: p
+        for p in Product.objects.filter(
+            sku__in=['NV-LP02', 'GL-MS02', 'VL-HB04'],
+            active=True,
+            stock__gte=1,
+        ).select_related('category')
+    }
+    if {'NV-LP02', 'GL-MS02', 'VL-HB04'}.issubset(ex_prods.keys()):
+        rows = [
+            _PreviewCartItemStub(1, ex_prods['NV-LP02'], quantity=1, locked=True),
+            _PreviewCartItemStub(2, ex_prods['GL-MS02'], quantity=1, locked=True),
+            _PreviewCartItemStub(3, ex_prods['VL-HB04'], quantity=1, locked=False),
+        ]
+        b_dec = (
+            Decimal(budget_paise) / Decimal(100)
+            if budget_paise and budget_paise > 0
+            else Decimal('110000.00')
+        )
+        return _PreviewCartStub(rows, budget=b_dec)
+
+    # Academic fixture fallback
+    ac_prods = {
+        p.sku: p
+        for p in Product.objects.filter(
+            sku__in=['L1', 'M2', 'H1'],
+            active=True,
+            stock__gte=1,
+        ).select_related('category')
+    }
+    if 'L1' in ac_prods:
+        rows = [_PreviewCartItemStub(1, ac_prods['L1'], quantity=1, locked=True)]
+        if 'M2' in ac_prods:
+            rows.append(_PreviewCartItemStub(2, ac_prods['M2'], quantity=1, locked=False))
+        b_dec = (
+            Decimal(budget_paise) / Decimal(100)
+            if budget_paise and budget_paise > 0
+            else Decimal('70000.00')
+        )
+        return _PreviewCartStub(rows, budget=b_dec)
+
+    first_prim = Product.objects.filter(active=True, role=Product.ROLE_PRIMARY, stock__gte=1).select_related('category').first()
+    if first_prim:
+        b_dec = (
+            Decimal(budget_paise) / Decimal(100)
+            if budget_paise and budget_paise > 0
+            else (first_prim.price + Decimal('20000.00'))
+        )
+        return _PreviewCartStub([_PreviewCartItemStub(1, first_prim, quantity=1, locked=True)], budget=b_dec)
+
+    return _PreviewCartStub([], budget=None)

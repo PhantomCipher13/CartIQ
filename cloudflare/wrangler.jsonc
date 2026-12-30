@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cartiq-production",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "containers": [
+    {
+      "class_name": "CartiqContainer",
+      "image": "../Dockerfile",
+      "instance_type": "standard-1",
+      "max_instances": 3
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CARTIQ_CONTAINER",
+        "class_name": "CartiqContainer"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CartiqContainer"]
+    }
+  ],
+  "vars": {
+    "DJANGO_DEBUG": "False",
+    "CARTIQ_REQUIRE_POSTGRES": "True",
+    "CARTIQ_PUBLIC_PREVIEW": "False",
+    "DJANGO_DB_SSL_REQUIRE": "True",
+    "DJANGO_SECURE_SSL_REDIRECT": "True"
+  }
+}

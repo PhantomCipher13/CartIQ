@@ -15,10 +15,13 @@ from django.conf.urls.static import static
 
 from shop.views import ShopLoginView
 
-urlpatterns = [
-    # Django admin — provides a full CRUD interface for all registered models
-    path('admin/', admin.site.urls),
+urlpatterns = []
 
+if getattr(settings, 'CARTIQ_ADMIN_ENABLED', True):
+    # Django admin — enabled only outside public preview
+    urlpatterns.append(path('admin/', admin.site.urls))
+
+urlpatterns += [
     # Authentication — environment-aware login & POST-only logout
     path(
         'login/',

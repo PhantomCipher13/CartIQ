@@ -224,6 +224,7 @@ async function loadRecommendations() {
   const emptyMsgEl = document.getElementById('recommendations-empty-msg');
   const gridEl = document.getElementById('recommendations-grid');
   const rejectedPill = document.getElementById('rejected-stats-pill');
+  const isReadonlyPreview = Boolean(document.querySelector('.smart-bag-page-pad[data-preview-readonly="1"]'));
 
   if (!loadingEl || !contentEl) return;
 
@@ -261,9 +262,13 @@ async function loadRecommendations() {
                     View Breakdown
                   </button>
                 </div>
+                ${isReadonlyPreview ? `
+                <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled aria-disabled="true">
+                  <i class="bi bi-eye me-1"></i>Read-Only Preview Demo
+                </button>` : `
                 <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="addToCart(${item.product_id}, 1)">
                   <i class="bi bi-cart-plus me-1"></i>Add Accessory
-                </button>
+                </button>`}
               </div>
             </div>
           </div>
@@ -301,6 +306,7 @@ async function loadRecommendations() {
 function renderBundles(bundles) {
   const bundlesGrid = document.getElementById('bundles-grid');
   const bundlesEmpty = document.getElementById('bundles-empty');
+  const isReadonlyPreview = Boolean(document.querySelector('.smart-bag-page-pad[data-preview-readonly="1"]'));
   if (!bundlesGrid) return;
 
   bundlesGrid.innerHTML = '';
@@ -339,10 +345,14 @@ function renderBundles(bundles) {
                 <span class="text-muted small">Bundle Total:</span>
                 <span class="fw-bold fs-5 text-success">₹${formatInr(b.total_price_inr)}</span>
               </div>
+              ${isReadonlyPreview ? `
+              <button type="button" class="btn btn-secondary btn-sm w-100 fw-semibold" disabled aria-disabled="true">
+                <i class="bi bi-eye me-1"></i>Read-Only Preview Demo
+              </button>` : `
               <button type="button" class="btn btn-success btn-sm w-100 fw-semibold"
                       onclick="addBundleToCart('${encodedItems}')">
                 <i class="bi bi-bag-plus me-1"></i>Add Entire Bundle
-              </button>
+              </button>`}
             </div>
           </div>
         </div>
@@ -749,6 +759,28 @@ function initSmartBagNavbarOverlay() {
   }
 
   function renderOverlayData(data) {
+    if (data && data.preview_mode) {
+      if (totalEl) totalEl.textContent = 'Demo';
+      if (budgetPill) {
+        budgetPill.textContent = 'Read-Only Preview';
+        budgetPill.className = 'canvas-status-pill canvas-pill-neutral';
+      }
+      if (openBagBtn) {
+        openBagBtn.href = cartUrl;
+        openBagBtn.textContent = 'Open Smart Bag Demo';
+      }
+      bodyEl.innerHTML = `
+        <div class="text-center py-4">
+          <div class="mb-2 text-light fw-semibold small">Public Read-Only Demonstration Mode</div>
+          <p class="small text-secondary mb-3">
+            Inspect our synthetic <strong>Smart Bag Demo</strong> or build a custom workstation anonymously in <strong>CartIQ Canvas</strong>. Accounts and checkout are disabled in preview.
+          </p>
+          <a href="${escapeHtml(canvasUrl)}" class="canvas-btn-accent text-decoration-none d-inline-block">Explore Interactive Canvas</a>
+        </div>
+      `;
+      return;
+    }
+
     if (!data || !data.is_authenticated) {
       if (totalEl) totalEl.textContent = '₹0';
       if (budgetPill) {

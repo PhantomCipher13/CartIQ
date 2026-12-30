@@ -1,10 +1,10 @@
 # CartIQ — Gemini Continuation & Principal Engineering Handover
 
 > **Prepared For**: Gemini in Antigravity & Successor Engineers  
-> **Updated By**: Stage F3-B02 Creator & Campus Laptops + TB4 Docks Completion (`2026-12-29`)  
+> **Updated By**: Cloudflare Deployment Preparation — Phase 1 Safe Preview & Phase 2 Containers Readiness (`2026-12-30`)  
 > **Project Title**: CartIQ — Explainable, Budget-Aware Electronics Recommendation and Cart Optimization System  
-> **Repository Branch**: `frontend-redesign` (continuing from `e3c285c` synced Stage F3-B01 checkpoint)  
-> **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
+> **Repository Branch**: `frontend-redesign` (continuing from `3831022` synced Stage F3-B02 checkpoint)  
+> **Environment Status**: **VERIFIED HEALTHY & OFFLINE-READY** in `.venv\Scripts\python.exe` (Python `3.11.9`, Django `5.2.19`, Pandas `3.1.1`, NumPy `2.4.6`, Pillow `13.0.0`, WhiteNoise `6.12.0`, Waitress `3.0.2`, Gunicorn `27.0.1`, dj-database-url `3.2.0`, psycopg `3.3.11`). Always use `.venv\Scripts\python.exe`; all frontend CSS/JS/Icons/Fonts/Plotly run 100% locally.
 
 ---
 
@@ -14,7 +14,8 @@
 - **Active Branch**: `frontend-redesign`
 - **Prior Verified Checkpoints**: `e3c285c` (Stage F3-B01 `16/80`), `e364417` (Manual Review & Redesign Backlog), `5f32208` (Native `1152x864` spec + `72`-SKU Batch Plan), `c8c37eb` (Stage F2 8-SKU Pilot Photos), `514cb54` (Stage F1 Asset Pipeline), `a948948` (Stage E + E0), `3f32ef4` (Stage D Canvas V1), `f112d63` (Stage C), `0b5d8f2` (Stage B), `609829d` (Stage A), `c066d30` (Recovery)
 - **Recent Commit History**:
-  - **Stage F3-B02 (`2026-12-29`)**: Completed second authorized 9-SKU production batch (`FG-LP05`, `AT-LP01`–`AT-LP04`, `PL-LP01`–`PL-LP02`, `AT-HB01`, `AT-HB03` — exhibition photo coverage now **`25 / 80` (`31.2%`)**, `55 / 80` SVGs remaining in queued `F3-B03..F3-B08`), generated [`docs/stage_f3_b02_contact_sheet.png`](docs/stage_f3_b02_contact_sheet.png), updated [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md) & [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md), verified `175/175` automated tests + offline Chrome E2E (`1440px`/`390px`).
+  - **Cloudflare Deployment Prep (`2026-12-30`, verified working tree on `frontend-redesign`)**: Implemented Phase 1 Strict Read-Only Waitress Preview (`cartiq/settings_preview.py`, `shop/middleware.py`, `cartiq/preview_server.py`, `prepare_preview_snapshot`, `PRAGMA query_only = ON`, synthetic Smart Bag demo, `/health/`, `scripts/start_public_preview.ps1`) and Phase 2 Cloudflare Containers + External PostgreSQL scaffolding (`Dockerfile`, `.dockerignore`, `cloudflare/`, `DATABASE_URL`, [`docs/DEPLOYMENT_RUNBOOK.md`](docs/DEPLOYMENT_RUNBOOK.md)); pinned `whitenoise`, `waitress`, `gunicorn`, `dj-database-url`, `psycopg[binary]`; verified **`185/185` tests**, offline Waitress preview browser verification, and untouched `db.sqlite3`/`db_exhibition.sqlite3`.
+  - `3831022` (`frontend-redesign`): Stage F3-B02 — Completed second authorized 9-SKU production batch (`FG-LP05`, `AT-LP01`–`AT-LP04`, `PL-LP01`–`PL-LP02`, `AT-HB01`, `AT-HB03` — exhibition photo coverage now **`25 / 80` (`31.2%`)**, `55 / 80` SVGs remaining in queued `F3-B03..F3-B08`), generated [`docs/stage_f3_b02_contact_sheet.png`](docs/stage_f3_b02_contact_sheet.png), updated [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md) & [`docs/ASSET_COVERAGE_REPORT.md`](docs/ASSET_COVERAGE_REPORT.md), verified `175/175` automated tests + offline Chrome E2E (`1440px`/`390px`).
   - `e3c285c` (`frontend-redesign`): Stage F3-B01 — Completed first authorized 8-SKU production batch (`NV-LP01`, `NV-LP03`, `NV-LP04`, `NV-LP05`, `FG-LP01`, `FG-LP02`, `FG-LP03`, `FG-LP04` — `16 / 80`), [`docs/stage_f3_b01_contact_sheet.png`](docs/stage_f3_b01_contact_sheet.png), `175/175` tests.
   - `e364417` (`frontend-redesign`): Recorded [`docs/VISUAL_REDESIGN_BACKLOG.md`](docs/VISUAL_REDESIGN_BACKLOG.md) preserving Smart Bag logic while specifying Dec 3 PDF industrial-minimalist theme overhaul (`Stage G1–G4`), dominant-primary Canvas visual redesign (`CVS-01..CVS-09`), Smart Bag visual/mobile refinement (`SB-01..SB-05`), and strict gate order (`Stage F3 72-SKU Photography -> Full Visual Redesign`).
   - `5f32208` (`frontend-redesign`): Honest `1152x864` native master resolution + anti-upscale validator + `8` controlled batches (`72` SKUs) in [`docs/STAGE_F3_BATCH_PLAN.md`](docs/STAGE_F3_BATCH_PLAN.md) (`175 / 175` tests)
@@ -37,7 +38,7 @@
 - **Preserved References**:
   - `master` branch and `v1.0-academic` Git tag remain completely untouched. Do **NOT** rebase, force-push, or overwrite them.
 - **Runtime Dependencies Installed in `.venv`** (Python `3.11.9` Win64):
-  - `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`, `pillow==13.0.0` (plus transitive packages recorded in `requirements.txt`).
+  - `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`, `pillow==13.0.0`, `whitenoise==6.12.0`, `waitress==3.0.2`, `gunicorn==27.0.1`, `dj-database-url==3.2.0`, `psycopg[binary]==3.3.11` (plus transitive packages recorded in `requirements.txt`).
   - Locally vendored frontend bundle: `shop/static/shop/js/vendor/plotly-basic-2.35.2.min.js` + `PLOTLY_LICENSE.txt` (zero CDN requirement for offline academic demos).
 - **Gitignore Policy**: `.venv/`, `db.sqlite3`, `db_exhibition.sqlite3`, `*.sqlite3`, `media/`, `staticfiles/`, `.env`, `__pycache__/`, and secrets are excluded from tracking. Verify `git ls-files` before every push.
 

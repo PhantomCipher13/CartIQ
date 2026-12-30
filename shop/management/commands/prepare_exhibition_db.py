@@ -168,6 +168,14 @@ class Command(BaseCommand):
         return created_users
 
     def handle(self, *args, **options):
+        default_engine = settings.DATABASES.get('default', {}).get('ENGINE', '')
+        if default_engine != 'django.db.backends.sqlite3':
+            raise CommandError(
+                f'prepare_exhibition_db only builds local SQLite files (active engine: {default_engine}). '
+                'For PostgreSQL production/Cloudflare Containers, run `manage.py migrate` followed by '
+                '`manage.py import_catalogue --csv-dir datasets/expanded`.'
+            )
+
         academic_db = (Path(settings.BASE_DIR) / 'db.sqlite3').resolve()
         target_db = Path(options['db_path']).resolve()
         csv_dir = Path(options['csv_dir']).resolve()

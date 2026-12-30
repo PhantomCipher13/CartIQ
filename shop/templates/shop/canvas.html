@@ -65,7 +65,7 @@
           </div>
         {% endif %}
 
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated and not public_preview %}
           <button type="button" id="canvas-load-cart-btn" class="canvas-btn-ghost" title="Load items from your saved shopping cart">
             <i class="bi bi-bag-check me-1" aria-hidden="true"></i>Load My Cart
           </button>
@@ -293,7 +293,14 @@
 
       <!-- 5. Explicit Apply to Cart & Separate Checkout -->
       <div class="p-3">
-        {% if user.is_authenticated %}
+        {% if public_preview %}
+          <div class="small text-secondary mb-2">
+            <strong>Read-Only Public Preview:</strong> Interactive setup exploration and optimization are live; account cart persistence, login, and checkout are disabled.
+          </div>
+          <a href="{% url 'goal_builder' %}" class="canvas-btn-ghost w-100 d-block text-center text-decoration-none">
+            Compare Tiers in Decision Studio
+          </a>
+        {% elif user.is_authenticated %}
           <div class="small text-secondary mb-2" id="canvas-apply-cart-note">
             No cart items are changed until you confirm <strong>Apply Setup to Cart</strong>.
           </div>

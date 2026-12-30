@@ -517,10 +517,16 @@ function renderThreeStrategyComparison(data) {
     const actionsHtml = card.feasible
       ? `
         <div class="d-grid gap-2 mt-3">
-          <button type="button" class="btn btn-cartiq-success btn-sm fw-bold touch-target-44" onclick="requestApplyStudioCard(${idx})">
-            Apply ${escapeHtml(card.tier)} Setup to Cart
-          </button>
-          <a href="{% url 'canvas' %}?${card.canvas_query}" class="btn btn-cartiq-secondary btn-sm touch-target-44">
+          {% if public_preview %}
+            <button type="button" class="btn btn-cartiq-secondary btn-sm fw-semibold touch-target-44" onclick="requestApplyStudioCard(${idx})">
+              Read-Only Preview (Cart Disabled)
+            </button>
+          {% else %}
+            <button type="button" class="btn btn-cartiq-success btn-sm fw-bold touch-target-44" onclick="requestApplyStudioCard(${idx})">
+              Apply ${escapeHtml(card.tier)} Setup to Cart
+            </button>
+          {% endif %}
+          <a href="{% url 'canvas' %}?${card.canvas_query}" class="btn btn-cartiq-primary btn-sm touch-target-44">
             Open in CartIQ Canvas
           </a>
         </div>
@@ -594,6 +600,10 @@ function renderThreeStrategyComparison(data) {
 }
 
 function requestApplyStudioCard(index) {
+  {% if public_preview %}
+    showToast('Public preview is read-only: cart saving and checkout are disabled. Explore this configuration in Canvas.', true);
+    return;
+  {% endif %}
   {% if not user.is_authenticated %}
     window.location.href = "{% url 'login' %}?next={% url 'goal_builder' %}";
     return;
@@ -777,6 +787,10 @@ async function runSetupOptimizer() {
 }
 
 async function addSetupToCart() {
+  {% if public_preview %}
+    showToast('Public preview is read-only: cart saving and checkout are disabled. Explore setups interactively in Canvas.', true);
+    return;
+  {% endif %}
   {% if not user.is_authenticated %}
     window.location.href = "{% url 'login' %}?next={% url 'goal_builder' %}";
     return;

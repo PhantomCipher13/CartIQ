@@ -4,7 +4,17 @@
 {% block title %}Smart Bag &amp; Budget Optimizer — CartIQ{% endblock %}
 
 {% block content %}
-<div class="container py-4 smart-bag-page-pad" data-cart-fingerprint="{{ smart_bag.cart_fingerprint }}">
+<div class="container py-4 smart-bag-page-pad" data-cart-fingerprint="{{ smart_bag.cart_fingerprint }}"{% if preview_read_only_bag %} data-preview-readonly="1"{% endif %}>
+
+  {% if preview_read_only_bag %}
+    <div class="alert alert-warning border-warning-subtle shadow-xs mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2" role="region" aria-label="Synthetic Smart Bag Read-Only Notice" id="preview-smart-bag-banner">
+      <div class="small text-dark">
+        <strong><i class="bi bi-eye me-1" aria-hidden="true"></i>Synthetic Read-Only Smart Bag Demonstration:</strong>
+        Showcasing compatibility verification, Smart Swap math, 5-state budget tracking, and ranked bundles with an in-memory synthetic sample scenario (never real/demo user carts). Cart mutations and checkout are disabled.
+      </div>
+      <a href="{% url 'canvas' %}" class="btn btn-sm btn-dark text-nowrap">Explore Interactive Canvas &rarr;</a>
+    </div>
+  {% endif %}
 
   <!-- ===== PAGE HEADER ===== -->
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
@@ -206,11 +216,17 @@
                               {% if row.swaps %}
                                 <div class="d-flex flex-wrap gap-1 mt-1">
                                   {% for swap in row.swaps %}
-                                    <button type="button"
-                                            class="btn btn-sm {% if swap.saves_money %}btn-outline-success{% else %}btn-outline-primary{% endif %} py-1 px-2"
-                                            onclick="executeSmartSwap({{ item.id }}, {{ swap.product_id }})">
-                                      Swap to {{ swap.name }} (&#8377;{{ swap.formatted_price }} · {% if swap.saves_money %}saves &#8377;{{ swap.formatted_line_delta }}{% else %}+&#8377;{{ swap.formatted_line_delta }}{% endif %})
-                                    </button>
+                                    {% if preview_read_only_bag %}
+                                      <span class="badge bg-light text-dark border py-1 px-2">
+                                        Option: {{ swap.name }} (&#8377;{{ swap.formatted_price }} &middot; {% if swap.saves_money %}saves &#8377;{{ swap.formatted_line_delta }}{% else %}+&#8377;{{ swap.formatted_line_delta }}{% endif %})
+                                      </span>
+                                    {% else %}
+                                      <button type="button"
+                                              class="btn btn-sm {% if swap.saves_money %}btn-outline-success{% else %}btn-outline-primary{% endif %} py-1 px-2"
+                                              onclick="executeSmartSwap({{ item.id }}, {{ swap.product_id }})">
+                                        Swap to {{ swap.name }} (&#8377;{{ swap.formatted_price }} · {% if swap.saves_money %}saves &#8377;{{ swap.formatted_line_delta }}{% else %}+&#8377;{{ swap.formatted_line_delta }}{% endif %})
+                                      </button>
+                                    {% endif %}
                                   {% endfor %}
                                 </div>
                               {% elif item.product.role != 'primary' and item.locked %}
@@ -240,8 +256,8 @@
                              value="{{ item.quantity }}"
                              min="1"
                              max="{{ item.product.stock }}"
-                             {% if item.locked %}readonly aria-readonly="true" title="Unlock item to change quantity"{% endif %}
-                             onchange="updateCartItem({{ item.id }}, parseInt(this.value, 10))"
+                             {% if preview_read_only_bag or item.locked %}readonly aria-readonly="true" title="Read-only preview / unlock to edit"{% endif %}
+                             {% if not preview_read_only_bag %}onchange="updateCartItem({{ item.id }}, parseInt(this.value, 10))"{% endif %}
                              aria-label="Quantity for {{ item.product.name }}">
                     </td>
 
@@ -259,7 +275,7 @@
                       {% else %}
                         <button type="button"
                                 class="btn btn-sm {% if item.locked %}btn-primary{% else %}btn-outline-secondary{% endif %}"
-                                onclick="toggleLock({{ item.id }})"
+                                {% if preview_read_only_bag %}disabled aria-disabled="true" title="Read-only preview"{% else %}onclick="toggleLock({{ item.id }})"{% endif %}
                                 id="lock-btn-{{ item.id }}"
                                 aria-label="{% if item.locked %}Unlock{% else %}Lock{% endif %} {{ item.product.name }}"
                                 title="{% if item.locked %}Locked: optimizer will not replace this{% else %}Unlocked: optimizer may suggest compatible alternatives{% endif %}"
@@ -276,7 +292,7 @@
                     <td class="text-center pe-3 smart-bag-cell-actions">
                       <button type="button"
                               class="btn btn-sm btn-outline-danger border-0"
-                              onclick="removeCartItem({{ item.id }})"
+                              {% if preview_read_only_bag %}disabled aria-disabled="true" title="Read-only preview"{% else %}onclick="removeCartItem({{ item.id }})"{% endif %}
                               aria-label="Remove {{ item.product.name }} from cart"
                               title="Remove item">
                         <i class="bi bi-trash3" aria-hidden="true"></i>
@@ -383,12 +399,13 @@
                      placeholder="Enter limit (e.g. 60000)"
                      min="1"
                      step="0.01"
+                     {% if preview_read_only_bag %}readonly aria-readonly="true"{% endif %}
                      aria-label="Set cart budget in rupees">
-              <button type="button" class="btn btn-cartiq-primary" onclick="setBudget()">
+              <button type="button" class="btn btn-cartiq-primary" {% if preview_read_only_bag %}disabled aria-disabled="true"{% else %}onclick="setBudget()"{% endif %}>
                 Save
               </button>
             </div>
-            {% if analytics.budget_paise %}
+            {% if analytics.budget_paise and not preview_read_only_bag %}
               <button type="button" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none" onclick="clearCartBudget()">
                 Clear budget limit (No Budget Cap)
               </button>
@@ -459,20 +476,24 @@
 
             <!-- Strategy Picker -->
             <div class="btn-group w-100 mb-2" role="group" aria-label="Optimization Strategy">
-              <button type="button" class="btn btn-sm btn-outline-primary active touch-target-44" id="strat-btn-min" onclick="setOptimizationStrategy('min_changes')">
+              <button type="button" class="btn btn-sm btn-outline-primary active touch-target-44" id="strat-btn-min" {% if preview_read_only_bag %}disabled aria-disabled="true"{% else %}onclick="setOptimizationStrategy('min_changes')"{% endif %}>
                 Min Changes
               </button>
-              <button type="button" class="btn btn-sm btn-outline-primary touch-target-44" id="strat-btn-max" onclick="setOptimizationStrategy('max_savings')">
+              <button type="button" class="btn btn-sm btn-outline-primary touch-target-44" id="strat-btn-max" {% if preview_read_only_bag %}disabled aria-disabled="true"{% else %}onclick="setOptimizationStrategy('max_savings')"{% endif %}>
                 Max Savings
               </button>
             </div>
 
-            <button type="button" class="btn btn-warning w-100 fw-bold d-flex align-items-center justify-content-center gap-2 touch-target-44" id="btn-run-optimizer" onclick="triggerOptimizationPreview()">
+            <button type="button" class="btn btn-warning w-100 fw-bold d-flex align-items-center justify-content-center gap-2 touch-target-44" id="btn-run-optimizer" {% if preview_read_only_bag %}disabled aria-disabled="true"{% else %}onclick="triggerOptimizationPreview()"{% endif %}>
               <i class="bi bi-magic" aria-hidden="true"></i>
-              <span>Optimize My Cart</span>
+              <span>{% if preview_read_only_bag %}Run in Interactive Canvas{% else %}Optimize My Cart{% endif %}</span>
             </button>
             <div class="text-secondary small mt-2" style="font-size: 0.75rem;">
-              Proposes cheaper verified alternatives for unlocked accessories only. Primary laptop and locked items are never modified automatically.
+              {% if preview_read_only_bag %}
+                Public preview is read-only. Test live optimization in <strong>CartIQ Canvas</strong> or <strong>Decision Studio</strong>.
+              {% else %}
+                Proposes cheaper verified alternatives for unlocked accessories only. Primary laptop and locked items are never modified automatically.
+              {% endif %}
             </div>
           </div>
 
@@ -480,13 +501,22 @@
 
           <!-- Checkout Action -->
           <div class="d-grid gap-2">
-            <a href="{% url 'checkout' %}"
-               class="btn btn-cartiq-success btn-lg fw-bold d-flex align-items-center justify-content-center gap-2 {% if analytics.is_over_budget or not items %}disabled{% endif %}"
-               {% if analytics.is_over_budget or not items %}aria-disabled="true" tabindex="-1"{% endif %}
-               id="checkout-btn">
-              <i class="bi bi-lock-fill" aria-hidden="true"></i>
-              <span>{% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}</span>
-            </a>
+            {% if preview_read_only_bag %}
+              <button type="button"
+                      class="btn btn-secondary btn-lg fw-bold d-flex align-items-center justify-content-center gap-2"
+                      disabled aria-disabled="true" id="checkout-btn">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                <span>Checkout Disabled in Preview</span>
+              </button>
+            {% else %}
+              <a href="{% url 'checkout' %}"
+                 class="btn btn-cartiq-success btn-lg fw-bold d-flex align-items-center justify-content-center gap-2 {% if analytics.is_over_budget or not items %}disabled{% endif %}"
+                 {% if analytics.is_over_budget or not items %}aria-disabled="true" tabindex="-1"{% endif %}
+                 id="checkout-btn">
+                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                <span>{% if analytics.is_over_budget %}Cart Exceeds Budget{% else %}Proceed to Checkout{% endif %}</span>
+              </a>
+            {% endif %}
           </div>
         </div>
 
@@ -557,7 +587,11 @@
           <div class="small text-secondary" style="font-size: 0.72rem;">Bag Total · {{ analytics.budget_status_label }}</div>
           <div class="fw-bold text-dark text-tabular">&#8377;{{ analytics.cart_total_inr }}</div>
         </div>
-        {% if analytics.is_over_budget %}
+        {% if preview_read_only_bag %}
+          <a href="{% url 'canvas' %}" class="btn btn-cartiq-primary fw-bold touch-target-44">
+            Open Canvas &rarr;
+          </a>
+        {% elif analytics.is_over_budget %}
           <button type="button" class="btn btn-warning fw-bold touch-target-44" onclick="triggerOptimizationPreview()">
             Optimize Now
           </button>

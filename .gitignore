@@ -23,8 +23,14 @@ staticfiles/
 # ── Secrets ──────────────────────────────────────────────────
 .env
 *.env
+.dev.vars
 local_settings.py
 secret_key.txt
+
+# ── Cloudflare / Preview Runtime ─────────────────────────────
+preview_runtime/
+cloudflare/node_modules/
+cloudflare/.wrangler/
 
 # ── OS / editor ──────────────────────────────────────────────
 .DS_Store

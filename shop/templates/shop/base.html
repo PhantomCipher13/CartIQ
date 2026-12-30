@@ -118,6 +118,25 @@
               </ul>
             </div>
           </li>
+        {% elif public_preview %}
+          <li class="nav-item">
+            <button type="button"
+                    id="navbar-smart-bag-trigger"
+                    class="cart-pill-badge border-0 {% if request.resolver_match.url_name == 'cart' %}active{% endif %}"
+                    aria-expanded="false"
+                    aria-controls="smart-bag-overlay"
+                    aria-label="Toggle Smart Bag read-only demo">
+              <i class="bi bi-bag" aria-hidden="true"></i>
+              <span>Smart Bag</span>
+              <span class="badge bg-info text-dark rounded-pill ms-1" style="font-size: 0.65rem;">Demo</span>
+              <span id="cart-badge" class="cart-count-bubble d-none">0</span>
+            </button>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn-nav-studio" href="{% url 'goal_builder' %}">
+              Synthesize Setup
+            </a>
+          </li>
         {% else %}
           <li class="nav-item">
             <button type="button"
@@ -194,6 +213,19 @@
     </div>
   </div>
 </section>
+
+<!-- ===== SYNTHETIC / PUBLIC READ-ONLY DISCLOSURE BAR ===== -->
+{% if public_preview %}
+<div class="bg-dark text-light border-bottom border-secondary-subtle py-2 px-3 small" role="region" aria-label="Public Read-Only Preview Notice" id="public-preview-banner">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-warning text-dark font-monospace text-uppercase">Public Preview &middot; Read-Only</span>
+      <span>Fictional demonstration brands, ₹ prices, ratings, and stock levels. Checkout, admin, accounts, and DB mutations are disabled.</span>
+    </div>
+    <a href="{% url 'canvas' %}" class="text-info text-decoration-none fw-semibold text-nowrap">Explore Interactive Canvas &rarr;</a>
+  </div>
+</div>
+{% endif %}
 
 <!-- ===== FLASH MESSAGES ===== -->
 {% if messages %}
@@ -289,28 +321,33 @@
       <div class="col-lg-3 col-md-6">
         <div class="footer-nav-heading">Platform</div>
         <ul class="footer-nav-list mb-3">
-          <li><a href="{% url 'cart' %}">Active Cart</a></li>
-          <li><a href="{% url 'order_list' %}">Order History</a></li>
-          {% if user.is_authenticated %}
-            <li>
-              <form method="post" action="{% url 'logout' %}" class="d-inline m-0 p-0">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-link p-0 text-decoration-none text-start" style="color: var(--text-light-secondary); font-size: inherit; font-weight: inherit;">
-                  Sign Out ({{ user.username }})
-                </button>
-              </form>
-            </li>
+          <li><a href="{% url 'cart' %}">{% if public_preview %}Smart Bag (Read-Only Demo){% else %}Active Cart{% endif %}</a></li>
+          {% if public_preview %}
+            <li><a href="{% url 'canvas' %}">Interactive Canvas (No Sign-In Needed)</a></li>
+            <li><a href="{% url 'goal_builder' %}">3-Strategy Decision Studio</a></li>
           {% else %}
-            <li><a href="{% url 'login' %}">Sign In / Register</a></li>
+            <li><a href="{% url 'order_list' %}">Order History</a></li>
+            {% if user.is_authenticated %}
+              <li>
+                <form method="post" action="{% url 'logout' %}" class="d-inline m-0 p-0">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-link p-0 text-decoration-none text-start" style="color: var(--text-light-secondary); font-size: inherit; font-weight: inherit;">
+                    Sign Out ({{ user.username }})
+                  </button>
+                </form>
+              </li>
+            {% else %}
+              <li><a href="{% url 'login' %}">Sign In / Register</a></li>
+            {% endif %}
           {% endif %}
         </ul>
         <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-dark-hairline);">
           <div class="d-flex align-items-center gap-2 small text-light mb-1">
             <i class="bi bi-shield-check text-success"></i>
-            <strong>Deterministic Engine</strong>
+            <strong>Synthetic Demo Catalogue</strong>
           </div>
           <div class="small text-secondary" style="font-size: 11.5px; line-height: 1.5;">
-            Exact integer paise accounting, verified physical pin compatibility, and deterministic branch-and-bound optimization.
+            All products, brands, INR prices, stock counts, and ratings are synthetic demonstration data backed by deterministic compatibility &amp; integer-paise optimization.
           </div>
         </div>
       </div>

@@ -20,6 +20,21 @@ Jan 21–24 buffer (adjust to actual deadline). Approximately 2 hours/day, 6 day
 
 ---
 
+## Session handoff — Cloudflare Deployment Preparation: Phase 1 Safe Preview & Phase 2 Containers Readiness (`2026-12-30`)
+
+Date: `2026-12-30` / Branch: `frontend-redesign` / Status: **Phase 1 & Phase 2 Readiness Complete & Locally Verified — `185 / 185` Tests + Waitress Loopback Preview + Offline E2E PASS (Zero Cloud Provisioning or Public Exposure Executed)**
+
+1. **Approved Dependency Additions (`.venv` & `requirements.txt`)**: Pinned `whitenoise==6.12.0`, `waitress==3.0.2`, `gunicorn==27.0.1`, `dj-database-url==3.2.0`, `psycopg==3.3.11`, `psycopg-binary==3.3.11` while keeping `Django==5.2.19`, `pandas==3.1.1`, `numpy==2.4.6`, and `pillow==13.0.0` unchanged.
+2. **Phase 1 — Safe Strict Read-Only Public Preview (`cartiq/settings_preview.py`, `shop/middleware.py`, `cartiq/preview_server.py`, `scripts/start_public_preview.ps1`, `prepare_preview_snapshot`)**:
+   - Enforces `DEBUG=False`, strong env `DJANGO_SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SECURE_PROXY_SSL_HEADER`, signed-cookie sessions, WhiteNoise staticfiles, and Waitress bound strictly to `127.0.0.1` (`trusted_proxy='127.0.0.1'`).
+   - Isolates preview queries to `%TEMP%\cartiq_preview.sqlite3` (created from `db_exhibition.sqlite3` via `?mode=ro` with user/cart/order/session tables scrubbed and `PRAGMA query_only = ON` enforced on connection); refuses protected `db.sqlite3` and `db_exhibition.sqlite3` paths.
+   - Explicit route allowlist permits `/`, `/products/`, `/products/<slug>/`, `/canvas/` (+ stateless evaluate/optimize), `/setup/builder/` (+ stateless optimize/compare), `/recommendations/`, `/cart/overlay/` preview, synthetic `/cart/` demo (`build_synthetic_preview_cart`), and minimal `/health/` (`{"status": "ok"}`); returns `404` for `/admin/` and `403` for auth, checkout, orders, analytics, and DB mutations.
+3. **Phase 2 — Cloudflare Containers + External Managed PostgreSQL Scaffolding (`Dockerfile`, `.dockerignore`, `cloudflare/*`, `cartiq/settings.py`, `docs/DEPLOYMENT_RUNBOOK.md`)**:
+   - Added `DATABASE_URL` support (`dj-database-url` + `psycopg`), `CARTIQ_REQUIRE_POSTGRES` guard, non-SQLite protection in `prepare_exhibition_db`, `python:3.11-slim` + Gunicorn + WhiteNoise `Dockerfile`, `@cloudflare/containers` Worker (`enableInternet = true`, `/health/` readiness probe, `wrangler secret put` secret injection), backup/restore workflow, and monthly cost estimates.
+4. **Verification**: `163/163` Django + `22/22` Phase 00 = **`185/185` PASS**, `manage.py check`, `makemigrations --check`, `start_public_preview.ps1 -NoServer`, `validate_assets`, Waitress offline Chrome (`1440px` + `390px`), and academic + exhibition offline Chrome E2E all passed with `db.sqlite3` & `db_exhibition.sqlite3` verified byte-for-byte untouched.
+
+---
+
 ## Session handoff — Stage F3-B02: Creator & Campus Laptops + TB4 Docks (`2026-12-29`)
 
 Date: `2026-12-29` / Branch: `frontend-redesign` / Status: **Stage F3-B02 Completed — `25 / 80` (`31.2%`) Exhibition Photography Integrated, `175/175` Tests + Offline Chrome E2E PASS (Awaiting B02 Contact Sheet Review Before B03)**

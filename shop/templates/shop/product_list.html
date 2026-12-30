@@ -134,6 +134,7 @@
       {% if min_price %} from <strong>₹{{ min_price }}</strong>{% endif %}
       {% if max_price %} up to <strong>₹{{ max_price }}</strong>{% endif %}
       {% if q %} matching &ldquo;<strong>{{ q }}</strong>&rdquo;{% endif %}
+      <span class="ms-2 text-muted">&middot; Synthetic demonstration brands, ₹ prices, ratings &amp; stock</span>
     </div>
     {% if has_active_filters or price_error %}
       <a href="{% url 'product_list' %}" class="text-secondary text-decoration-underline">Reset All Filters</a>
@@ -223,7 +224,11 @@
                   <a href="{% url 'product_detail' product.slug %}" class="btn btn-cartiq-secondary btn-sm flex-fill">
                     View Specs
                   </a>
-                  {% if product.stock > 0 %}
+                  {% if public_preview %}
+                    <a href="{% url 'canvas' %}?skus={{ product.sku }}" class="btn btn-cartiq-primary btn-sm px-3" title="Explore in Interactive Canvas">
+                      <i class="bi bi-diagram-3"></i>
+                    </a>
+                  {% elif product.stock > 0 %}
                     <button type="button" class="btn btn-cartiq-primary btn-sm btn-add-to-cart px-3" data-product-id="{{ product.id }}" title="Add to Cart">
                       <i class="bi bi-cart-plus"></i>
                     </button>

@@ -67,6 +67,7 @@ urlpatterns = [
     # Analytics Dashboard (Phase 06)
     path('analytics/', views.analytics_dashboard_view, name='analytics_dashboard'),
 
-    # Auth
+    # Auth & Health Check
     path('register/', views.register_view, name='register'),
+    path('health/', views.health_check, name='health_check'),
 ]

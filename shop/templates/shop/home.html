@@ -144,7 +144,13 @@
                 </div>
                 <div class="curated-card-actions">
                   <a href="{% url 'product_detail' product.slug %}" class="btn-curated-detail">Details</a>
-                  {% if product.stock > 0 %}
+                  {% if public_preview %}
+                    <a href="{% url 'canvas' %}?skus={{ product.sku }}" class="btn-curated-add text-decoration-none"
+                       title="Configure {{ product.name }} in Canvas"
+                       aria-label="Configure {{ product.name }} in Canvas">
+                      <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                    </a>
+                  {% elif product.stock > 0 %}
                     <button type="button" class="btn-curated-add btn-add-to-cart"
                             data-product-id="{{ product.id }}" title="Add {{ product.name }} to Cart"
                             aria-label="Add {{ product.name }} to Cart">

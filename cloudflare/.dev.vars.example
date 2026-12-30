@@ -1,0 +1,5 @@
+# Example Cloudflare Worker Secrets for Local `wrangler dev` (NEVER commit real `.dev.vars`)
+DJANGO_SECRET_KEY=replace-with-64-char-cryptographic-random-secret
+DATABASE_URL=postgresql://user:password@db-host.example.com:5432/cartiq_prod?sslmode=require
+DJANGO_ALLOWED_HOSTS=cartiq.example.com
+DJANGO_CSRF_TRUSTED_ORIGINS=https://cartiq.example.com

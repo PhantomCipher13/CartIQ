@@ -34,9 +34,10 @@ from django.contrib import messages
 from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import transaction, IntegrityError
+from django.db import connection, transaction, IntegrityError
 from django.db.models import Q, F, Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -59,6 +60,7 @@ from .services.canvas import (
 from .services.compatibility import RequestCompatibilityChecker, check_compatibility
 from .services.recommendation import get_recommendations
 from .services.smart_bag import (
+    build_synthetic_preview_cart,
     compare_three_strategies,
     evaluate_smart_bag,
     get_smart_bag_overlay_payload,
@@ -428,12 +430,26 @@ def product_detail(request, slug):
 # Cart views — JSON API for Fetch-based interactions
 # ─────────────────────────────────────────────────────────────────────────────
 
-@login_required
 def cart_detail(request):
-    """Render the Smart Bag page (GET only)."""
+    """Render the Smart Bag page (or a synthetic read-only demo in CARTIQ_PUBLIC_PREVIEW)."""
+    requested_goal = request.GET.get('goal', GOAL_CODING).strip()
+    if getattr(settings, 'CARTIQ_PUBLIC_PREVIEW', False):
+        preview_cart = build_synthetic_preview_cart()
+        items = preview_cart.items.select_related('product', 'product__category').order_by('-product__role', 'id')
+        smart_bag = evaluate_smart_bag(preview_cart, goal_key=requested_goal)
+        return render(request, 'shop/cart.html', {
+            'cart': preview_cart,
+            'items': items,
+            'analytics': smart_bag['analytics'],
+            'smart_bag': smart_bag,
+            'preview_read_only_bag': True,
+        })
+
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
+
     cart = _get_or_create_cart(request.user)
     items = cart.items.select_related('product', 'product__category').order_by('-product__role', 'id')
-    requested_goal = request.GET.get('goal', GOAL_CODING).strip()
     smart_bag = evaluate_smart_bag(cart, goal_key=requested_goal)
     analytics = smart_bag['analytics']
 
@@ -442,6 +458,7 @@ def cart_detail(request):
         'items': items,
         'analytics': analytics,
         'smart_bag': smart_bag,
+        'preview_read_only_bag': False,
     })
 
 
@@ -561,6 +578,22 @@ def cart_overlay_api(request):
     Lightweight read-only payload for the navbar Smart Bag overlay (E3).
     Anonymous visitors receive a safe unauthenticated state with empty items.
     """
+    if getattr(settings, 'CARTIQ_PUBLIC_PREVIEW', False):
+        return JsonResponse({
+            'status': 'ok',
+            'is_authenticated': False,
+            'preview_mode': True,
+            'has_items': False,
+            'item_count': 0,
+            'items': [],
+            'cart_total_paise': 0,
+            'cart_total_inr': '0',
+            'budget_status': 'no_budget',
+            'budget_status_label': 'Read-Only Preview',
+            'warning': None,
+            'recommendation': None,
+        })
+
     if not request.user.is_authenticated:
         return JsonResponse({
             'status': 'ok',
@@ -779,14 +812,35 @@ def cart_toggle_lock(request):
 # Module 2 & 4: Recommendation Engine & Bundles API
 # ─────────────────────────────────────────────────────────────────────────────
 
-@login_required
 @require_GET
 def recommendations_api(request):
     """
     GET /recommendations/
     Returns explainable accessory recommendations, scoring breakdowns,
     and jointly affordable bundle suggestions.
+    In CARTIQ_PUBLIC_PREVIEW, evaluates a stateless synthetic preview setup
+    without accessing any user accounts, carts, or orders.
     """
+    if getattr(settings, 'CARTIQ_PUBLIC_PREVIEW', False):
+        primary_sku = request.GET.get('primary_sku', '').strip() or None
+        raw_budget = request.GET.get('budget_paise', '').strip()
+        budget_paise = None
+        if raw_budget:
+            try:
+                parsed_b = _parse_strict_int(raw_budget)
+                if 10000 <= parsed_b <= 10_000_000_00:
+                    budget_paise = parsed_b
+            except ValueError:
+                pass
+        preview_cart = build_synthetic_preview_cart(primary_sku=primary_sku, budget_paise=budget_paise)
+        result = get_recommendations(preview_cart)
+        result['preview_mode'] = True
+        result['synthetic_data'] = True
+        return JsonResponse(result)
+
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
+
     cart = _get_or_create_cart(request.user)
     result = get_recommendations(cart)
     return JsonResponse(result)
@@ -1805,3 +1859,15 @@ def canvas_optimize_api(request):
         return JsonResponse({'status': 'error', 'message': preview_err}, status=400)
 
     return JsonResponse(preview)
+
+
+@require_GET
+def health_check(request):
+    """Minimal liveness & database connectivity endpoint without exposing internal details."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1;')
+            cursor.fetchone()
+    except Exception:
+        return JsonResponse({'status': 'error'}, status=503)
+    return JsonResponse({'status': 'ok'})

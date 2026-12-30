@@ -12,21 +12,23 @@ cart_context:
     the current number of cart items without each view having to fetch it.
 """
 
+from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 
 
 def cart_context(request):
     """
-    Inject cart item count into every template context.
+    Inject cart item count and public preview flag into every template context.
 
     Why try/except?
         request.user.cart may raise RelatedObjectDoesNotExist if the user
         has no cart yet (before their first add-to-cart). We return 0 safely.
     """
-    if request.user.is_authenticated:
+    public_preview = bool(getattr(settings, 'CARTIQ_PUBLIC_PREVIEW', False))
+    if (not public_preview) and request.user.is_authenticated:
         try:
             count = request.user.cart.item_count
         except ObjectDoesNotExist:
             count = 0
-        return {'cart_item_count': count}
-    return {'cart_item_count': 0}
+        return {'cart_item_count': count, 'public_preview': False}
+    return {'cart_item_count': 0, 'public_preview': public_preview}
